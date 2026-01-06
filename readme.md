@@ -5,6 +5,37 @@ It allows passengers to search buses, select seats, book tickets, and manage boo
 
 ---
 
+## Scope of the System 
+  - The system provides an end-to-end online bus ticket booking platform for passengers and administrators.
+  - Enables users to search buses based on source, destination, and travel date.
+  - Displays real-time seat availability, bus type, timing, and fare details.
+  - Supports multi-seat selection with passenger details for each seat.
+  - Allows users to book, view, and cancel tickets through a secure interface.
+  - Generates unique PNR numbers for each booking to support tracking and verification.
+  - Implements role-based access control for users and administrators.
+  - Enables administrators to manage buses, routes, schedules, and pricing.
+  - Ensures data consistency and prevention of double booking.
+  - Provides secure authentication, authorization, and session management.
+  - Can be extended to support payment gateways, notifications, and analytics in future enhancements.
+
+  ---
+
+## Objectives of the System
+
+  - To develop a user-friendly and reliable online bus booking system using the MERN stack.
+  - To automate the bus search, seat selection, and ticket booking process.
+  - To provide real-time seat availability and prevent duplicate bookings.
+  - To ensure secure user authentication using JWT and encrypted passwords.
+  - To support multi-passenger bookings in a single transaction.
+  - To enable ticket cancellation with proper status and payment handling.
+  - To simplify administrative operations such as bus, route, and fare management.
+  - To maintain data integrity and consistency across bookings and seat allocations.
+  - To improve accessibility and convenience compared to traditional offline booking systems.
+  - To build a modular and scalable architecture that supports future feature expansion.
+
+---
+
+
 ## 📌 1. System Overview
 
 The Online Bus Booking System allows users to:
