@@ -167,7 +167,6 @@ The Online Bus Booking System allows users to:
 ```
 POST   /api/auth/register             → User/Admin registration
 POST   /api/auth/login                → Login (JWT)
-POST   /api/auth/forgot-password      → Send reset link / OTP
 POST   /api/auth/reset-password       → Reset password
 ```
 
