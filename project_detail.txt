@@ -1,18 +1,169 @@
+title: QuickBus
+
+
+1. System Overview:
+
+    The Online Bus Booking System allows users to:
+        - Search buses by source, destination, and date
+        - View available seats and fares
+        - Book seats and make payments
+        - Receive booking confirmation
+        - Allow admins to manage buses, routes, and schedules
+
+    Tech Stack (MERN):
+        - MongoDB – Database
+        - Express.js – Backend framework
+        - React.js – Frontend
+        - Node.js – Runtime environment
+
+2. User Roles:
+
+    User (Passenger):
+        - Register / Login
+        - Search buses
+        - Select seats
+        - Book tickets
+        - View booking history
+        - Cancle tickets
+
+    Admin:
+        - Register / Login
+        - Add / update / delete buses
+        - Manage routes
+        - Set ticket prices
+        - View all bookings
+
+3. Frontend Pages (React):
+
+    User Side:
+        - Home Page (Search buses)
+        - Bus List Page
+        - Seat Selection Page (Booking Page) (Can select more than one seats along with Passenger details)
+        - Booking Confirmation Page
+        - Booking Cancellation Page
+        - My Bookings Page
+        - Login / Register / Forget password 
+
+    Admin Side:
+        - Admin Dashboard
+        - Add Bus
+        - View Bookings
+        - Manage Buses
+
+4. Seat Selection Logic
+
+    - Seats stored as numbers (1–50)
+    - Booked seats disabled in UI
+    - Seat availability checked before final booking
+    - Use atomic updates in MongoDB to prevent double booking
+
+5. Security Best Practices:
+
+    - Password hashing using bcrypt
+    - JWT authentication
+    - Role- based access control
+    - Input validation 
+
+
+6. Model:
+        
+    1. user
+        - _id
+        - name
+        - email (unique)
+        - phone
+        - password (hashed)
+        - role (user | admin)
+        - createdAt
+
+    2. route
+        - _id
+        - from
+        - to
+        - distance
+        - estimatedDuration
+
+    3. ticket
+        - _id
+        - userId
+        - busId
+        - pnr
+        - seats [1, 2, 3]
+        - passengers [
+            { name, age, gender }
+        ]
+        - totalAmount
+        - status (booked / cancelled)
+        - paymentStatus
+        - createdAt
+
+    4. bus
+        - _id
+        - busNumber
+        - totalSeats
+        - type (AC / Non-AC / Sleeper)
+        - routeId
+        - departureTime
+        - arrivalTime
+        - basePrice(AC / Non-AC / Sleeper) (per KM)
+
+7. Backend routes
+
+    Authentication
+        - POST   /api/auth/register             → User/Admin registration
+        - POST   /api/auth/login                → Login (JWT)
+        - POST   /api/auth/forgot-password      → Send reset link / OTP
+        - POST   /api/auth/reset-password       → Reset password
+
+    User Profile
+        - GET    /api/users/me                  → Get logged-in user details
+
+    Search & View Buses
+        - GET    /api/buses/search                                           Query Params:(from,to, date)
+        - GET    /api/buses/:busId              → Get bus details
+
+    Seat Availability
+        - GET    /api/buses/:busId/seats        → Returns booked seats for that bus
+
+    Ticket Booking
+        - POST   /api/tickets/book (Body: busId, seats[], passengers[], paymentMethod )
+    
+    Booking Management
+        - GET    /api/tickets/my                → User booking history
+        - GET    /api/tickets/:ticketId         → Booking details
+        - PUT    /api/tickets/:ticketId/cancel  → Cancel ticket
+
+    BUS ROUTES (ADMIN)
+        - POST   /api/buses                     → Add new bus
+        - PUT    /api/buses/:busId              → Update bus details
+        - DELETE /api/buses/:busId              → Delete bus
+
+    ROUTE MANAGEMENT (ADMIN)
+        - POST   /api/routes                    → Add travel route
+        - GET    /api/routes                    → Get all routes
+        - GET    /api/routes/:routeId           → Route details
+        - PUT    /api/routes/:routeId           → Update route
+        - PUT    /api/routes/:routeId           → Update route
+        - PUT    /api/routes/:routeId           → Update route
+        - DELETE /api/routes/:routeId           → Delete route
+
+
+
+
 Task:
 
 user:
-	- signup & signin
-	- search buses through route
-	- book bus with multiple seats
-	- show his ticket
+	-  signup & signin
+	-  search buses through route
+	-  book bus with multiple seats
+	-  show his ticket
 
 admin:
-	- signup&signin
-	- create route 
-	- create bus and assign route
+	-  signup&signin
+	-  create route 
+	-  create bus and assign route
 
-
-Backend:-
+Backend:- 
 
 route:
 user (all user's CRUD),
@@ -21,13 +172,14 @@ Auth(login&signup,etc),
 booking(all ticket's CRUD),
 
 model:
-user - username,name,email,phone,password,role
-admin - email, password,role
-route - from,to,ctime,distance
-bus - number,totalseat,type,route,time
-seat - busid,name,age,status,isbooked, 
-ticket - userid,busid,pnr,seats,phone,email,price,status,
+user -  username,name,email,phone,password,role={user,admin}
+travelroute -  from,to,consume-time,distance
+    bus -  number,totalseat,type,route,arrivaltime,departuretime
+seat -  busid,name,age,status,isbooked, 
+ticket -  userid,busid,pnr,seats,phone,email,price,status,
+
+
+
 
 
 db string: mongodb+srv://trainees:trainer5@booking.ord2ljs.mongodb.net
-
