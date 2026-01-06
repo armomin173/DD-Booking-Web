@@ -115,7 +115,7 @@ The Online Bus Booking System allows users to:
 ## 🧩 6. Database Models
 
 ### 1️⃣ User
-```txt
+```
 - _id
 - name
 - email (unique)
@@ -128,10 +128,7 @@ The Online Bus Booking System allows users to:
 ### 2️⃣ Route
 ```
 - _id
-- from
-- to
-- distance
-- estimatedDuration
+- stops [{distanceToPre,timeToPre, name},.......]
 ```
 
 ### 3️⃣ Ticket
@@ -139,13 +136,16 @@ The Online Bus Booking System allows users to:
 - _id
 - userId
 - busId
+- class (Sitting / Sleeper)
 - pnr
+- from
+- to
 - seats [1, 2, 3]
 - passengers [
     { name, age, gender }
   ]
 - totalAmount
-- status (booked / cancelled)
+- status (booked/ hold/ cancelled)
 - paymentStatus
 - createdAt
 ```
@@ -153,13 +153,13 @@ The Online Bus Booking System allows users to:
 ### 4️⃣ Bus
 ```
 - _id
+- routeId
 - busNumber
 - totalSeats
-- type (AC / Non-AC / Sleeper)
-- routeId
+- type (Sitting / Sleeper)
 - departureTime
 - arrivalTime
-- basePrice (AC / Non-AC / Sleeper) per KM
+- basePrice per KM
 ```
 
 ## 🔗 7. Backend Routes
