@@ -1,0 +1,23 @@
+Task:
+
+-login&register
+-fixed route 
+-select seat multiple book
+-admin:userlist,
+
+
+route:
+user,
+admin,
+common(login&signup),
+booking,
+
+model:
+user - username,name,email,phone,password,role
+admin - email, password,role
+route - from,to,ctime,distance
+bus - number,totalseat,type,route,time
+seat - busid,name,age,status,isbooked, 
+ticket - userid,busid,pnr,seats,phone,email,price,status,
+
+
