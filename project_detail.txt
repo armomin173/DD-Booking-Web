@@ -1,16 +1,24 @@
 Task:
 
--login&register
--fixed route 
--select seat multiple book
--admin:userlist,
+user:
+	- signup & signin
+	- search buses through route
+	- book bus with multiple seats
+	- show his ticket
 
+admin:
+	- signup&signin
+	- create route 
+	- create bus and assign route
+
+
+Backend:-
 
 route:
-user,
-admin,
-common(login&signup),
-booking,
+user (all user's CRUD),
+admin (all admin's CRUD),
+Auth(login&signup,etc),
+booking(all ticket's CRUD),
 
 model:
 user - username,name,email,phone,password,role
@@ -20,4 +28,6 @@ bus - number,totalseat,type,route,time
 seat - busid,name,age,status,isbooked, 
 ticket - userid,busid,pnr,seats,phone,email,price,status,
 
+
+db string: mongodb+srv://trainees:trainer5@booking.ord2ljs.mongodb.net
 
