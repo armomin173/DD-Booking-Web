@@ -60,44 +60,72 @@ export const getadminbyid = asynchandller(async (req, res) => {
   });
 });
 
-
 // route part
 
-export const createRoute = asynchandller(async(req,res)=>{
-  const {stops} = req.body
+export const createRoute = asynchandller(async (req, res) => {
+  const { stops } = req.body;
 
-  if(stops.length==0) {
+  if (stops.length == 0) {
     return res.status(400).json({
-      success:false,
-      message:'Plz enter stops'
-    })
+      success: false,
+      message: "Plz enter stops",
+    });
   }
-
-  const emptyfield = stops.find((stop)=>!stop.name || !stop.predistance || !stop.pretime) 
-  if(emptyfield) {
-    return res.status(400),json({
-      success:false,
-      message:'Plz fill all fields'
-    })
+  const emptyfield = stops.find(
+    (stop,index) => !stop.name || index!==0 && stop.predistance==0 || index!==0 && stop.pretime==0
+  );
+  if (emptyfield) {
+    return (
+      res.status(400).
+      json({
+        success: false,
+        message: "Plz fill all fields",
+      })
+    );
   }
 
   await Route.create({
-    stops:stops
-  })
+    stops: stops,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Route create successfully",
+  });
+});
+
+export const getallRoutes = asynchandller(async (req, res) => {
+  console.log('root')
+  const routes = await Route.find({});
+  return res.status(200).json({
+    success: true,
+    message: "Fetch all routes successfully",
+    routes,
+  });
+});
+
+export const getRouteByid = asynchandller(async(req,res)=>{
+  const {id} = req.params
+
+  if(!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Id not found",
+    });
+  }
+
+  const route = await Route.findById(id)
+  if(!route){
+    return res.status(400).json({
+      success: false,
+      message: "Route not found",
+    });
+  }
 
   return res.status(200).json({
     success:true,
-    message:'Route create successfully'
+    message:'Detail fetch successfully',
+    route
   })
-})
 
-
-export const getallRoutes = asynchandller(async(req,res)=>{
-  
-  const routes = await Route.find({})
-  return res.status(200).json({
-    success:true,
-    message:'Fetch all routes successfully',
-    routes
-  })
 })

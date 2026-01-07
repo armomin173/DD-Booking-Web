@@ -1,51 +1,57 @@
 import mongoose from "mongoose";
 
-
-const ticketSchema = new mongoose.Schema({
-    user:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"User"
+const ticketSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
     },
-    bus:{
-        type:mongoose.Schema.ObjectId,
-        ref:'Bus'
+    bus: {
+      type: mongoose.Schema.ObjectId,
+      ref: "Bus",
     },
-    pnr:{
-        type:String
+    pnr: {
+      type: String,
     },
-    from:{
-        type:String
+    from: {
+      type: String,
     },
-    to:{
-        type:String
+    to: {
+      type: String,
     },
-    seats:[{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Seat"
-    }],
-    passengers:[
-        {
-            name:{
-                type:String
-            },
-            age:{
-                type:Number
-            },
-            gender:{
-                type:String,
-                enum:['male','female']
-            }
-        }
+    seats: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Seat",
+      },
     ],
-    totalamount:{
-        type:Number
+    passengers: [
+      {
+        name: {
+          type: String,
+        },
+        age: {
+          type: Number,
+        },
+        gender: {
+          type: String,
+          enum: ["male", "female"],
+        },
+      },
+    ],
+    status: {
+      type: String,
+      enum: ["current", "expired"],
     },
-    paymentstatus:{
-        type:String,
-        enum:['completed','pending']
-    }
+    totalamount: {
+      type: Number,
+    },
+    paymentstatus: {
+      type: String,
+      enum: ["completed", "pending"],
+    },
+  },
+  { timestamps: true }
+);
 
-},{timestamps:true})
-
-
-export const Ticket = mongoose.model('Ticket',ticketSchema)
+export const Ticket = mongoose.model("Ticket", ticketSchema);
