@@ -15,6 +15,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import BusList from './pages/BusList';
 import MyBookings from './pages/MyBookings';
 import Profile from './pages/Profile';
+import AdminRegister from './pages/admin/Register'
 
 
 const ProtectedRoute = ({ children }) => {
@@ -56,9 +57,12 @@ const AppRoutes = () => {
 
         {/* Auth Layout Routes (no navbar/footer) */}
         <Route element={<AuthLayout />}>
+          {/* user */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          {/* admin */}
+          <Route path='/admin-register' element={<AdminRegister/>}/>
         </Route>
 
         {/* 404 Fallback */}

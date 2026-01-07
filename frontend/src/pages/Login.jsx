@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { loginStart, loginSuccess, loginFailure } from '../store/features/authSlice';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
+import toast, { Toaster } from 'react-hot-toast';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -41,28 +42,48 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  if (!validateForm()) return;
 
-    dispatch(loginStart());
-    
-    const res = await axios.post(`${import.meta.env.VITE_BASE_URI}/`)
-    // Mock successful login
-    dispatch(loginSuccess({
-      user: {
-        id: '1',
+  dispatch(loginStart());
+
+  try {
+    const res = await axios.post(
+      `${import.meta.env.VITE_BASE_URI}/api/login`,
+      {
         email: formData.email,
-        name: 'John Doe',
-      },
-      role: 'user',
-    }));
-    
-    navigate('/');
-  };
+        password: formData.password,
+      }
+    );
+
+    console.log(res);
+  if (res.data.success === true) {
+      dispatch(
+        loginSuccess({
+          user: res.data.user,
+          role: res.data.role || "user",
+        })
+      );
+
+      toast.success("Login successful 🎉");
+      navigate("/");
+    } else {
+      dispatch(loginFailure(res.data.message || "Login failed"));
+    }
+  } catch (err) {
+    dispatch(
+      loginFailure(
+        err.response?.data?.message || "Internal server error"
+      )
+    );
+  }
+};
+
 
   return (
     <div className="w-full max-w-md">
+      <Toaster/>
       <div className="bg-white rounded-2xl shadow-auth p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-800 mb-2">Welcome Back</h1>
@@ -117,7 +138,7 @@ const Login = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:cursor-pointer transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -137,7 +158,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full hover:cursor-pointer bg-[#1B4498] hover:bg-[#3157A2] text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">
@@ -153,7 +174,7 @@ const Login = () => {
         <div className="mt-6 text-center">
           <p className="text-gray-500">
             Don't have an account?{' '}
-            <Link to="/register" className="text-primary font-medium hover:text-blue-700 transition-colors">
+            <Link to="/register" className="text-[#1B4498] font-medium hover:text-[#3157A2] transition-colors">
               Sign Up
             </Link>
           </p>

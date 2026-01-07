@@ -25,7 +25,7 @@ const Navbar = () => {
       {/* Logo */}
       <Link to="/" className="flex items-center gap-2 text-blue-800">
         <Bus className="h-8 w-8 text-white" />
-        <span className="text-xl font-bold tracking-tight text-white">
+        <span className="text-xl font-bold tracking-tight text-white select-none">
           QuickBus
         </span>
       </Link>

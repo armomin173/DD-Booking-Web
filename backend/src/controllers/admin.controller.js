@@ -1,6 +1,7 @@
 import { User } from "../models/user.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import bcrypt from "bcrypt";
+import { Route } from "../models/route.model.js";
 
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
@@ -58,3 +59,45 @@ export const getadminbyid = asynchandller(async (req, res) => {
     admin,
   });
 });
+
+
+// route part
+
+export const createRoute = asynchandller(async(req,res)=>{
+  const {stops} = req.body
+
+  if(stops.length==0) {
+    return res.status(400).json({
+      success:false,
+      message:'Plz enter stops'
+    })
+  }
+
+  const emptyfield = stops.find((stop)=>!stop.name || !stop.predistance || !stop.pretime) 
+  if(emptyfield) {
+    return res.status(400),json({
+      success:false,
+      message:'Plz fill all fields'
+    })
+  }
+
+  await Route.create({
+    stops:stops
+  })
+
+  return res.status(200).json({
+    success:true,
+    message:'Route create successfully'
+  })
+})
+
+
+export const getallRoutes = asynchandller(async(req,res)=>{
+  
+  const routes = await Route.find({})
+  return res.status(200).json({
+    success:true,
+    message:'Fetch all routes successfully',
+    routes
+  })
+})
