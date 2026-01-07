@@ -91,6 +91,12 @@ export const forgotPassword = asynchandller(async (req, res) => {
   await User.findByIdAndUpdate(user.id, { password: newPassword });
   return res.status(200).json({
     success: true,
-    message: "Password updated successfully"
-  })
+    message: "Password updated successfully",
+  });
+});
+
+export const logout = asynchandller(async (req, res) => {
+  return res.status(200).cookie("accesstoken", "").json({
+    message: "Logout successfully",
+  });
 });
