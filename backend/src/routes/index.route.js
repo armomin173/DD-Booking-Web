@@ -6,7 +6,7 @@ import userrouter from "./user.route.js";
 const indexrouter = Router()
 
 
-indexrouter.route('/user',userrouter)
+indexrouter.use('/user',userrouter)
 
 
 export default indexrouter
