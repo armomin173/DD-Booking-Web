@@ -183,3 +183,14 @@ ticket -  userid,busid,pnr,seats,phone,email,price,status,
 
 
 db string: mongodb+srv://trainees:trainer5@booking.ord2ljs.mongodb.net
+
+backend .env:-
+
+PORT=2026
+
+DB_URL=mongodb+srv://trainees:trainer5@booking.ord2ljs.mongodb.net
+
+ACCESS_TOKEN=HBADSHABSJKDJS
+ACCESS_TOKEN_EXPIRE=1d
+
+FRONTEND_URL=http://localhost:5173
