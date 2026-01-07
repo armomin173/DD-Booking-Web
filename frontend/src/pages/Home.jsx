@@ -66,29 +66,29 @@ const Home = () => {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="bg-gradient-hero py-16 md:py-24 px-4">
+      <section className="bg-gradient-to-br from-primary to-blue-900 py-16 md:py-24 px-4">
         <div className="container mx-auto">
           <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-5xl font-bold text-primary-foreground mb-4">
+            <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
               Book Your Bus Journey
             </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/80 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto">
               Travel comfortably with thousands of routes across the country. Fast, reliable, and affordable.
             </p>
           </div>
 
           {/* Search Card */}
           <div className="max-w-4xl mx-auto">
-            <div className="bg-card rounded-2xl shadow-search p-6 md:p-8">
+            <div className="bg-white rounded-2xl shadow-search p-6 md:p-8">
               <form onSubmit={handleSearch}>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                   {/* Source */}
                   <div className="space-y-2">
-                    <label htmlFor="source" className="block text-sm font-medium text-foreground">
+                    <label htmlFor="source" className="block text-sm font-medium text-gray-800">
                       From
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                       <input
                         type="text"
                         id="source"
@@ -98,8 +98,8 @@ const Home = () => {
                         placeholder="Enter source city"
                         list="cities-source"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.source ? 'border-destructive' : 'border-input'
-                        } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                          errors.source ? 'border-red-500' : 'border-gray-200'
+                        } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
                       <datalist id="cities-source">
                         {popularCities.map((city) => (
@@ -108,17 +108,17 @@ const Home = () => {
                       </datalist>
                     </div>
                     {errors.source && (
-                      <p className="text-sm text-destructive">{errors.source}</p>
+                      <p className="text-sm text-red-500">{errors.source}</p>
                     )}
                   </div>
 
                   {/* Destination */}
                   <div className="space-y-2">
-                    <label htmlFor="destination" className="block text-sm font-medium text-foreground">
+                    <label htmlFor="destination" className="block text-sm font-medium text-gray-800">
                       To
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                       <input
                         type="text"
                         id="destination"
@@ -128,8 +128,8 @@ const Home = () => {
                         placeholder="Enter destination city"
                         list="cities-destination"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.destination ? 'border-destructive' : 'border-input'
-                        } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                          errors.destination ? 'border-red-500' : 'border-gray-200'
+                        } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
                       <datalist id="cities-destination">
                         {popularCities.map((city) => (
@@ -138,17 +138,17 @@ const Home = () => {
                       </datalist>
                     </div>
                     {errors.destination && (
-                      <p className="text-sm text-destructive">{errors.destination}</p>
+                      <p className="text-sm text-red-500">{errors.destination}</p>
                     )}
                   </div>
 
                   {/* Travel Date */}
                   <div className="space-y-2">
-                    <label htmlFor="travelDate" className="block text-sm font-medium text-foreground">
+                    <label htmlFor="travelDate" className="block text-sm font-medium text-gray-800">
                       Travel Date
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                       <input
                         type="date"
                         id="travelDate"
@@ -157,12 +157,12 @@ const Home = () => {
                         onChange={handleInputChange}
                         min={today}
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.travelDate ? 'border-destructive' : 'border-input'
-                        } bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                          errors.travelDate ? 'border-red-500' : 'border-gray-200'
+                        } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
                     </div>
                     {errors.travelDate && (
-                      <p className="text-sm text-destructive">{errors.travelDate}</p>
+                      <p className="text-sm text-red-500">{errors.travelDate}</p>
                     )}
                   </div>
                 </div>
@@ -172,11 +172,11 @@ const Home = () => {
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {isSearching ? (
                       <>
-                        <div className="h-5 w-5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
+                        <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                         Searching...
                       </>
                     ) : (
@@ -195,45 +195,45 @@ const Home = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 px-4 bg-secondary/50">
+      <section className="py-16 px-4 bg-gray-100">
         <div className="container mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-12">
             Why Choose QuickBus?
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-card rounded-xl p-6 shadow-card text-center">
-              <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-xl p-6 shadow-card text-center">
+              <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Bus className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-foreground mb-2">Wide Network</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">Wide Network</h3>
+              <p className="text-gray-500 text-sm">
                 Access thousands of routes connecting major cities nationwide.
               </p>
             </div>
-            <div className="bg-card rounded-xl p-6 shadow-card text-center">
-              <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-xl p-6 shadow-card text-center">
+              <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Shield className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-foreground mb-2">Safe & Secure</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">Safe & Secure</h3>
+              <p className="text-gray-500 text-sm">
                 Verified operators and secure payment options for peace of mind.
               </p>
             </div>
-            <div className="bg-card rounded-xl p-6 shadow-card text-center">
-              <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-xl p-6 shadow-card text-center">
+              <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Clock className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-foreground mb-2">Instant Booking</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">Instant Booking</h3>
+              <p className="text-gray-500 text-sm">
                 Book your tickets in minutes with instant confirmation.
               </p>
             </div>
-            <div className="bg-card rounded-xl p-6 shadow-card text-center">
-              <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-xl p-6 shadow-card text-center">
+              <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Headphones className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-foreground mb-2">24/7 Support</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">24/7 Support</h3>
+              <p className="text-gray-500 text-sm">
                 Round-the-clock customer support for all your travel needs.
               </p>
             </div>
