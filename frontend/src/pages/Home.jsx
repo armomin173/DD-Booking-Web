@@ -172,11 +172,11 @@ const Home = () => {
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-amber-600 bg-[#f59f0a] text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent orange-button-properties text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {isSearching ? (
                       <>
-                        <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <div className="h-5 w-5 border-2  border-white/30 border-t-white rounded-full animate-spin" />
                         Searching...
                       </>
                     ) : (

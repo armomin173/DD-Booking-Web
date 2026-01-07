@@ -61,13 +61,13 @@ const Navbar = () => {
                   <Link
                     to="/profile"
                     onClick={() => setProfileDropdownOpen(false)}
-                    className="block px-4 py-2 text-slate-700 hover:bg-blue-50 transition-colors"
+                    className="block px-4 py-2 dropdown-item transition-colors"
                   >
                     My Profile
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2 text-slate-700 hover:bg-blue-50 transition-colors"
+                    className="block w-full text-left px-4 py-2 dropdown-item transition-colors"
                   >
                     Logout
                   </button>
@@ -78,9 +78,9 @@ const Navbar = () => {
         ) : (
           <Link
             to="/login"
-            className="bg-amber-500 text-white px-5 py-2 rounded-lg font-semibold hover:bg-amber-600 transition-colors shadow-sm"
+            className=" text-white px-5 py-2 rounded-lg font-semibold transition-colors shadow-sm orange-button-properties"
           >
-            Login / Register
+            Login
           </Link>
         )}
       </div>
