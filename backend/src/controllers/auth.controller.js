@@ -68,3 +68,29 @@ export const login = asynchandller(async (req, res) => {
       },
     });
 });
+
+export const forgotPassword = asynchandller(async (req, res) => {
+  const { email, password } = req.body;
+
+  if ([email, password].some((field) => field == "")) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz fill all fields",
+    });
+  }
+
+  const user = await User.findOne({ email: email });
+  if (!user) {
+    return res.status(400).json({
+      success: false,
+      message: "User not found",
+    });
+  }
+
+  const newPassword = await bcrypt.hash(password, 10);
+  await User.findByIdAndUpdate(user.id, { password: newPassword });
+  return res.status(200).json({
+    success: true,
+    message: "Password updated successfully"
+  })
+});
