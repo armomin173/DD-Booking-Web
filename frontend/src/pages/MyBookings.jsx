@@ -20,7 +20,7 @@ const MyBookings = () => {
           </p>
           <button
             onClick={() => navigate('/')}
-            className="bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
+            className="bg-[#1B4498] hover:bg-[#3157A2] hover:cursor-pointer text-white  px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
           >
             Book Your First Trip
           </button>
