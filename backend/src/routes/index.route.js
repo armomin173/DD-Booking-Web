@@ -1,12 +1,10 @@
 import { Router } from "express";
 import userrouter from "./user.route.js";
+import adminrouter from "./admin.route.js";
 
+const indexrouter = Router();
 
+indexrouter.use("/user", userrouter);
+indexrouter.use("/admin", adminrouter);
 
-const indexrouter = Router()
-
-
-indexrouter.use('/user',userrouter)
-
-
-export default indexrouter
+export default indexrouter;

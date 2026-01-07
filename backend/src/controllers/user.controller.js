@@ -1,28 +1,34 @@
 import { User } from "../models/user.model.js";
 import { asynchandller } from "../util/asynchandller.js";
-import bcrypt from 'bcrypt'
+import bcrypt from "bcrypt";
 
+export const register = asynchandller(async (req, res) => {
+  const { name, email, phone, password } = req.body;
 
+  if ([name, email, phone, password].some((field) => field == ""))
+    return res
+      .status(400)
+      .json({ success: false, message: "Plz fill all fields" });
 
-export const register = asynchandller(async(req,res)=>{
-    const {name,email,phone,password} = req.body
+  const existeduser = await User.findOne({
+    $or: [{ email: email }, { phone: phone }],
+  });
+  if (existeduser)
+    return res
+      .status(400)
+      .json({ success: false, message: "User already exist" });
 
-    if([name,email,phone,password].some((field)=>field=='')) return res.status(400).json({success:false,message:'Plz fill all fields'})
+  const user = await User.create({
+    name: name,
+    email: email.toLowerCase(),
+    phone: phone,
+    password: await bcrypt.hash(password, 10),
+    role: "user",
+  });
 
-    const existeduser = await User.findOne({$or:[{email:email},{phone:phone}]})
-    if(existeduser) return res.status(400).json({success:false,message:'User already exist'})
-
-    const user = await User.create({
-        name:name,
-        email:email.toLowerCase(),
-        phone:phone,
-        password:await bcrypt.hash(password,10),
-        role:'user'
-    })
-
-    return res.status(200).json({
-        success:true,
-        message:'User Create succesfully',
-        user
-    })
-})  
+  return res.status(200).json({
+    success: true,
+    message: "User Created succesfully",
+    user,
+  });
+});
