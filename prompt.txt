@@ -1,0 +1,326 @@
+Generate the complete frontend code for an Online Bus Booking System named “QuickBus”.
+
+This instruction applies to the entire website and must be followed strictly for all pages and components.
+
+--------------------
+TECH STACK RULES
+--------------------
+
+- Use React with JavaScript only.
+- Do NOT use TypeScript.
+- Use Vite + React for project setup.
+- Use react-router-dom for routing.
+- Use Redux Toolkit for global state management.
+- Use Tailwind CSS for general styling.
+- Use custom CSS files only when Tailwind CSS is insufficient.
+
+Do NOT use:
+- Next.js
+- Material UI
+- Ant Design
+- Bootstrap
+- Any other UI library
+- Inline styles unless absolutely unavoidable
+
+--------------------
+DESIGN & THEME
+--------------------
+
+- Light theme only.
+- Modern, clean, and professional UI.
+- Trustworthy, travel-focused visual tone.
+- Use rounded components, subtle shadows, and consistent spacing.
+- Maintain a clear visual hierarchy across all pages.
+
+--------------------
+RESPONSIVENESS
+--------------------
+
+- Mobile-first design approach.
+- Fully responsive for mobile, tablet, and desktop.
+- Navbar must collapse on smaller screens.
+- Seat layout must adapt properly on small devices.
+
+--------------------
+COMPONENT PHILOSOPHY
+--------------------
+
+- Do NOT over-componentize.
+- Avoid creating separate components for every UI element.
+- Most UI should be written as plain JSX and semantic HTML inside page components.
+- Reusability is a low priority.
+
+Allowed reusable components ONLY:
+- Navbar
+- Footer
+
+--------------------
+LAYOUT RULES
+--------------------
+
+- Navbar and Footer are global layout components.
+- Navbar and Footer must appear on all non-auth pages.
+- Navbar and Footer must NOT appear on authentication pages.
+
+Authentication pages:
+- Login
+- Register
+- Forgot Password
+
+Non-auth pages must include both Navbar and Footer.
+
+--------------------
+NAVBAR REQUIREMENTS
+--------------------
+
+- Left side:
+  - QuickBus logo (text or simple icon).
+
+- Right side:
+  - When user is logged in:
+    - “My Bookings” link.
+    - Profile icon with dropdown:
+      - My Profile
+      - Logout
+  - When user is not logged in:
+    - Login / Register button.
+
+- Navbar must be responsive.
+- Auth state should be read from global Redux state (UI-level only).
+
+--------------------
+FOOTER REQUIREMENTS
+--------------------
+
+- Simple and minimal footer.
+- Content:
+  - Copyright © QuickBus
+  - Contact Us
+- Footer appears on all non-auth pages.
+
+--------------------
+ROUTING & NAVIGATION
+--------------------
+
+- Use layout-based routing.
+- Create:
+  - Main layout with Navbar and Footer.
+  - Auth layout without Navbar and Footer.
+- Protect routes at the frontend level.
+- Redirect unauthenticated users to Login page.
+
+--------------------
+STATE & DATA HANDLING
+--------------------
+
+- Use Redux Toolkit for:
+  - Authentication state
+  - User role (user/admin)
+  - Booking-related shared state
+- Keep API calls in a separate services or api folder.
+- Use mock or placeholder data where backend is unavailable.
+- Use environment variables for API base URLs.
+
+--------------------
+CODE QUALITY RULES
+--------------------
+
+- Use functional components only.
+- Use React hooks.
+- Keep code clean, readable, and beginner-friendly.
+- Maintain a logical and clean folder structure.
+- Avoid unnecessary abstractions.
+
+--------------------
+UX BEHAVIOR
+--------------------
+
+- Show loading indicators during async actions.
+- Show clear empty states when no data is available.
+- Display errors in the UI (not console only).
+- Disable buttons while async actions are in progress.
+
+--------------------
+STRICT RESTRICTIONS
+--------------------
+
+- No TypeScript.
+- No excessive reusable components.
+- No deprecated React patterns.
+- No hard-coded magic values everywhere.
+
+All frontend code generated must strictly follow this instruction.
+
+
+
+
+
+
+
+Generate the Home page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Layout:
+- Include Navbar at the top and Footer at the bottom.
+- Main focus is a bus search section.
+
+Search Section:
+- Fields:
+  - Source (text input or dropdown)
+  - Destination (text input or dropdown)
+  - Travel Date (date picker)
+- A clear “Search Buses” button.
+
+Behavior:
+- Validate that all fields are filled before allowing search.
+- Show inline validation messages for missing inputs.
+- On successful search submission, navigate to the Bus List page.
+
+UI & UX:
+- Clean, modern layout with the search section visually highlighted.
+- Use a card or container for the search form.
+- Disable the search button while processing.
+- Use Tailwind CSS for styling.
+- Keep JSX simple and semantic inside the page component.
+
+Restrictions:
+- Do not over-componentize.
+- Do not add promotional banners, ads, or extra sections.
+- Keep the page focused on searching buses only.
+
+
+Generate the Bus List page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Layout:
+- Include Navbar and Footer.
+- Display search summary at the top (source, destination, date).
+
+Bus Listing:
+- Display a list of available buses.
+- Each bus item should show:
+  - Bus number
+  - Bus type (Sitting / Sleeper)
+  - Departure time
+  - Arrival time
+  - Fare
+  - Seat availability summary
+  - “View Seats” or “Select Seats” button
+
+Behavior:
+- If no buses are available, show a clear empty state message.
+- Clicking “Select Seats” navigates to the Seat Selection page for that bus.
+
+UI & UX:
+- Use a clean list or card-based layout.
+- Ensure good spacing and readability.
+- Make the page fully responsive.
+- Use Tailwind CSS for styling.
+- Avoid unnecessary reusable components.
+
+Restrictions:
+- Do not include seat layout here.
+- Do not include booking confirmation logic.
+- Do not use tables unless necessary; cards are preferred.
+
+
+
+Generate the Seat Selection page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Layout:
+- Include Navbar and Footer.
+- Split layout:
+  - Seat layout section
+  - Booking summary section
+
+Seat Layout:
+- Seats numbered from 1 to 50.
+- Clearly distinguish:
+  - Available seats
+  - Selected seats
+  - Already booked seats (disabled)
+- Allow selecting multiple seats.
+
+Passenger Details:
+- For each selected seat, display passenger input fields:
+  - Name
+  - Age
+  - Gender
+
+Booking Summary:
+- Show selected seats
+- Show total amount
+- Include a “Confirm Booking” button
+
+Behavior:
+- Prevent selecting already booked seats.
+- Validate passenger details before confirming booking.
+- Disable confirm button while processing.
+- On successful confirmation, navigate to Booking Confirmation page.
+
+UI & UX:
+- Seat layout must be responsive for mobile devices.
+- Use clear color indicators for seat states.
+- Use Tailwind CSS and semantic JSX.
+- Keep logic readable and simple.
+
+Restrictions:
+- Do not implement payment gateway UI.
+- Do not auto-confirm booking without user action.
+- Avoid over-componentization.
+
+
+
+
+Generate the Login page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page-specific requirements:
+
+- This is an authentication page.
+- Do NOT include Navbar or Footer on this page.
+
+Layout:
+- Use a centered card layout.
+- The login form must be positioned in the center of the screen.
+- Keep the UI clean and distraction-free.
+
+Branding:
+- Display the QuickBus logo at the top of the login card.
+
+Login method:
+- Email and Password only.
+- Same login page for both User and Admin.
+- User role is determined after login (UI-level only).
+
+Form fields:
+- Email (required)
+- Password (required)
+- Include a Show / Hide password toggle.
+- Include a “Remember me” checkbox.
+
+Navigation links:
+- “Forgot Password”
+- “Register (Create account)”
+
+Validation and error handling:
+- Show inline validation error messages below individual fields.
+- Show a general error message at the top of the form for login failure.
+- Do not rely on console errors for user feedback.
+
+Behavior:
+- Disable the login button while submission is in progress.
+- On successful login, redirect the user to the Home page.
+
+Styling:
+- Use Tailwind CSS for styling.
+- Use semantic HTML inside the page component.
+- Avoid unnecessary reusable components.
+- Keep code readable and simple.
+
+Do not add social login, animations, or any extra UI elements not specified above.
