@@ -19,7 +19,9 @@ const MyBookings = () => {
             You haven't made any bus bookings yet. Search for buses and book your first trip!
           </p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/')
+
+            }
             className="bg-[#1B4498] hover:bg-[#3157A2] hover:cursor-pointer text-white  px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
           >
             Book Your First Trip
