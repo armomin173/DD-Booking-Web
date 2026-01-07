@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { loginStart, loginSuccess, loginFailure } from '../store/authSlice';
+import { loginStart, loginSuccess, loginFailure } from '../store/features/authSlice';
 import { User, Mail, Lock, Eye, EyeOff, Phone } from 'lucide-react';
 
 const Register = () => {
@@ -81,25 +81,25 @@ const Register = () => {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-card rounded-2xl shadow-auth p-8">
+      <div className="bg-white rounded-2xl shadow-auth p-8">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Create Account</h1>
-          <p className="text-muted-foreground">Join QuickBus and start booking</p>
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Create Account</h1>
+          <p className="text-gray-500">Join QuickBus and start booking</p>
         </div>
 
         {error && (
-          <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-lg px-4 py-3 mb-6 text-sm">
+          <div className="bg-red-50 border border-red-200 text-red-600 rounded-lg px-4 py-3 mb-6 text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium text-foreground">
+            <label htmlFor="name" className="block text-sm font-medium text-gray-800">
               Full Name
             </label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="text"
                 id="name"
@@ -108,19 +108,19 @@ const Register = () => {
                 onChange={handleInputChange}
                 placeholder="John Doe"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.name ? 'border-destructive' : 'border-input'
-                } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                  errors.name ? 'border-red-500' : 'border-gray-200'
+                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
               />
             </div>
-            {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-foreground">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-800">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="email"
                 id="email"
@@ -129,19 +129,19 @@ const Register = () => {
                 onChange={handleInputChange}
                 placeholder="you@example.com"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.email ? 'border-destructive' : 'border-input'
-                } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                  errors.email ? 'border-red-500' : 'border-gray-200'
+                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
               />
             </div>
-            {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
+            {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="phone" className="block text-sm font-medium text-foreground">
+            <label htmlFor="phone" className="block text-sm font-medium text-gray-800">
               Phone Number
             </label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="tel"
                 id="phone"
@@ -150,19 +150,19 @@ const Register = () => {
                 onChange={handleInputChange}
                 placeholder="1234567890"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.phone ? 'border-destructive' : 'border-input'
-                } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                  errors.phone ? 'border-red-500' : 'border-gray-200'
+                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
               />
             </div>
-            {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
+            {errors.phone && <p className="text-sm text-red-500">{errors.phone}</p>}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-foreground">
+            <label htmlFor="password" className="block text-sm font-medium text-gray-800">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 id="password"
@@ -171,26 +171,26 @@ const Register = () => {
                 onChange={handleInputChange}
                 placeholder="Create a password"
                 className={`w-full pl-10 pr-12 py-3 rounded-xl border ${
-                  errors.password ? 'border-destructive' : 'border-input'
-                } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                  errors.password ? 'border-red-500' : 'border-gray-200'
+                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+            {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-800">
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 id="confirmPassword"
@@ -199,21 +199,21 @@ const Register = () => {
                 onChange={handleInputChange}
                 placeholder="Confirm your password"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.confirmPassword ? 'border-destructive' : 'border-input'
-                } bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all`}
+                  errors.confirmPassword ? 'border-red-500' : 'border-gray-200'
+                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
               />
             </div>
-            {errors.confirmPassword && <p className="text-sm text-destructive">{errors.confirmPassword}</p>}
+            {errors.confirmPassword && <p className="text-sm text-red-500">{errors.confirmPassword}</p>}
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+            className="w-full bg-primary hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">
-                <div className="h-5 w-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 Creating account...
               </div>
             ) : (
@@ -223,9 +223,9 @@ const Register = () => {
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-muted-foreground">
+          <p className="text-gray-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary font-medium hover:text-primary/80 transition-colors">
+            <Link to="/login" className="text-primary font-medium hover:text-blue-700 transition-colors">
               Sign In
             </Link>
           </p>
