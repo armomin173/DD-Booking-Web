@@ -32,3 +32,30 @@ export const register = asynchandller(async (req, res) => {
     user,
   });
 });
+
+
+export const getuserbyid = asynchandller(async (req, res) => {
+  const { userId } = req.params;
+  if (!userId) {
+    return res.status(400).json({
+      success: false,
+      message: "Id not found",
+    });
+  }
+
+  const user = await User.findOne({
+    $and: [{ _id: userId }, { role: "user" }],
+  }).select("-password");
+  if (!user) {
+    return res.status(400).json({
+      success: false,
+      message: "user not found",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Detail fetch successfully",
+    user,
+  });
+});

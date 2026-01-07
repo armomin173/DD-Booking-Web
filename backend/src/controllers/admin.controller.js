@@ -12,7 +12,6 @@ export const register = asynchandller(async (req, res) => {
 
   const existeduser = await User.findOne({
     $or: [{ email: email }, { phone: phone }],
-    $and: [{ role: "admin" }],
   });
   if (existeduser)
     return res
@@ -31,5 +30,31 @@ export const register = asynchandller(async (req, res) => {
     success: true,
     message: "Admin Created succesfully",
     user,
+  });
+});
+
+export const getadminbyid = asynchandller(async (req, res) => {
+  const { adminId } = req.params;
+  if (!adminId) {
+    return res.status(400).json({
+      success: false,
+      message: "Id not found",
+    });
+  }
+
+  const admin = await User.findOne({
+    $and: [{ _id: adminId }, { role: "admin" }],
+  }).select("-password");
+  if (!admin) {
+    return res.status(400).json({
+      success: false,
+      message: "Admin not found",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Detail fetch successfully",
+    admin,
   });
 });

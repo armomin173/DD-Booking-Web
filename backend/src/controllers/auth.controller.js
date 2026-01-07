@@ -1,0 +1,70 @@
+import jwt from "jsonwebtoken";
+import { asynchandller } from "../util/asynchandller.js";
+import { User } from "../models/user.model.js";
+import bcrypt from "bcrypt";
+
+const generateAccessToken = (user) => {
+  try {
+    const accessToken = jwt.sign(
+      {
+        id: user.id,
+        role: user.role,
+      },
+      process.env.ACCESS_TOKEN,
+      { expiresIn: process.env.ACCESS_TOKEN_EXPIRE }
+    );
+    return accessToken;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const login = asynchandller(async (req, res) => {
+  const { email, password } = req.body;
+
+  if ([email, password].some((field) => field == "")) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz fill all fields",
+    });
+  }
+
+  const user = await User.findOne({ email: email });
+
+  if (!user) {
+    return res.status(400).json({
+      success: false,
+      message: "User not found",
+    });
+  }
+
+  const checkpassword = await bcrypt.compare(password, user.password);
+  if (!checkpassword) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter correct password",
+    });
+  }
+
+  const accessToken = await generateAccessToken(user);
+  const options = {
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax",
+    maxAge: 24 * 60 * 60 * 1000,
+  };
+
+  return res
+    .status(200)
+    .cookie("accesstoken", accessToken, options)
+    .json({
+      success: true,
+      message: "Login successfully",
+      user: {
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+    });
+});
