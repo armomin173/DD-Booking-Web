@@ -66,13 +66,13 @@ const Home = () => {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary to-blue-900 py-16 md:py-24 px-4">
+      <section className="bg-[#f9fafb] from-primary  py-16 md:py-24 px-4">
         <div className="container mx-auto">
           <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
+            <h1 className="text-3xl md:text-5xl font-bold text-black mb-4">
               Book Your Bus Journey
             </h1>
-            <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-black max-w-2xl mx-auto">
               Travel comfortably with thousands of routes across the country. Fast, reliable, and affordable.
             </p>
           </div>
@@ -172,7 +172,7 @@ const Home = () => {
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-amber-600 bg-[#f59f0a] text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {isSearching ? (
                       <>
