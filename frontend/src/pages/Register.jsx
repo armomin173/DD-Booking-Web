@@ -177,7 +177,7 @@ const Register = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:cursor-pointer transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -209,7 +209,7 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary hover:bg-blue-700 text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+            className="w-full bg-[#1B4498] hover:bg-[#3157A2] hover:cursor-pointer text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">
@@ -225,7 +225,7 @@ const Register = () => {
         <div className="mt-6 text-center">
           <p className="text-gray-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary font-medium hover:text-blue-700 transition-colors">
+            <Link to="/login" className="text-[#1B4498] font-medium hover:text-[#3157A2] transition-colors">
               Sign In
             </Link>
           </p>

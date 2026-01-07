@@ -173,7 +173,7 @@ const BusList = () => {
                         <Clock className="h-3 w-3" />
                         {bus.duration}
                       </div>
-                      <div className="w-20 h-px bg-border relative bg-black">
+                      <div className="w-20 mt-1.5 h-px bg-border relative bg-black">
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-primary rounded-full bg-blue-600" />
                       </div>
                     </div>

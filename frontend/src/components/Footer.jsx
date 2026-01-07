@@ -11,7 +11,7 @@ const Footer = () => {
           {/* Logo */}
           <div className="flex items-center gap-2 text-blue-800">
             <Bus className="h-5 w-5" />
-            <span className="font-semibold">QuickBus</span>
+            <span className="font-semibold select-none ">QuickBus</span>
           </div>
 
           {/* Links */}
