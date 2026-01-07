@@ -11,7 +11,7 @@ const Profile = () => {
         
         <div className="bg-white rounded-xl shadow-card overflow-hidden">
           {/* Profile Header */}
-          <div className="bg-gradient-to-br from-primary to-blue-900 p-6">
+          <div className="bg-[#1B4498] from-primary to-blue-900 p-6">
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center">
                 <User className="h-10 w-10 text-white" />
@@ -29,7 +29,7 @@ const Profile = () => {
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-800">Personal Information</h3>
-              <button className="text-primary hover:text-blue-700 transition-colors flex items-center gap-1 text-sm font-medium">
+              <button className="text-primary hover:text-[#3157A2] hover:cursor-pointer transition-colors flex items-center gap-1 text-sm font-medium">
                 <Edit2 className="h-4 w-4" />
                 Edit
               </button>
