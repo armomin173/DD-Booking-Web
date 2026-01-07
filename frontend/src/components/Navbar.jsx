@@ -36,21 +36,21 @@ const Navbar = () => {
           <>
             <Link
               to="/my-bookings"
-              className="text-slate-700 hover:text-blue-700 transition-colors font-medium"
+              className="text-white hover:text-blue-200 transition-colors font-medium"
             >
               My Bookings
             </Link>
 
-            <div className="relative">
+            <div className="relative ">
               <button
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2 text-slate-700 hover:text-blue-700 transition-colors"
+                className="flex items-center gap-2 text-slate-700 hover:text-white transition-colors "
               >
                 <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
                   <User className="h-5 w-5 text-blue-800" />
                 </div>
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform ${
+                  className={`text-white h-4 w-4 transition-transform ${
                     profileDropdownOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -88,10 +88,10 @@ const Navbar = () => {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="md:hidden text-blue-800 p-2"
+        className="md:hidden text-white p-2"
       >
         {mobileMenuOpen ? (
-          <X className="h-6 w-6" />
+          <X className="h-6 w-6 bg-white" />
         ) : (
           <Menu className="h-6 w-6" />
         )}
