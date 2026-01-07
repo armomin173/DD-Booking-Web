@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginStart, loginSuccess, loginFailure } from '../store/features/authSlice';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import axios from 'axios';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -46,9 +47,7 @@ const Login = () => {
 
     dispatch(loginStart());
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
+    const res = await axios.post(`${import.meta.env.VITE_BASE_URI}/`)
     // Mock successful login
     dispatch(loginSuccess({
       user: {
