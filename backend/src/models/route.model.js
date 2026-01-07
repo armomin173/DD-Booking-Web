@@ -1,22 +1,22 @@
 import mongoose from "mongoose";
 
+const routeSchema = new mongoose.Schema(
+  {
+    stops: [
+      {
+        name: {
+          type: String,
+        },
+        predistance: {
+          type: Number,
+        },
+        pretime: {
+          type: Number,
+        },
+      },
+    ],
+  },
+  { timestamps: true }
+);
 
-
-const routeSchema = new mongoose.Schema({
-    stops:[
-        {
-            name:{
-                type:String
-            },
-            predistance:{
-                type:Number
-            },
-            pretime:{
-                type:Date
-            }
-        }
-    ]
-},{timestamps:true})
-
-
-export const Route = mongoose.model('Route',routeSchema)
+export const Route = mongoose.model("Route", routeSchema);

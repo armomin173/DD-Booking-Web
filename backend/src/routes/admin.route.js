@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createRoute, getadminbyid, getallRoutes, register } from "../controllers/admin.controller.js";
+import { createRoute, getadminbyid, getallRoutes, getRouteByid, register } from "../controllers/admin.controller.js";
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import { verifyRole } from "../middlewares/verifyRole.js";
 
@@ -13,6 +13,7 @@ adminrouter
 
 // route part
 adminrouter.route('/route/').post(verifyAuth,verifyRole(['admin']),createRoute)
-adminrouter.route('/route/').get(verifyAuth,verifyRole(['admin']),getallRoutes)
+adminrouter.route('/route/get').get(verifyAuth,verifyRole(['admin']),getallRoutes)
+adminrouter.route('/route/:id').get(verifyAuth,verifyRole(['admin']),getRouteByid)
 
 export default adminrouter;
