@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User, AlertCircle, Armchair, BedDouble } from 'lucide-react';
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
+
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = sessionStorage.getItem("role")
-  
+
+  useBeforeUnload(true);
+
   const busData = location.state?.bus || {
     id: 1,
     operator: 'QuickBus Express',
@@ -55,7 +59,7 @@ const SeatSelection = () => {
   const handleSeatClick = (seatNo) => {
     const seat = seatData.find(s => s.seatNo === seatNo);
     if (seat?.status === 'Booked') return;
-    
+
     if (selectedSeats.includes(seatNo)) {
       setSelectedSeats(selectedSeats.filter(s => s !== seatNo));
       const newPassengers = { ...passengers };
@@ -87,7 +91,7 @@ const SeatSelection = () => {
 
   const validatePassengers = () => {
     const newErrors = {};
-    
+
     if (selectedSeats.length === 0) {
       newErrors.general = 'Please select at least one seat';
       setErrors(newErrors);
@@ -128,7 +132,7 @@ const SeatSelection = () => {
       })),
       totalAmount: selectedSeats.length * busData.price
     };
-    
+
     navigate('/payment', { state: { bookingData } });
   };
 
@@ -145,7 +149,7 @@ const SeatSelection = () => {
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
     const totalRows = Math.ceil(seatData.length / seatsPerRow);
-    
+
     return (
       <div className="space-y-2">
         {Array.from({ length: totalRows }, (_, rowIndex) => (
@@ -156,12 +160,12 @@ const SeatSelection = () => {
               if (seatNo > seatData.length) return <div key={col} className="w-10 h-10 sm:w-12 sm:h-12" />;
               return renderSeatIcon(seatNo, 'seating');
             })}
-            
+
             {/* Aisle */}
             <div className="w-6 sm:w-10 flex items-center justify-center">
               <div className="w-px h-8 bg-border"></div>
             </div>
-            
+
             {/* Right side - 3 seats */}
             {[2, 3, 4].map((col) => {
               const seatNo = rowIndex * seatsPerRow + col + 1;
@@ -178,7 +182,7 @@ const SeatSelection = () => {
   const renderSleeperLayout = () => {
     const seatsPerRow = 6;
     const totalRows = Math.ceil(seatData.length / seatsPerRow);
-    
+
     return (
       <div className="space-y-6">
         {/* Upper Deck */}
@@ -188,19 +192,19 @@ const SeatSelection = () => {
             {Array.from({ length: totalRows }, (_, rowIndex) => {
               const upperLeftStart = rowIndex * seatsPerRow;
               const upperSeats = [upperLeftStart + 1, upperLeftStart + 4, upperLeftStart + 5];
-              
+
               return (
                 <div key={`upper-${rowIndex}`} className="flex gap-2 items-center justify-center">
                   {/* Left upper - 1 seat */}
                   {upperSeats[0] <= seatData.length ? renderSeatIcon(upperSeats[0], 'sleeper') : <div className="w-14 h-8 sm:w-16 sm:h-10" />}
-                  
+
                   {/* Aisle */}
                   <div className="w-6 sm:w-10 flex items-center justify-center">
                     <div className="w-px h-6 bg-border"></div>
                   </div>
-                  
+
                   {/* Right upper - 2 seats */}
-                  {upperSeats.slice(1).map((seatNo, idx) => 
+                  {upperSeats.slice(1).map((seatNo, idx) =>
                     seatNo <= seatData.length ? renderSeatIcon(seatNo, 'sleeper') : <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
                   )}
                 </div>
@@ -223,19 +227,19 @@ const SeatSelection = () => {
             {Array.from({ length: totalRows }, (_, rowIndex) => {
               const lowerLeftStart = rowIndex * seatsPerRow;
               const lowerSeats = [lowerLeftStart + 2, lowerLeftStart + 3, lowerLeftStart + 6];
-              
+
               return (
                 <div key={`lower-${rowIndex}`} className="flex gap-2 items-center justify-center">
                   {/* Left lower - 1 seat */}
                   {lowerSeats[0] <= seatData.length ? renderSeatIcon(lowerSeats[0], 'sleeper') : <div className="w-14 h-8 sm:w-16 sm:h-10" />}
-                  
+
                   {/* Aisle */}
                   <div className="w-6 sm:w-10 flex items-center justify-center">
                     <div className="w-px h-6 bg-border"></div>
                   </div>
-                  
+
                   {/* Right lower - 2 seats */}
-                  {lowerSeats.slice(1).map((seatNo, idx) => 
+                  {lowerSeats.slice(1).map((seatNo, idx) =>
                     seatNo <= seatData.length ? renderSeatIcon(seatNo, 'sleeper') : <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
                   )}
                 </div>
@@ -251,12 +255,12 @@ const SeatSelection = () => {
     const status = getSeatStatus(seatNo);
     const isBooked = status === 'booked';
     const isSelected = status === 'selected';
-    
+
     const baseClasses = 'relative flex flex-col items-center justify-center rounded-lg transition-all';
-    const sizeClasses = type === 'sleeper' 
-      ? 'w-14 h-8 sm:w-16 sm:h-10' 
+    const sizeClasses = type === 'sleeper'
+      ? 'w-14 h-8 sm:w-16 sm:h-10'
       : 'w-10 h-10 sm:w-12 sm:h-12';
-    
+
     const statusClasses = isBooked
       ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
       : isSelected
@@ -351,7 +355,7 @@ const SeatSelection = () => {
                 <User className="h-5 w-5 text-primary" />
                 Passenger Details
               </h2>
-              
+
               <div className="space-y-6">
                 {selectedSeats.sort((a, b) => a - b).map((seat) => (
                   <div key={seat} className="p-4 bg-muted/30 rounded-lg">
@@ -413,7 +417,7 @@ const SeatSelection = () => {
         <div className="lg:col-span-1">
           <div className="bg-card rounded-xl shadow-card p-6 sticky top-24">
             <h2 className="text-lg font-semibold text-foreground mb-4">Booking Summary</h2>
-            
+
             <div className="space-y-3 mb-6">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Bus</span>

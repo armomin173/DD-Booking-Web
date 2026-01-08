@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState  } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, X } from 'lucide-react';
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
+
 
 const BookingCancellation = () => {
   const navigate = useNavigate();
@@ -33,6 +35,8 @@ const BookingCancellation = () => {
   const [showModal, setShowModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
+
+   useBeforeUnload(true);
 
   const handleSeatSelection = (seatNumber) => {
     if (selectedSeats.includes(seatNumber)) {

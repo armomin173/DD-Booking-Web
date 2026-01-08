@@ -1,26 +1,30 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Bus, 
-  MapPin, 
-  Calendar, 
-  Clock, 
-  User, 
-  CreditCard, 
-  Smartphone, 
-  Building2, 
+import {
+  ArrowLeft,
+  Bus,
+  MapPin,
+  Calendar,
+  Clock,
+  User,
+  CreditCard,
+  Smartphone,
+  Building2,
   Wallet,
   CheckCircle,
   XCircle,
   AlertTriangle,
   X
 } from 'lucide-react';
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
+
 
 const Payment = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+
+  useBeforeUnload(true);
+
   const bookingData = location.state?.bookingData || {
     bus: {
       busNumber: 'QB-1234',
@@ -124,7 +128,7 @@ const Payment = () => {
                 <Bus className="h-5 w-5 text-primary" />
                 Trip Summary
               </h2>
-              
+
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
@@ -146,7 +150,7 @@ const Payment = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -224,21 +228,19 @@ const Payment = () => {
                 {paymentMethods.map((method) => {
                   const Icon = method.icon;
                   const isSelected = selectedPaymentMethod === method.id;
-                  
+
                   return (
                     <button
                       key={method.id}
                       onClick={() => setSelectedPaymentMethod(method.id)}
-                      className={`p-4 rounded-xl border-2 text-left transition-all ${
-                        isSelected 
-                          ? 'border-primary bg-primary/5' 
+                      className={`p-4 rounded-xl border-2 text-left transition-all ${isSelected
+                          ? 'border-primary bg-primary/5'
                           : 'border-border hover:border-primary/50'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                          isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                        }`}>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                          }`}>
                           <Icon className="h-5 w-5" />
                         </div>
                         <div>
@@ -257,7 +259,7 @@ const Payment = () => {
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl shadow-card p-6 sticky top-8">
               <h2 className="text-lg font-semibold text-foreground mb-4">Amount Summary</h2>
-              
+
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Base Fare ({bookingData.selectedSeats.length} seats)</span>

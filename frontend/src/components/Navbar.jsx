@@ -10,8 +10,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
-  const { isAuthenticated, setUser, setRole } = useContext(UserContext);
-  const user = sessionStorage.getItem("user");
+  const { isAuthenticated, user,setUser, setRole } = useContext(UserContext);
   const { setAdmin } = useContext(AdminContext)
   const role = sessionStorage.getItem("role")
   const navigate = useNavigate();
