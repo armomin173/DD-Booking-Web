@@ -101,7 +101,7 @@ const Home = () => {
                           errors.source ? 'border-red-500' : 'border-gray-200'
                         } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
-                      <datalist id="cities-source">
+                      <datalist id="cities-source"> 
                         {popularCities.map((city) => (
                           <option key={city} value={city} />
                         ))}
