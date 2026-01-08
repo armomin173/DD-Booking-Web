@@ -60,6 +60,7 @@ export const login = asynchandller(async (req, res) => {
       success: true,
       message: "Login successfully",
       user: {
+        id: user.id,
         name: user.name,
         email: user.email,
         phone: user.phone,

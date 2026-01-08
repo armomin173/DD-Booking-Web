@@ -5,45 +5,37 @@ const busSchema = new mongoose.Schema(
     routeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Route",
-      required: true,
     },
 
-    name:{
-      type:String
+    name: {
+      type: String,
     },
 
     busNumber: {
       type: String,
-      required: true,
-      unique: true,
       trim: true,
     },
 
     totalSeats: {
       type: Number,
-      required: true,
       min: 1,
     },
 
     type: {
       type: String,
-      enum: ["Sitting", "Sleeper"],
-      required: true,
+      enum: ["seating", "sleeper"],
     },
 
     departureTime: {
-      type: Date,
-      required: true,
+      type: String,
     },
 
     arrivalTime: {
-      type: Date,
-      required: true,
+      type: String,
     },
 
     basePricePerKm: {
       type: Number,
-      required: true,
       min: 0,
     },
   },

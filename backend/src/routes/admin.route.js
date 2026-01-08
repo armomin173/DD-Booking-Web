@@ -1,9 +1,12 @@
 import { Router } from "express";
 import {
+  createBus,
   createRoute,
+  deleteBus,
   deleteRoute,
   getadminbyid,
   getallRoutes,
+  getBusByid,
   getRouteByid,
   register,
 } from "../controllers/admin.controller.js";
@@ -30,5 +33,10 @@ adminrouter
 adminrouter
   .route("/route/:id")
   .delete(verifyAuth, verifyRole(["admin"]), deleteRoute);
+
+//bus part 
+adminrouter.route('/bus/').post(verifyAuth,verifyRole(['admin']),createBus)
+adminrouter.route('/bus/:id').get(verifyAuth,verifyRole(['admin']),getBusByid)
+adminrouter.route('/bus/:id').delete(verifyAuth,verifyRole(['admin']),deleteBus)
 
 export default adminrouter;
