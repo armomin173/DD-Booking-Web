@@ -11,56 +11,58 @@ const Navbar = () => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const { isAuthenticated, setUser, setRole } = useContext(UserContext);
-  const {setAdmin} = useContext(AdminContext)
+  const user = sessionStorage.getItem("user");
+  const { setAdmin } = useContext(AdminContext)
   const role = sessionStorage.getItem("role")
-  
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-  try {
-    
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/logout`,
-      {},
-      { withCredentials: true }
-    );
+  console.log(user);
 
-    if (res?.data?.success === true) {
-      
+  const handleLogout = async () => {
+    try {
+
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/logout`,
+        {},
+        { withCredentials: true }
+      );
+
+      if (res?.data?.success === true) {
+
+        setUser(null);
+        setRole(null);
+        setAdmin(null)
+
+
+        sessionStorage.clear()
+
+
+        setProfileDropdownOpen(false);
+        setMobileMenuOpen(false);
+
+
+        navigate("/");
+
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+    } catch (err) {
+      console.error("LOGOUT ERROR:", err);
+
+
       setUser(null);
       setRole(null);
-      setAdmin(null)
-      
-     
-      sessionStorage.clear()
-
-     
-      setProfileDropdownOpen(false);
-      setMobileMenuOpen(false);
-
-     
+      sessionStorage.clear();
       navigate("/");
 
-      
       setTimeout(() => {
         window.location.reload();
       }, 1000);
     }
-  } catch (err) {
-    console.error("LOGOUT ERROR:", err);
-
-    
-    setUser(null);
-    setRole(null);
-    sessionStorage.clear();
-    navigate("/");
-
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
-  }
-};
-
+  };
+  const userInitial = user?.name?.charAt(0).toUpperCase() || "U";
 
   return (
     <nav className="bg-[#1b4498] shadow-nav sticky top-0 z-50">
@@ -77,7 +79,7 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
-            {role? (
+            {role ? (
               <>
                 <Link
                   to="/my-bookings"
@@ -94,12 +96,13 @@ const Navbar = () => {
                     className="flex items-center gap-2 text-slate-700 hover:text-white transition-colors"
                   >
                     <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
-                      <User className="h-5 w-5 text-blue-800" />
+                      <span className="text-blue-800 font-bold text-lg select-none">
+                        {userInitial}
+                      </span>
                     </div>
                     <ChevronDown
-                      className={`text-white h-4 w-4 transition-transform ${
-                        profileDropdownOpen ? "rotate-180" : ""
-                      }`}
+                      className={`text-white h-4 w-4 transition-transform ${profileDropdownOpen ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
 
@@ -138,7 +141,7 @@ const Navbar = () => {
             className="md:hidden text-white p-2"
           >
             {mobileMenuOpen ? (
-              <X className="h-6 w-6 bg-white" />
+              <X className="h-6 w-6 " />
             ) : (
               <Menu className="h-6 w-6" />
             )}
@@ -153,20 +156,20 @@ const Navbar = () => {
                 <Link
                   to="/my-bookings"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-slate-700 hover:text-blue-700 py-2"
+                  className="block text-slate-300 hover:white py-2"
                 >
                   My Bookings
                 </Link>
                 <Link
                   to="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-slate-700 hover:text-blue-700 py-2"
+                  onClick={() => setMobieMenuOpen(false)}
+                  className="block text-slate-300 hover:text-white py-2"
                 >
                   My Profile
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="block text-slate-700 hover:text-blue-700 py-2"
+                  className="block text-slate-300 hover:text-white py-2"
                 >
                   Logout
                 </button>
@@ -177,7 +180,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block bg-amber-500 text-white px-5 py-2 rounded-lg font-semibold text-center"
               >
-                Login / Register
+                Login
               </Link>
             )}
           </div>
