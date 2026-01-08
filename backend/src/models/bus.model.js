@@ -8,6 +8,10 @@ const busSchema = new mongoose.Schema(
       required: true,
     },
 
+    name:{
+      type:String
+    },
+
     busNumber: {
       type: String,
       required: true,

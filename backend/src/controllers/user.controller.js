@@ -59,3 +59,40 @@ export const getuserbyid = asynchandller(async (req, res) => {
     user,
   });
 });
+
+export const updateUser = asynchandller(async(req,res)=>{
+  const {name,email,phone} = req.body
+  const userId = req.user.id
+
+  if([name,email,phone].some((field)=>field=='')) {
+    return res.status(400).json({
+      success:false,
+      message:'Plz fill all fields'
+    })
+  }
+
+  const existeduser = await User.findOne({$or:[{email:email},{phone:phone}]}).select('-password')
+
+  if(existeduser){
+    if(email==existeduser.email && userId!==existeduser.id){
+      return res.status(400).json({
+        success:false,
+        message:'Email already exist'
+      })
+    }
+     if(phone==existeduser.phone && userId!==existeduser.id){
+      return res.status(400).json({
+        success:false,
+        message:'Phone already exist'
+      })
+    }
+
+    const user = await User.findByIdAndUpdate(userId,{name:name,email:email,phone:phone},{new:true}).select('-password')
+    return res.status(200).json({
+      success:true,
+      message:'User update successfully',
+      user
+    })
+  }
+})
+
