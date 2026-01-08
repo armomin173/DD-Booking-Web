@@ -3,6 +3,9 @@
 button{
   cursor: pointer;
 }
+button:disabled {
+  cursor: not-allowed;
+}
 
 :root {
   --background: 210 20% 98%;
@@ -85,6 +88,7 @@ button{
 .orange-button-properties:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+
 }
 
 .dropdown-item {
@@ -306,7 +310,7 @@ body {
 }
 
 @layer utilities {
-  /* Backgrounds */
+  /* ================= BACKGROUNDS ================= */
   .bg-card {
     background-color: hsl(var(--card));
   }
@@ -317,6 +321,10 @@ body {
 
   .bg-primary {
     background-color: hsl(var(--primary));
+  }
+
+  .bg-primary\/5 {
+    background-color: hsl(var(--primary) / 0.05);
   }
 
   .bg-primary\/90 {
@@ -335,7 +343,7 @@ body {
     background-color: hsl(var(--destructive) / 0.9);
   }
 
-  /* Hover backgrounds */
+  /* ================= HOVER BACKGROUNDS ================= */
   .hover\:bg-muted:hover {
     background-color: hsl(var(--muted)) !important;
   }
@@ -348,25 +356,51 @@ body {
     background-color: hsl(var(--destructive) / 0.9);
   }
 
-  /* Disabled */
+  /* ================= DISABLED ================= */
   .disabled\:bg-muted:disabled {
     background-color: hsl(var(--muted));
+    cursor: not-allowed;
   }
 
-  /* Borders */
+  /* ================= BORDERS ================= */
   .border-border {
     border-color: hsl(var(--border));
+  }
+
+  .border-primary {
+    border-color: hsl(var(--primary));
+  }
+
+  .border-primary\/50 {
+    border-color: hsl(var(--primary) / 0.5);
   }
 
   .border-destructive {
     border-color: hsl(var(--destructive));
   }
 
+  .hover\:border-primary\/50:hover {
+    border-color: hsl(var(--primary) / 0.5);
+  }
+
   .hover\:border-muted-foreground:hover {
     border-color: hsl(var(--muted-foreground));
   }
 
-  /* Text */
+  /* Spinner / special borders */
+  .border-primary-foreground {
+    border-color: hsl(var(--primary-foreground));
+  }
+
+  .border-primary-foreground\/30 {
+    border-color: hsl(var(--primary-foreground) / 0.3);
+  }
+
+  .border-t-primary-foreground {
+    border-top-color: hsl(var(--primary-foreground));
+  }
+
+  /* ================= TEXT ================= */
   .text-foreground {
     color: hsl(var(--foreground));
   }
@@ -379,9 +413,14 @@ body {
     color: hsl(var(--destructive-foreground));
   }
 
-  /* Shadows */
+  .text-muted-foreground {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* ================= SHADOWS ================= */
   .shadow-button {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 }
+
 
