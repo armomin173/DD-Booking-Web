@@ -176,7 +176,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full hover:cursor-pointer bg-[#1B4498] hover:bg-[#3157A2] text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full blue-button-properties text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">

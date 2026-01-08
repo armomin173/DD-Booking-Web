@@ -3,7 +3,8 @@ import { Bus } from 'lucide-react';
 
 const AuthLayout = () => {
   return (
-    <div className="min-h-screen bg-[#1B4498] flex flex-col">
+    // <div className="min-h-screen bg-[#1B4498] flex flex-col">
+    <div className="min-h-screen auth-bg flex flex-col">
       <div className="p-6">
         <span
           className="inline-flex items-center gap-2 text-white hover:opacity-90 transition-opacity"

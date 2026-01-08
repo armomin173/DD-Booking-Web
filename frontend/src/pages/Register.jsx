@@ -231,7 +231,7 @@ const Register = () => {
         <div className="mt-6 text-center">
           <p className="text-gray-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary font-medium hover:text-blue-700 transition-colors">
+            <Link to="/login" className="text-[#i1B4498] font-medium hover:text-[#3157A2] transition-colors">
               Sign In
             </Link>
           </p>
