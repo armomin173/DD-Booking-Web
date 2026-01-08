@@ -1,5 +1,6 @@
 // import { Provider } from 'react-redux';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+
 // Layouts
 import MainLayout from './layout/MainLayout';
 import AuthLayout from './layout/AuthLayout';
@@ -20,8 +21,7 @@ import Payment from './pages/Payment';
 
 
 const ProtectedRoute = ({ children }) => {
-  // const { isAuthenticated } = useSelector((state) => state.auth);
-  // const {isAuthenticated} = useContext(UserContext)
+ 
   const user = sessionStorage.getItem("user")
   
   if (!user) {

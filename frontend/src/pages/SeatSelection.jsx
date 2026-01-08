@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import { User, AlertCircle, Armchair, BedDouble } from 'lucide-react';
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const role = sessionStorage.getItem("role")
   
   const busData = location.state?.bus || {
     id: 1,
@@ -113,7 +112,7 @@ const SeatSelection = () => {
   };
 
   const handleProceedToPayment = () => {
-    if (!isAuthenticated) {
+    if (!role) {
       navigate('/login');
       return;
     }
@@ -470,7 +469,7 @@ const SeatSelection = () => {
               Proceed to Payment
             </button>
 
-            {!isAuthenticated && (
+            {!role && (
               <p className="text-xs text-muted-foreground text-center mt-3">
                 You'll need to login to complete the booking
               </p>
