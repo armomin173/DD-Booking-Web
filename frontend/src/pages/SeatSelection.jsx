@@ -1,0 +1,370 @@
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Armchair, User, AlertCircle } from 'lucide-react';
+
+const SeatSelection = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  
+  const busData = location.state?.bus || {
+    id: 1,
+    operator: 'QuickBus Express',
+    busNumber: 'QB-1234',
+    type: 'AC Sleeper',
+    from: 'Mumbai',
+    to: 'Pune',
+    departure: '06:00 AM',
+    arrival: '10:00 AM',
+    date: new Date().toLocaleDateString(),
+    price: 450
+  };
+
+  // Mock booked seats
+  const bookedSeats = [3, 7, 12, 18, 23, 28, 33, 41, 45, 48];
+  
+  const [selectedSeats, setSelectedSeats] = useState([]);
+  const [passengers, setPassengers] = useState({});
+  const [errors, setErrors] = useState({});
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handleSeatClick = (seatNumber) => {
+    if (bookedSeats.includes(seatNumber)) return;
+    
+    if (selectedSeats.includes(seatNumber)) {
+      setSelectedSeats(selectedSeats.filter(s => s !== seatNumber));
+      const newPassengers = { ...passengers };
+      delete newPassengers[seatNumber];
+      setPassengers(newPassengers);
+    } else {
+      if (selectedSeats.length >= 5) {
+        setErrors({ general: 'You can select maximum 5 seats' });
+        return;
+      }
+      setSelectedSeats([...selectedSeats, seatNumber]);
+      setPassengers({
+        ...passengers,
+        [seatNumber]: { name: '', age: '', gender: '' }
+      });
+    }
+    setErrors({});
+  };
+
+  const handlePassengerChange = (seatNumber, field, value) => {
+    setPassengers({
+      ...passengers,
+      [seatNumber]: {
+        ...passengers[seatNumber],
+        [field]: value
+      }
+    });
+  };
+
+  const validatePassengers = () => {
+    const newErrors = {};
+    
+    if (selectedSeats.length === 0) {
+      newErrors.general = 'Please select at least one seat';
+      setErrors(newErrors);
+      return false;
+    }
+
+    selectedSeats.forEach(seat => {
+      const passenger = passengers[seat];
+      if (!passenger.name.trim()) {
+        newErrors[`${seat}-name`] = 'Name is required';
+      }
+      if (!passenger.age || passenger.age < 1 || passenger.age > 120) {
+        newErrors[`${seat}-age`] = 'Valid age is required';
+      }
+      if (!passenger.gender) {
+        newErrors[`${seat}-gender`] = 'Gender is required';
+      }
+    });
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleConfirmBooking = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+
+    if (!validatePassengers()) return;
+
+    setIsProcessing(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      const bookingData = {
+        pnr: `PNR${Date.now().toString().slice(-8)}`,
+        status: 'Booked',
+        bookingDate: new Date().toLocaleString(),
+        bus: busData,
+        passengers: selectedSeats.map(seat => ({
+          ...passengers[seat],
+          seatNumber: seat
+        })),
+        totalAmount: selectedSeats.length * busData.price,
+        paymentStatus: 'Paid'
+      };
+      
+      setIsProcessing(false);
+      navigate('/booking-confirmation', { state: { booking: bookingData } });
+    }, 1500);
+  };
+
+  const getSeatStatus = (seatNumber) => {
+    if (bookedSeats.includes(seatNumber)) return 'booked';
+    if (selectedSeats.includes(seatNumber)) return 'selected';
+    return 'available';
+  };
+
+  const getSeatStyles = (status) => {
+    switch (status) {
+      case 'booked':
+        return 'bg-muted text-muted-foreground cursor-not-allowed opacity-50';
+      case 'selected':
+        return 'bg-primary text-primary-foreground cursor-pointer';
+      default:
+        return 'bg-card border-2 border-border hover:border-primary cursor-pointer text-foreground';
+    }
+  };
+
+  const totalAmount = selectedSeats.length * busData.price;
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-foreground mb-2">Select Seats</h1>
+      <p className="text-muted-foreground mb-6">
+        {busData.operator} • {busData.from} → {busData.to} • {busData.date}
+      </p>
+
+      {errors.general && (
+        <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center gap-2 text-destructive">
+          <AlertCircle className="h-4 w-4" />
+          <span className="text-sm">{errors.general}</span>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Seat Layout Section */}
+        <div className="lg:col-span-2">
+          <div className="bg-card rounded-xl shadow-card p-6">
+            {/* Legend */}
+            <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b border-border">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded bg-card border-2 border-border"></div>
+                <span className="text-sm text-muted-foreground">Available</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded bg-primary"></div>
+                <span className="text-sm text-muted-foreground">Selected</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded bg-muted opacity-50"></div>
+                <span className="text-sm text-muted-foreground">Booked</span>
+              </div>
+            </div>
+
+            {/* Bus Layout */}
+            <div className="flex justify-center">
+              <div className="inline-block">
+                {/* Driver Section */}
+                <div className="flex justify-end mb-4 pr-2">
+                  <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                    <span className="text-xs text-muted-foreground">🚌</span>
+                  </div>
+                </div>
+
+                {/* Seats Grid - 5 columns layout */}
+                <div className="space-y-2">
+                  {Array.from({ length: 10 }, (_, rowIndex) => (
+                    <div key={rowIndex} className="flex gap-2 items-center">
+                      {/* Left side - 2 seats */}
+                      {[1, 2].map((col) => {
+                        const seatNumber = rowIndex * 5 + col;
+                        if (seatNumber > 50) return null;
+                        const status = getSeatStatus(seatNumber);
+                        return (
+                          <button
+                            key={seatNumber}
+                            onClick={() => handleSeatClick(seatNumber)}
+                            disabled={status === 'booked'}
+                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${getSeatStyles(status)}`}
+                          >
+                            {seatNumber}
+                          </button>
+                        );
+                      })}
+                      
+                      {/* Aisle */}
+                      <div className="w-6 sm:w-8"></div>
+                      
+                      {/* Right side - 3 seats */}
+                      {[3, 4, 5].map((col) => {
+                        const seatNumber = rowIndex * 5 + col;
+                        if (seatNumber > 50) return null;
+                        const status = getSeatStatus(seatNumber);
+                        return (
+                          <button
+                            key={seatNumber}
+                            onClick={() => handleSeatClick(seatNumber)}
+                            disabled={status === 'booked'}
+                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${getSeatStyles(status)}`}
+                          >
+                            {seatNumber}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Passenger Details */}
+          {selectedSeats.length > 0 && (
+            <div className="bg-card rounded-xl shadow-card p-6 mt-6">
+              <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                <User className="h-5 w-5 text-primary" />
+                Passenger Details
+              </h2>
+              
+              <div className="space-y-6">
+                {selectedSeats.sort((a, b) => a - b).map((seat) => (
+                  <div key={seat} className="p-4 bg-muted/30 rounded-lg">
+                    <p className="text-sm font-medium text-primary mb-3">Seat {seat}</p>
+                    <div className="grid sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm text-muted-foreground mb-1">Name</label>
+                        <input
+                          type="text"
+                          value={passengers[seat]?.name || ''}
+                          onChange={(e) => handlePassengerChange(seat, 'name', e.target.value)}
+                          className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`] ? 'border-destructive' : 'border-border'}`}
+                          placeholder="Full Name"
+                        />
+                        {errors[`${seat}-name`] && (
+                          <p className="text-xs text-destructive mt-1">{errors[`${seat}-name`]}</p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-sm text-muted-foreground mb-1">Age</label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="120"
+                          value={passengers[seat]?.age || ''}
+                          onChange={(e) => handlePassengerChange(seat, 'age', e.target.value)}
+                          className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`] ? 'border-destructive' : 'border-border'}`}
+                          placeholder="Age"
+                        />
+                        {errors[`${seat}-age`] && (
+                          <p className="text-xs text-destructive mt-1">{errors[`${seat}-age`]}</p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-sm text-muted-foreground mb-1">Gender</label>
+                        <select
+                          value={passengers[seat]?.gender || ''}
+                          onChange={(e) => handlePassengerChange(seat, 'gender', e.target.value)}
+                          className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-gender`] ? 'border-destructive' : 'border-border'}`}
+                        >
+                          <option value="">Select</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                        {errors[`${seat}-gender`] && (
+                          <p className="text-xs text-destructive mt-1">{errors[`${seat}-gender`]}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Booking Summary */}
+        <div className="lg:col-span-1">
+          <div className="bg-card rounded-xl shadow-card p-6 sticky top-24">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Booking Summary</h2>
+            
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Bus</span>
+                <span className="text-foreground font-medium">{busData.busNumber}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Route</span>
+                <span className="text-foreground">{busData.from} → {busData.to}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Date</span>
+                <span className="text-foreground">{busData.date}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Time</span>
+                <span className="text-foreground">{busData.departure} - {busData.arrival}</span>
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-4 mb-4">
+              <div className="flex justify-between text-sm mb-2">
+                <span className="text-muted-foreground">Selected Seats</span>
+                <span className="text-foreground font-medium">
+                  {selectedSeats.length > 0 ? selectedSeats.sort((a, b) => a - b).join(', ') : 'None'}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm mb-2">
+                <span className="text-muted-foreground">Price per seat</span>
+                <span className="text-foreground">₹{busData.price}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Seats</span>
+                <span className="text-foreground">{selectedSeats.length}</span>
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-4 mb-6">
+              <div className="flex justify-between">
+                <span className="text-foreground font-semibold">Total Amount</span>
+                <span className="text-xl font-bold text-primary">₹{totalAmount}</span>
+              </div>
+            </div>
+
+            <button
+              onClick={handleConfirmBooking}
+              disabled={selectedSeats.length === 0 || isProcessing}
+              className="w-full bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground py-3 rounded-xl font-semibold transition-colors shadow-button flex items-center justify-center gap-2"
+            >
+              {isProcessing ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                  Processing...
+                </>
+              ) : (
+                'Confirm Booking'
+              )}
+            </button>
+
+            {!isAuthenticated && (
+              <p className="text-xs text-muted-foreground text-center mt-3">
+                You'll need to login to complete the booking
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SeatSelection;

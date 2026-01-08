@@ -227,52 +227,6 @@ Restrictions:
 
 
 
-Generate the Seat Selection page frontend for the “QuickBus” online bus booking system.
-
-This page must strictly follow the global system configuration already provided.
-
-Layout:
-- Include Navbar and Footer.
-- Split layout:
-  - Seat layout section
-  - Booking summary section
-
-Seat Layout:
-- Seats numbered from 1 to 50.
-- Clearly distinguish:
-  - Available seats
-  - Selected seats
-  - Already booked seats (disabled)
-- Allow selecting multiple seats.
-
-Passenger Details:
-- For each selected seat, display passenger input fields:
-  - Name
-  - Age
-  - Gender
-
-Booking Summary:
-- Show selected seats
-- Show total amount
-- Include a “Confirm Booking” button
-
-Behavior:
-- Prevent selecting already booked seats.
-- Validate passenger details before confirming booking.
-- Disable confirm button while processing.
-- On successful confirmation, navigate to Booking Confirmation page.
-
-UI & UX:
-- Seat layout must be responsive for mobile devices.
-- Use clear color indicators for seat states.
-- Use Tailwind CSS and semantic JSX.
-- Keep logic readable and simple.
-
-Restrictions:
-- Do not implement payment gateway UI.
-- Do not auto-confirm booking without user action.
-- Avoid over-componentization.
-
 
 
 
@@ -324,3 +278,241 @@ Styling:
 - Keep code readable and simple.
 
 Do not add social login, animations, or any extra UI elements not specified above.
+
+
+<----------------------Seat Selection------------------------------>
+
+Generate the Seat Selection page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Layout:
+- Include Navbar and Footer.
+- Split layout:
+  - Seat layout section
+  - Booking summary section
+
+Seat Layout:
+- Seats numbered from 1 to 50.
+- Clearly distinguish:
+  - Available seats
+  - Selected seats
+  - Already booked seats (disabled)
+- Allow selecting upto 5 seats not more than that.
+
+Passenger Details:
+- For each selected seat (upto 5), display passenger input fields:
+  - Name
+  - Age
+  - Gender
+
+Booking Summary:
+- Show selected seats
+- Show total amount
+- Include a “Confirm Booking” button
+
+Behavior:
+- Prevent selecting already booked seats.
+- Validate passenger details before confirming booking.
+- Disable confirm button while processing.
+- On successful confirmation, navigate to Booking Confirmation page.
+
+UI & UX:
+- Seat layout must be responsive for mobile devices.
+- Use clear color indicators for seat states.
+- Use Tailwind CSS and semantic JSX.
+- Keep logic readable and simple.
+
+Restrictions:
+- Do not implement payment gateway UI.
+- Do not auto-confirm booking without user action.
+- Avoid over-componentization.
+
+<----------------------Booking Confirmation page------------------------------>
+
+Generate the Booking Confirmation page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page purpose:
+- This page acts as a booking receipt.
+- It must support displaying both “Booked” and “Cancelled” ticket statuses.
+- This is a read-only page with no editing capability.
+
+Layout:
+- Do NOT include Navbar or Footer on this page.
+- Use a clear sectioned layout with the following sections:
+  1. Booking Information
+  2. Passenger Information
+  3. Payment Information
+
+Displayed Information:
+
+Booking Information section:
+- PNR Number
+- Booking Status (Booked / Cancelled)
+- Booking Date and Time
+- Bus Number
+- Bus Type (Sitting / Sleeper)
+- From
+- To
+- Departure Time
+- Arrival Time
+
+Passenger Information section:
+- Display details of all passengers on the ticket.
+- Support up to 5 passengers per ticket.
+- For each passenger show:
+  - Name
+  - Age
+  - Gender
+  - Seat Number
+
+Payment Information section:
+- Total Amount
+- Payment Status
+
+Visual Priority:
+- Booking status message and PNR number must be visually prominent.
+
+Actions:
+- Button to navigate to “My Bookings”
+- Button to navigate to Home page
+- Button to “Download Ticket (PDF)”
+
+Download Ticket Requirement:
+- Implement frontend logic for downloading the ticket as a PDF.
+- The generated PDF must include:
+  - Booking details
+  - Passenger details
+  - Payment details
+  - PNR number
+- The PDF layout should resemble a clean ticket/receipt format.
+- Logic should be implemented on the frontend side.
+
+Navigation Behavior:
+- Do not encourage backward navigation to previous pages.
+- Navigation should only happen through the provided buttons.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code readable and simple.
+
+Do not add Navbar, Footer, animations, or any extra UI elements not specified above.
+
+<----------------------Booking Cancellation page------------------------------>
+
+
+Generate the Booking Cancellation page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page purpose:
+- This page allows users to cancel an existing booking.
+- It is accessed only from the “My Bookings” page by clicking “Cancel Ticket”.
+
+Layout:
+- Do NOT include Navbar or Footer.
+- Use a clean, focused layout dedicated to cancellation.
+
+Displayed Information:
+Show full booking details to confirm the correct ticket is being cancelled.
+
+Booking details:
+- PNR Number
+- Booking Status
+- Bus Number
+- From – To
+- Travel Date
+
+Passenger and seat details:
+- Display all passengers on the booking.
+- Show passenger name, age, gender, and seat number.
+
+Cancellation behavior:
+- Allow partial cancellation.
+- User must be able to select specific seats/passengers to cancel.
+- Do not allow editing passenger details or changing seats.
+
+Confirmation:
+- Before cancelling, show a confirmation modal.
+- Modal message should clearly warn that the action is irreversible.
+- Proceed only after user confirmation.
+
+After cancellation:
+- On successful cancellation, redirect the user to the Booking Confirmation page.
+- Booking Confirmation page should display the cancelled status.
+
+UX rules:
+- Disable cancel button while the cancellation is in progress.
+- Show clear success or error messages in the UI.
+- Keep the tone professional and warning-focused.
+
+Styling & code:
+- Use Tailwind CSS for styling.
+- Use sema
+
+
+
+Enhance the existing “My Bookings” page frontend for the QuickBus online bus booking system.
+
+This instruction is ONLY for improving the My Bookings page and must follow the global system configuration already provided.
+
+Objective:
+- Add ticket-style cards to display user bookings.
+- Use dummy/mock data for bookings if backend data is not available.
+- Do not redesign the entire page; only enhance the booking display.
+
+Layout & Structure:
+- Display bookings as individual ticket cards.
+- Use a clean card-based layout (not a table).
+- Cards should be stacked vertically with proper spacing.
+- Ensure responsive behavior for mobile, tablet, and desktop.
+
+Each Ticket Card Must Display:
+- PNR Number
+- Booking Status (Booked / Cancelled)
+- Bus Number
+- From → To
+- Travel Date
+- Seat Numbers
+- Total Amount
+
+Card Actions:
+- If booking status is “Booked”:
+  - Show a “View Details” button
+  - Show a “Cancel Ticket” button
+- If booking status is “Cancelled”:
+  - Show a “View Details” button only
+  - Clearly indicate cancelled state visually
+
+Behavior:
+- Clicking “View Details” should navigate to the Booking Confirmation page.
+- Clicking “Cancel Ticket” should navigate to the Booking Cancellation page.
+- Disable cancel button while action is in progress (UI-level only).
+
+Dummy Data Requirements:
+- Use an array of mock booking objects inside the page component.
+- Include at least:
+  - One active (Booked) ticket
+  - One cancelled ticket
+- Dummy data should resemble real booking data (PNR, seats, route, amount).
+
+UI & UX:
+- Visually differentiate booked vs cancelled tickets.
+- Use subtle color indicators or badges for booking status.
+- Show an empty state message if there are no bookings.
+
+Styling & Code Rules:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid creating reusable card components unless absolutely necessary.
+- Keep the implementation simple, readable, and beginner-friendly.
+
+Do not:
+- Use tables
+- Add Navbar or Footer logic here
+- Add backend integration
+- Change existing routing structure
