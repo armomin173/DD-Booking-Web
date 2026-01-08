@@ -12,55 +12,45 @@ const Navbar = () => {
 
   const { isAuthenticated, setUser, setRole } = useContext(UserContext);
   const user = sessionStorage.getItem("user");
-  const { setAdmin } = useContext(AdminContext)
-  const role = sessionStorage.getItem("role")
+  const { setAdmin } = useContext(AdminContext);
+  const role = sessionStorage.getItem("role");
   const navigate = useNavigate();
 
   console.log(user);
 
   const handleLogout = async () => {
-    try {
+    //try {
 
-      const res = await axios.post(
+    await axios
+      .post(
         `${import.meta.env.VITE_BASE_URI}/api/logout`,
         {},
         { withCredentials: true }
-      );
-
-      if (res?.data?.success === true) {
+      )
+      .then((res) => {
+        console.log(res);
 
         setUser(null);
         setRole(null);
-        setAdmin(null)
+        setAdmin(null);
 
-
-        sessionStorage.clear()
-
+        sessionStorage.clear();
+        localStorage.clear();
 
         setProfileDropdownOpen(false);
         setMobileMenuOpen(false);
 
-
         navigate("/");
+      })
+      .catch((err) => {
+        console.error("LOGOUT ERROR:", err);
 
-
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      }
-    } catch (err) {
-      console.error("LOGOUT ERROR:", err);
-
-
-      setUser(null);
-      setRole(null);
-      sessionStorage.clear();
-      navigate("/");
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    }
+        setUser(null);
+        setRole(null);
+        sessionStorage.clear();
+        localStorage.clear();
+        navigate("/");
+      });
   };
   const userInitial = user?.name?.charAt(0).toUpperCase() || "U";
 
@@ -68,7 +58,6 @@ const Navbar = () => {
     <nav className="bg-[#1b4498] shadow-nav sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 text-blue-800">
             <Bus className="h-8 w-8 text-white" />
@@ -90,9 +79,7 @@ const Navbar = () => {
 
                 <div className="relative">
                   <button
-                    onClick={() =>
-                      setProfileDropdownOpen(!profileDropdownOpen)
-                    }
+                    onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                     className="flex items-center gap-2 text-slate-700 hover:text-white transition-colors"
                   >
                     <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
@@ -101,8 +88,9 @@ const Navbar = () => {
                       </span>
                     </div>
                     <ChevronDown
-                      className={`text-white h-4 w-4 transition-transform ${profileDropdownOpen ? "rotate-180" : ""
-                        }`}
+                      className={`text-white h-4 w-4 transition-transform ${
+                        profileDropdownOpen ? "rotate-180" : ""
+                      }`}
                     />
                   </button>
 
