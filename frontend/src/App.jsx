@@ -16,6 +16,7 @@ import AdminRegister from './pages/admin/Register'
 import BookingConfirmation from './pages/BookingConfirmation';
 import BookingCancellation from './pages/BookingCancellation';
 import SeatSelection from './pages/SeatSelection';
+import Payment from './pages/Payment';
 
 
 const ProtectedRoute = ({ children }) => {
@@ -72,6 +73,7 @@ const AppRoutes = () => {
         <Route path="/booking-confirmation" element={<BookingConfirmation />} />
         <Route path="/booking-cancellation" element={<BookingCancellation />} />
                   <Route path="/seat-selection" element={<SeatSelection />} />
+                  <Route path="/payment" element={<Payment />} />
 
         {/* 404 Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
