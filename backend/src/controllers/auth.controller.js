@@ -53,7 +53,6 @@ export const login = asynchandller(async (req, res) => {
     sameSite: "Lax",
     maxAge: 24 * 60 * 60 * 1000,
   };
-
   return res
     .status(200)
     .cookie("accesstoken", accessToken, options)
