@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { Armchair, User, AlertCircle } from 'lucide-react';
+import { User, AlertCircle, Armchair, BedDouble } from 'lucide-react';
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const role = sessionStorage.getItem("role")
   
   const busData = location.state?.bus || {
     id: 1,
     operator: 'QuickBus Express',
     busNumber: 'QB-1234',
-    type: 'AC Sleeper',
+    type: 'Seating', // 'Seating' or 'Sleeper'
     from: 'Mumbai',
     to: 'Pune',
     departure: '06:00 AM',
@@ -21,41 +20,66 @@ const SeatSelection = () => {
     price: 450
   };
 
-  // Mock booked seats
-  const bookedSeats = [3, 7, 12, 18, 23, 28, 33, 41, 45, 48];
-  
+  // Mock seat data - dynamic based on bus type
+  const generateMockSeats = (busType) => {
+    if (busType === 'Sleeper') {
+      // Sleeper: 2 left + 4 right (upper/lower) = 6 per row, ~5 rows = 30 seats
+      const seats = [];
+      for (let i = 1; i <= 30; i++) {
+        const bookedSeats = [2, 5, 8, 14, 19, 23, 27];
+        seats.push({
+          seatNo: i,
+          status: bookedSeats.includes(i) ? 'Booked' : 'Available'
+        });
+      }
+      return seats;
+    } else {
+      // Seating: 2 left + 3 right = 5 per row, ~8 rows = 40 seats
+      const seats = [];
+      for (let i = 1; i <= 40; i++) {
+        const bookedSeats = [3, 7, 12, 18, 23, 28, 33, 38];
+        seats.push({
+          seatNo: i,
+          status: bookedSeats.includes(i) ? 'Booked' : 'Available'
+        });
+      }
+      return seats;
+    }
+  };
+
+  const [seatData] = useState(generateMockSeats(busData.type));
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState({});
   const [errors, setErrors] = useState({});
-  const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleSeatClick = (seatNumber) => {
-    if (bookedSeats.includes(seatNumber)) return;
+  const handleSeatClick = (seatNo) => {
+    const seat = seatData.find(s => s.seatNo === seatNo);
+    if (seat?.status === 'Booked') return;
     
-    if (selectedSeats.includes(seatNumber)) {
-      setSelectedSeats(selectedSeats.filter(s => s !== seatNumber));
+    if (selectedSeats.includes(seatNo)) {
+      setSelectedSeats(selectedSeats.filter(s => s !== seatNo));
       const newPassengers = { ...passengers };
-      delete newPassengers[seatNumber];
+      delete newPassengers[seatNo];
       setPassengers(newPassengers);
     } else {
       if (selectedSeats.length >= 5) {
         setErrors({ general: 'You can select maximum 5 seats' });
         return;
       }
-      setSelectedSeats([...selectedSeats, seatNumber]);
+      setSelectedSeats([...selectedSeats, seatNo]);
       setPassengers({
         ...passengers,
-        [seatNumber]: { name: '', age: '', gender: '' }
+        [seatNo]: { name: '', age: '', gender: '' }
       });
     }
     setErrors({});
   };
 
-  const handlePassengerChange = (seatNumber, field, value) => {
+  const handlePassengerChange = (seatNo, field, value) => {
     setPassengers({
       ...passengers,
-      [seatNumber]: {
-        ...passengers[seatNumber],
+      [seatNo]: {
+        ...passengers[seatNo],
         [field]: value
       }
     });
@@ -87,54 +111,174 @@ const SeatSelection = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleConfirmBooking = () => {
-    if (!isAuthenticated) {
+  const handleProceedToPayment = () => {
+    if (!role) {
       navigate('/login');
       return;
     }
 
     if (!validatePassengers()) return;
 
-    setIsProcessing(true);
+    const bookingData = {
+      bus: busData,
+      selectedSeats: selectedSeats.sort((a, b) => a - b),
+      passengers: selectedSeats.map(seat => ({
+        ...passengers[seat],
+        seatNumber: seat
+      })),
+      totalAmount: selectedSeats.length * busData.price
+    };
     
-    // Simulate API call
-    setTimeout(() => {
-      const bookingData = {
-        pnr: `PNR${Date.now().toString().slice(-8)}`,
-        status: 'Booked',
-        bookingDate: new Date().toLocaleString(),
-        bus: busData,
-        passengers: selectedSeats.map(seat => ({
-          ...passengers[seat],
-          seatNumber: seat
-        })),
-        totalAmount: selectedSeats.length * busData.price,
-        paymentStatus: 'Paid'
-      };
-      
-      setIsProcessing(false);
-      navigate('/booking-confirmation', { state: { booking: bookingData } });
-    }, 1500);
+    navigate('/payment', { state: { bookingData } });
   };
 
-  const getSeatStatus = (seatNumber) => {
-    if (bookedSeats.includes(seatNumber)) return 'booked';
-    if (selectedSeats.includes(seatNumber)) return 'selected';
+  const getSeatStatus = (seatNo) => {
+    const seat = seatData.find(s => s.seatNo === seatNo);
+    if (seat?.status === 'Booked') return 'booked';
+    if (selectedSeats.includes(seatNo)) return 'selected';
     return 'available';
   };
 
-  const getSeatStyles = (status) => {
-    switch (status) {
-      case 'booked':
-        return 'bg-muted text-muted-foreground cursor-not-allowed opacity-50';
-      case 'selected':
-        return 'bg-primary text-primary-foreground cursor-pointer';
-      default:
-        return 'bg-card border-2 border-border hover:border-primary cursor-pointer text-foreground';
-    }
+  const totalAmount = selectedSeats.length * busData.price;
+
+  // Seating Bus Layout: 2 left | aisle | 3 right
+  const renderSeatingLayout = () => {
+    const seatsPerRow = 5;
+    const totalRows = Math.ceil(seatData.length / seatsPerRow);
+    
+    return (
+      <div className="space-y-2">
+        {Array.from({ length: totalRows }, (_, rowIndex) => (
+          <div key={rowIndex} className="flex gap-2 items-center justify-center">
+            {/* Left side - 2 seats */}
+            {[0, 1].map((col) => {
+              const seatNo = rowIndex * seatsPerRow + col + 1;
+              if (seatNo > seatData.length) return <div key={col} className="w-10 h-10 sm:w-12 sm:h-12" />;
+              return renderSeatIcon(seatNo, 'seating');
+            })}
+            
+            {/* Aisle */}
+            <div className="w-6 sm:w-10 flex items-center justify-center">
+              <div className="w-px h-8 bg-border"></div>
+            </div>
+            
+            {/* Right side - 3 seats */}
+            {[2, 3, 4].map((col) => {
+              const seatNo = rowIndex * seatsPerRow + col + 1;
+              if (seatNo > seatData.length) return <div key={col} className="w-10 h-10 sm:w-12 sm:h-12" />;
+              return renderSeatIcon(seatNo, 'seating');
+            })}
+          </div>
+        ))}
+      </div>
+    );
   };
 
-  const totalAmount = selectedSeats.length * busData.price;
+  // Sleeper Bus Layout: 2 left (upper/lower) | aisle | 4 right (upper/lower)
+  const renderSleeperLayout = () => {
+    const seatsPerRow = 6;
+    const totalRows = Math.ceil(seatData.length / seatsPerRow);
+    
+    return (
+      <div className="space-y-6">
+        {/* Upper Deck */}
+        <div>
+          <p className="text-xs font-medium text-muted-foreground mb-2 text-center">Upper Deck</p>
+          <div className="space-y-2">
+            {Array.from({ length: totalRows }, (_, rowIndex) => {
+              const upperLeftStart = rowIndex * seatsPerRow;
+              const upperSeats = [upperLeftStart + 1, upperLeftStart + 4, upperLeftStart + 5];
+              
+              return (
+                <div key={`upper-${rowIndex}`} className="flex gap-2 items-center justify-center">
+                  {/* Left upper - 1 seat */}
+                  {upperSeats[0] <= seatData.length ? renderSeatIcon(upperSeats[0], 'sleeper') : <div className="w-14 h-8 sm:w-16 sm:h-10" />}
+                  
+                  {/* Aisle */}
+                  <div className="w-6 sm:w-10 flex items-center justify-center">
+                    <div className="w-px h-6 bg-border"></div>
+                  </div>
+                  
+                  {/* Right upper - 2 seats */}
+                  {upperSeats.slice(1).map((seatNo, idx) => 
+                    seatNo <= seatData.length ? renderSeatIcon(seatNo, 'sleeper') : <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Deck Separator */}
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-px bg-border"></div>
+          <span className="text-xs text-muted-foreground">Deck Separator</span>
+          <div className="flex-1 h-px bg-border"></div>
+        </div>
+
+        {/* Lower Deck */}
+        <div>
+          <p className="text-xs font-medium text-muted-foreground mb-2 text-center">Lower Deck</p>
+          <div className="space-y-2">
+            {Array.from({ length: totalRows }, (_, rowIndex) => {
+              const lowerLeftStart = rowIndex * seatsPerRow;
+              const lowerSeats = [lowerLeftStart + 2, lowerLeftStart + 3, lowerLeftStart + 6];
+              
+              return (
+                <div key={`lower-${rowIndex}`} className="flex gap-2 items-center justify-center">
+                  {/* Left lower - 1 seat */}
+                  {lowerSeats[0] <= seatData.length ? renderSeatIcon(lowerSeats[0], 'sleeper') : <div className="w-14 h-8 sm:w-16 sm:h-10" />}
+                  
+                  {/* Aisle */}
+                  <div className="w-6 sm:w-10 flex items-center justify-center">
+                    <div className="w-px h-6 bg-border"></div>
+                  </div>
+                  
+                  {/* Right lower - 2 seats */}
+                  {lowerSeats.slice(1).map((seatNo, idx) => 
+                    seatNo <= seatData.length ? renderSeatIcon(seatNo, 'sleeper') : <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSeatIcon = (seatNo, type) => {
+    const status = getSeatStatus(seatNo);
+    const isBooked = status === 'booked';
+    const isSelected = status === 'selected';
+    
+    const baseClasses = 'relative flex flex-col items-center justify-center rounded-lg transition-all';
+    const sizeClasses = type === 'sleeper' 
+      ? 'w-14 h-8 sm:w-16 sm:h-10' 
+      : 'w-10 h-10 sm:w-12 sm:h-12';
+    
+    const statusClasses = isBooked
+      ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
+      : isSelected
+        ? 'bg-primary text-primary-foreground cursor-pointer shadow-button'
+        : 'bg-card border-2 border-border hover:border-primary cursor-pointer text-foreground hover:shadow-md';
+
+    const Icon = type === 'sleeper' ? BedDouble : Armchair;
+    const iconSize = type === 'sleeper' ? 'h-4 w-4 sm:h-5 sm:w-5' : 'h-5 w-5 sm:h-6 sm:w-6';
+
+    return (
+      <button
+        key={seatNo}
+        onClick={() => handleSeatClick(seatNo)}
+        disabled={isBooked}
+        className={`${baseClasses} ${sizeClasses} ${statusClasses}`}
+        title={`Seat ${seatNo} - ${status.charAt(0).toUpperCase() + status.slice(1)}`}
+      >
+        <Icon className={iconSize} />
+        <span className="text-[10px] sm:text-xs font-medium">{seatNo}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -154,75 +298,48 @@ const SeatSelection = () => {
         {/* Seat Layout Section */}
         <div className="lg:col-span-2">
           <div className="bg-card rounded-xl shadow-card p-6">
+            {/* Bus Type Badge */}
+            <div className="flex items-center justify-between mb-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
+                {busData.type === 'Sleeper' ? <BedDouble className="h-4 w-4" /> : <Armchair className="h-4 w-4" />}
+                {busData.type} Bus
+              </span>
+              <span className="text-sm text-muted-foreground">{seatData.length} seats</span>
+            </div>
+
             {/* Legend */}
             <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b border-border">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded bg-card border-2 border-border"></div>
+                <div className="w-6 h-6 rounded bg-card border-2 border-border flex items-center justify-center">
+                  {busData.type === 'Sleeper' ? <BedDouble className="h-3 w-3" /> : <Armchair className="h-3 w-3" />}
+                </div>
                 <span className="text-sm text-muted-foreground">Available</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded bg-primary"></div>
+                <div className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center">
+                  {busData.type === 'Sleeper' ? <BedDouble className="h-3 w-3" /> : <Armchair className="h-3 w-3" />}
+                </div>
                 <span className="text-sm text-muted-foreground">Selected</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded bg-muted opacity-50"></div>
+                <div className="w-6 h-6 rounded bg-muted opacity-50 flex items-center justify-center">
+                  {busData.type === 'Sleeper' ? <BedDouble className="h-3 w-3" /> : <Armchair className="h-3 w-3" />}
+                </div>
                 <span className="text-sm text-muted-foreground">Booked</span>
               </div>
             </div>
 
-            {/* Bus Layout */}
-            <div className="flex justify-center">
-              <div className="inline-block">
-                {/* Driver Section */}
-                <div className="flex justify-end mb-4 pr-2">
-                  <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-                    <span className="text-xs text-muted-foreground">🚌</span>
-                  </div>
-                </div>
+            {/* Driver Section */}
+            <div className="flex justify-end mb-4 pr-2">
+              <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                <span className="text-xs text-muted-foreground">🚌</span>
+              </div>
+            </div>
 
-                {/* Seats Grid - 5 columns layout */}
-                <div className="space-y-2">
-                  {Array.from({ length: 10 }, (_, rowIndex) => (
-                    <div key={rowIndex} className="flex gap-2 items-center">
-                      {/* Left side - 2 seats */}
-                      {[1, 2].map((col) => {
-                        const seatNumber = rowIndex * 5 + col;
-                        if (seatNumber > 50) return null;
-                        const status = getSeatStatus(seatNumber);
-                        return (
-                          <button
-                            key={seatNumber}
-                            onClick={() => handleSeatClick(seatNumber)}
-                            disabled={status === 'booked'}
-                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${getSeatStyles(status)}`}
-                          >
-                            {seatNumber}
-                          </button>
-                        );
-                      })}
-                      
-                      {/* Aisle */}
-                      <div className="w-6 sm:w-8"></div>
-                      
-                      {/* Right side - 3 seats */}
-                      {[3, 4, 5].map((col) => {
-                        const seatNumber = rowIndex * 5 + col;
-                        if (seatNumber > 50) return null;
-                        const status = getSeatStatus(seatNumber);
-                        return (
-                          <button
-                            key={seatNumber}
-                            onClick={() => handleSeatClick(seatNumber)}
-                            disabled={status === 'booked'}
-                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${getSeatStyles(status)}`}
-                          >
-                            {seatNumber}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+            {/* Seat Layout */}
+            <div className="flex justify-center overflow-x-auto pb-4">
+              <div className="inline-block min-w-max">
+                {busData.type === 'Sleeper' ? renderSleeperLayout() : renderSeatingLayout()}
               </div>
             </div>
           </div>
@@ -303,6 +420,10 @@ const SeatSelection = () => {
                 <span className="text-foreground font-medium">{busData.busNumber}</span>
               </div>
               <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Type</span>
+                <span className="text-foreground">{busData.type}</span>
+              </div>
+              <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Route</span>
                 <span className="text-foreground">{busData.from} → {busData.to}</span>
               </div>
@@ -341,21 +462,14 @@ const SeatSelection = () => {
             </div>
 
             <button
-              onClick={handleConfirmBooking}
-              disabled={selectedSeats.length === 0 || isProcessing}
+              onClick={handleProceedToPayment}
+              disabled={selectedSeats.length === 0}
               className="w-full bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground py-3 rounded-xl font-semibold transition-colors shadow-button flex items-center justify-center gap-2"
             >
-              {isProcessing ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
-                  Processing...
-                </>
-              ) : (
-                'Confirm Booking'
-              )}
+              Proceed to Payment
             </button>
 
-            {!isAuthenticated && (
+            {!role && (
               <p className="text-xs text-muted-foreground text-center mt-3">
                 You'll need to login to complete the booking
               </p>

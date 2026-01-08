@@ -20,8 +20,7 @@ import Payment from './pages/Payment';
 
 
 const ProtectedRoute = ({ children }) => {
-  // const { isAuthenticated } = useSelector((state) => state.auth);
-  // const {isAuthenticated} = useContext(UserContext)
+ 
   const user = sessionStorage.getItem("user")
   
   if (!user) {
