@@ -516,3 +516,190 @@ Do not:
 - Add Navbar or Footer logic here
 - Add backend integration
 - Change existing routing structure
+
+
+
+
+Modify the existing Seat Selection page for the “QuickBus” online bus booking system.
+
+This instruction is ONLY for updating the seat selection logic and UI.
+Do NOT redesign the entire page.
+Follow the global system configuration already provided.
+
+--------------------
+SEAT DATA STRUCTURE
+--------------------
+
+- Seat data is received as an array of objects from backend.
+- Each seat object has the following structure:
+  { seatNo, status }
+
+- Status can represent:
+  - Available
+  - Booked
+  - Selected (UI-level)
+
+- The total number of seats is NOT fixed.
+- Seat count varies per bus and must be rendered dynamically.
+
+For now:
+- Use dummy/mock seat data following the above structure for representation.
+
+--------------------
+BUS TYPE HANDLING
+--------------------
+
+Bus type is provided from backend and can be:
+1. Seating
+2. Sleeper
+
+Seat layout and rendering must change based on bus type.
+
+--------------------
+SEATING BUS LAYOUT
+--------------------
+
+- Layout structure:
+  - 2 seats on the left
+  - Aisle
+  - 3 seats on the right
+
+- Seats should be rendered dynamically based on the seat data array.
+- Do not assume fixed rows or fixed seat numbers.
+- Maintain proper spacing and aisle visibility.
+
+--------------------
+SLEEPER BUS LAYOUT
+--------------------
+
+- Layout structure:
+  - 2 sleeper seats on the left
+  - Aisle
+  - 4 sleeper seats on the right
+
+- Sleeper seats are divided into:
+  - Upper (top)
+  - Lower (bottom)
+
+- Visually separate upper and lower berths.
+- Seats must still be rendered dynamically from the seat data array.
+
+--------------------
+SEAT ICONS (VERY IMPORTANT)
+--------------------
+
+- Seats must be displayed using icons, not plain boxes or text.
+- Seating and Sleeper seats must have DIFFERENT icons.
+- Seat icon states must be visually distinguishable:
+  - Available
+  - Booked (disabled)
+  - Selected
+
+- Icons must be clickable only if the seat is available.
+
+--------------------
+SELECTION BEHAVIOR
+--------------------
+
+- Allow selecting multiple seats.
+- Prevent selection of booked seats.
+- Clicking a selected seat should unselect it.
+- Selected seats should be clearly highlighted.
+
+--------------------
+RESPONSIVENESS
+--------------------
+
+- Seat layout must adapt properly on mobile screens.
+- Maintain usability and clarity on small devices.
+
+--------------------
+IMPLEMENTATION RULES
+--------------------
+
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Do not hardcode seat count or seat layout.
+- Keep logic readable and simple.
+
+--------------------
+RESTRICTIONS
+--------------------
+
+- Do NOT assume fixed seat numbers (like 1–50).
+- Do NOT use table-based layouts.
+- Do NOT add payment or confirmation logic here.
+- Do NOT integrate backend yet; use dummy data only.
+
+Apply these changes strictly to the Seat Selection page.
+
+Generate the Payment page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page purpose:
+- This page appears after Seat Selection.
+- Users review booking details and complete payment.
+- Payment is simulated (dummy logic), but the UI should resemble real payment gateways.
+
+Layout:
+- Do NOT include Navbar or Footer.
+- Use a clean, focused layout.
+- Provide a clear “Back to Seat Selection” button.
+- Do not allow any other navigation.
+
+Displayed Information:
+
+Trip Summary:
+- Bus Number
+- Bus Type
+- From → To
+- Travel Date
+- Departure Time
+
+Seat and Passenger Summary:
+- Seat Numbers
+- Passenger details (Name, Age, Gender)
+
+Amount Summary:
+- Base Fare
+- Taxes / Fees
+- Total Payable Amount
+
+Payment Options (UI only):
+- UPI
+- Debit Card
+- Credit Card
+- Net Banking
+
+Payment Confirmation:
+- Before processing payment, show a confirmation modal:
+  - Example: “Proceed to pay ₹XXXX?”
+
+Payment Result Handling:
+- Simulate both success and failure outcomes.
+- Show the result using a popup card or modal.
+- On success:
+  - Show success message
+  - Redirect to Booking Confirmation page
+- On failure:
+  - Show failure message
+  - Allow retry payment on the same page
+
+Behavior:
+- Disable payment buttons while payment is processing.
+- Do not auto-redirect without showing result popup.
+- Keep the tone slightly cautionary and professional.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Use dummy data for all booking and payment details.
+
+Restrictions:
+- No Navbar
+- No Footer
+- No real payment gateway integration
+- No unrelated UI elements or animations
