@@ -148,7 +148,7 @@ const Navbar = () => {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-blue-200">
-            {isAuthenticated ? (
+            {role ? (
               <div className="space-y-3">
                 <Link
                   to="/my-bookings"

@@ -1,0 +1,106 @@
+API Endpoints — Input / Output Reference
+
+Notes
+- Base URL: `/api`
+- Auth: JWT is sent/managed in cookie named `accesstoken` (HTTP-only).
+- Typical error response: `{ "success": false, "message": "..." }` with HTTP 400.
+
+1) Auth endpoints
+
+- POST /api/login
+  - Auth: No
+  - Input (JSON): { "email": "string", "password": "string" }
+  - Success (200): Sets cookie `accesstoken` and returns:
+    { "success": true, "message": "Login successfully", "user": { "id": "<id>", "name": "<name>", "email": "<email>", "phone": "<phone>", "role": "<role>" } }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "User not found" | "Enter correct password" }
+
+- PUT /api/forgetPassword
+  - Auth: No
+  - Input (JSON): { "email": "string", "password": "string" } (new password)
+  - Success (200): { "success": true, "message": "Password updated successfully" }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "User not found" }
+
+- POST /api/logout
+  - Auth: Yes (cookie `accesstoken`)
+  - Input: none (cookie used)
+  - Success (200): Clears `accesstoken` cookie and returns { "message": "Logout successfully" }
+
+2) User routes (prefix `/api/user`)
+
+- POST /api/user/register
+  - Auth: No
+  - Input (JSON): { "name": "string", "email": "string", "phone": "string", "password": "string" }
+  - Success (200): { "success": true, "message": "User Created succesfully", "user": { /* created user object (includes hashed password in DB) */ } }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "User already exist" }
+
+- GET /api/user/:userId
+  - Auth: Yes (cookie `accesstoken`) and must be role `user`
+  - Input: path param `userId`
+  - Success (200): { "success": true, "message": "Detail fetch successfully", "user": { "_id": "<id>", "name": "<name>", "email": "<email>", "phone": "<phone>", "role": "user" } }
+  - Error (400): { "success": false, "message": "Id not found" | "user not found" }
+
+- PUT /api/user/
+  - Auth: Yes (cookie `accesstoken`) and uses authenticated `req.user.id`
+  - Input (JSON): { "name": "string", "email": "string", "phone": "string" }
+  - Success (200): { "success": true, "message": "User update successfully", "user": { /* updated user (no password) */ } }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "Email already exist" | "Phone already exist" }
+
+- POST /api/user/search
+  - Auth: No
+  - Input (JSON): { "from": "string", "to": "string" }
+  - Behavior: Finds a Route that contains `from` and `to` stops (from earlier to later). Then queries `Bus` by `routeId`.
+  - Success (200): { "success": true, "message": "Fetch buses successfully", "buses": [ /* array of bus objects for the route */ ] }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "Route not found" | "No single bus available for this route" }
+
+3) Admin routes (prefix `/api/admin`)
+
+- POST /api/admin/register
+  - Auth: No
+  - Input (JSON): { "name": "string", "email": "string", "phone": "string", "password": "string" }
+  - Success (200): { "success": true, "message": "Admin Created succesfully", "user": { /* created admin user */ } }
+  - Error (400): { "success": false, "message": "Plz fill all fields" | "Admin already exist" }
+
+- GET /api/admin/:adminId
+  - Auth: Yes (cookie `accesstoken`) and must be role `admin`
+  - Input: path param `adminId`
+  - Success (200): { "success": true, "message": "Detail fetch successfully", "admin": { "_id": "<id>", "name": "<name>", "email": "<email>", "phone": "<phone>", "role": "admin" } }
+  - Error (400): { "success": false, "message": "Id not found" | "Admin not found" }
+
+- POST /api/admin/route/
+  - Auth: Yes (role `admin`)
+  - Input (JSON): { "stops": [ { "name": "string", "predistance": number?, "pretime": number? }, ... ] }
+    - Validation: `stops.length` must be > 0. For index !== 0, `predistance` and `pretime` must be non-zero.
+  - Success (200): { "success": true, "message": "Route create successfully" }
+  - Error (400): { "success": false, "message": "Plz enter stops" | "Plz fill all fields" }
+
+- GET /api/admin/route/get
+  - Auth: Yes (role `admin`)
+  - Input: none
+  - Success (200): { "success": true, "message": "Fetch all routes successfully", "routes": [ /* routes array */ ] }
+
+- GET /api/admin/route/:id
+  - Auth: Yes (role `admin`)
+  - Input: path param `id`
+  - Success (200): { "success": true, "message": "Detail fetch successfully", "route": { /* route object */ } }
+  - Error (400): { "success": false, "message": "Id not found" | "Route not found" }
+
+- DELETE /api/admin/route/:id
+  - Auth: Yes (role `admin`)
+  - Input: path param `id`
+  - Success (200): { "success": true, "message": "Route Deleted successfully" }
+  - Error (400): { "success": false, "message": "Id not found" | "Route not found" }
+
+4) Other controller methods present (not currently routed)
+- `getBusByid` (in `admin.controller.js`) expects GET with path param `id` and returns bus details (200) or 400 if not found. It calls `Bus.findById(id).populate()`.
+- `deleteBus` (in `admin.controller.js`) expects DELETE with path param `id` and deletes a bus.
+
+5) Common behaviors & notes
+- All validation errors return HTTP 400 with `{ success: false, message: "..." }`.
+- Successful actions generally return `{ success: true, message: "...", <data?> }`.
+- Passwords are hashed using `bcrypt` before saving.
+- JWT secret and expiry come from `process.env.ACCESS_TOKEN` and `process.env.ACCESS_TOKEN_EXPIRE`.
+
+If you want, I can:
+- Add sample `curl` requests for each endpoint.
+- Expand the `buses`, `routes`, and `user` example payloads with full field lists.
+- Add missing admin bus routes to `admin.route.js` and wire them if you want endpoints active.
