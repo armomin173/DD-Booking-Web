@@ -4,8 +4,10 @@ import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } 
 import { UserContext } from '../context/UserContext';
 
 const Home = () => {
-  const {isAuthenticated,user,role} = useContext(UserContext)
+  const {isAuthenticated,user,role} = useContext(UserContext);
+  
   console.log(user);
+  
   
   const navigate = useNavigate();
   const [formData, setFormData] = useState({

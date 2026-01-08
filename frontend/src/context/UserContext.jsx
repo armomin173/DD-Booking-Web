@@ -9,27 +9,45 @@ const UserProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Restore session on refresh
+  // ✅ Restore auth on page reload
   useEffect(() => {
-    const storedUser = sessionStorage.getItem("user");
-    const storedRole = sessionStorage.getItem("role");
+    const storedUser = localStorage.getItem("user");
+    const storedRole = localStorage.getItem("role");
 
-    if (storedUser) {
+    if (storedUser && storedRole) {
       setUser(JSON.parse(storedUser));
       setRole(storedRole);
       setIsAuthenticated(true);
     }
   }, []);
 
- 
+  // ✅ Sync user to localStorage
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem("user", JSON.stringify(user));
+      setIsAuthenticated(true);
+    } else {
+      localStorage.removeItem("user");
+      setIsAuthenticated(false);
+    }
+  }, [user]);
+
+  // ✅ Sync role to localStorage
+  useEffect(() => {
+    if (role) {
+      localStorage.setItem("role", role);
+    } else {
+      localStorage.removeItem("role");
+    }
+  }, [role]);
 
   return (
     <UserContext.Provider
       value={{
         user,
         setUser,
-        setRole,
         role,
+        setRole,
         isAuthenticated,
         loading,
         error,
