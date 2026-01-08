@@ -1,19 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  loginStart,
-  loginSuccess,
-  loginFailure,
-} from "../store/features/authSlice";
 import { User, Mail, Lock, Eye, EyeOff, Phone } from "lucide-react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { UserContext } from "../context/UserContext";
 
 const Register = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.auth);
+
+  const { setUser, setRole, loading, setLoading } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -36,61 +31,73 @@ const Register = () => {
     const newErrors = {};
 
     if (!formData.name.trim()) newErrors.name = "Name is required";
-    if (!formData.email.trim()) newErrors.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(formData.email))
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Invalid email";
+    }
 
-    if (!formData.phone.trim())
+    if (!formData.phone.trim()) {
       newErrors.phone = "Phone number is required";
-    else if (!/^\d{10}$/.test(formData.phone))
+    } else if (!/^\d{10}$/.test(formData.phone)) {
       newErrors.phone = "Invalid phone number";
+    }
 
-    if (!formData.password)
+    if (!formData.password) {
       newErrors.password = "Password required";
-    else if (formData.password.length < 6)
+    } else if (formData.password.length < 6) {
       newErrors.password = "Minimum 6 characters";
+    }
 
-    if (formData.password !== formData.confirmPassword)
+    if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  if (!validateForm()) return;
+    e.preventDefault();
+    if (!validateForm()) return;
 
-  dispatch(loginStart());
+    setLoading(true);
 
-  try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/user/register`,
-      formData
-    );
-
-    if (res.data.success === true) {
-      dispatch(
-        loginSuccess({
-          user: res.data.user,
-          role: res.data.role || "user",
-        })
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/user/register`,
+        formData,
+        { withCredentials: true }
       );
+      console.log(res);
+      
+      if(res) {
+        const user = res.data.user;
+        const role = res.data.role || "user";
 
-      toast.success("Registration successful 🎉");
-      navigate("/");
-    } else {
-      dispatch(loginFailure(res.data.message || "Registration failed"));
+        setUser(user);
+        setRole(role);
+
+        sessionStorage.setItem("user", JSON.stringify(user));
+        sessionStorage.setItem("role", role);
+
+        toast.success("Registration successful 🎉");
+        navigate("/");
+      } else {
+        toast.error(res?.data?.message || "Registration failed");
+      }
+    } catch (err) {
+      const message =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Server error. Please try again.";
+
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    dispatch(
-      loginFailure(
-        err.response?.data?.message || "Internal server error"
-      )
-    );
-  }
-};
-
+  };
 
   return (
     <div className="w-full max-w-md">
@@ -100,129 +107,125 @@ const Register = () => {
           Join QuickBus and start booking
         </p>
 
-        {error && (
-          <div className="bg-red-100 text-red-600 p-3 rounded mb-4 text-sm">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* NAME */}
           <div className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium text-gray-800">
+            <label className="block text-sm font-medium text-gray-800">
               Full Name
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
-                type="text"
-                id="name"
                 name="name"
                 value={formData.name}
                 onChange={handleInputChange}
                 placeholder="John Doe"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.name ? 'border-red-500' : 'border-gray-200'
-                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                  errors.name ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
             {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
           </div>
 
+          {/* EMAIL */}
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-gray-800">
+            <label className="block text-sm font-medium text-gray-800">
               Email Address
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
-                type="email"
-                id="email"
                 name="email"
                 value={formData.email}
                 onChange={handleInputChange}
                 placeholder="you@example.com"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.email ? 'border-red-500' : 'border-gray-200'
-                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                  errors.email ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
-            {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
+            {errors.email && (
+              <p className="text-sm text-red-500">{errors.email}</p>
+            )}
           </div>
 
+          {/* PHONE */}
           <div className="space-y-2">
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-800">
+            <label className="block text-sm font-medium text-gray-800">
               Phone Number
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
-                type="tel"
-                id="phone"
                 name="phone"
                 value={formData.phone}
                 onChange={handleInputChange}
                 placeholder="1234567890"
                 className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.phone ? 'border-red-500' : 'border-gray-200'
-                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                  errors.phone ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
-            {errors.phone && <p className="text-sm text-red-500">{errors.phone}</p>}
+            {errors.phone && (
+              <p className="text-sm text-red-500">{errors.phone}</p>
+            )}
           </div>
 
+          {/* PASSWORD */}
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-gray-800">
+            <label className="block text-sm font-medium text-gray-800">
               Password
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
-                placeholder="Create a password"
                 className={`w-full pl-10 pr-12 py-3 rounded-xl border ${
-                  errors.password ? 'border-red-500' : 'border-gray-200'
-                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                  errors.password ? "border-red-500" : "border-gray-200"
+                } bg-gray-50`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2"
               >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                {showPassword ? <EyeOff /> : <Eye />}
               </button>
             </div>
-            {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
+            {errors.password && (
+              <p className="text-sm text-red-500">{errors.password}</p>
+            )}
           </div>
 
+          {/* CONFIRM PASSWORD */}
           <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-800">
+            <label className="block text-sm font-medium text-gray-800">
               Confirm Password
             </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="confirmPassword"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleInputChange}
-                placeholder="Confirm your password"
-                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                  errors.confirmPassword ? 'border-red-500' : 'border-gray-200'
-                } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
-              />
-            </div>
-            {errors.confirmPassword && <p className="text-sm text-red-500">{errors.confirmPassword}</p>}
+            <input
+              type={showPassword ? "text" : "password"}
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleInputChange}
+              className={`w-full pl-4 py-3 rounded-xl border ${
+                errors.confirmPassword ? "border-red-500" : "border-gray-200"
+              } bg-gray-50`}
+            />
+            {errors.confirmPassword && (
+              <p className="text-sm text-red-500">
+                {errors.confirmPassword}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary hover:bg-blue-700 bg-blue-600 text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold disabled:opacity-70"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
@@ -230,8 +233,8 @@ const Register = () => {
 
         <div className="mt-6 text-center">
           <p className="text-gray-500">
-            Already have an account?{' '}
-            <Link to="/login" className="text-[#i1B4498] font-medium hover:text-[#3157A2] transition-colors">
+            Already have an account?{" "}
+            <Link to="/login" className="font-medium text-blue-600">
               Sign In
             </Link>
           </p>
@@ -240,44 +243,5 @@ const Register = () => {
     </div>
   );
 };
-
-/* Reusable Inputs */
-const Input = ({ icon: Icon, error, ...props }) => (
-  <div>
-    <div className="relative">
-      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-      <input
-        {...props}
-        className={`w-full pl-10 py-3 rounded-xl border ${
-          error ? "border-red-500" : "border-gray-200"
-        } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
-      />
-    </div>
-    {error && <p className="text-red-500 text-sm">{error}</p>}
-  </div>
-);
-
-const PasswordInput = ({ show, toggle, error, ...props }) => (
-  <div>
-    <div className="relative">
-      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-      <input
-        type={show ? "text" : "password"}
-        {...props}
-        className={`w-full pl-10 pr-10 py-3 rounded-xl border ${
-          error ? "border-red-500" : "border-gray-200"
-        } bg-gray-50`}
-      />
-      <button
-        type="button"
-        onClick={toggle}
-        className="absolute right-3 top-1/2 -translate-y-1/2"
-      >
-        {show ? <EyeOff size={18} /> : <Eye size={18} />}
-      </button>
-    </div>
-    {error && <p className="text-red-500 text-sm">{error}</p>}
-  </div>
-);
 
 export default Register;

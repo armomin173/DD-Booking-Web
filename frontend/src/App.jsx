@@ -1,8 +1,5 @@
-import { Provider } from 'react-redux';
+// import { Provider } from 'react-redux';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { store } from './store/store'
-
 // Layouts
 import MainLayout from './layout/MainLayout';
 import AuthLayout from './layout/AuthLayout';
@@ -22,9 +19,11 @@ import SeatSelection from './pages/SeatSelection';
 
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useSelector((state) => state.auth);
-
-  if (!isAuthenticated) {
+  // const { isAuthenticated } = useSelector((state) => state.auth);
+  // const {isAuthenticated} = useContext(UserContext)
+  const user = sessionStorage.getItem("user")
+  
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
@@ -82,9 +81,9 @@ const AppRoutes = () => {
 };
 
 const App = () => (
-  <Provider store={store}>
+ 
     <AppRoutes />
-  </Provider>
+ 
 );
 
 export default App;

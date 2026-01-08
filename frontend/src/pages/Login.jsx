@@ -1,47 +1,46 @@
-import { useState } from "react";
+
+import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  loginStart,
-  loginSuccess,
-  loginFailure,
-} from "../store/features/authSlice";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import { UserContext } from "../context/UserContext";
 
 const Login = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.auth);
+
+  const { setUser, setRole, loading, setLoading } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
+
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const validateForm = () => {
     const newErrors = {};
+
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Please enter a valid email";
     }
+
     if (!formData.password) {
       newErrors.password = "Password is required";
     } else if (formData.password.length < 6) {
       newErrors.password = "Password must be at least 6 characters";
     }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -50,7 +49,7 @@ const Login = () => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    dispatch(loginStart());
+    setLoading(true);
 
     try {
       const res = await axios.post(
@@ -62,24 +61,32 @@ const Login = () => {
         { withCredentials: true }
       );
 
-      console.log(res);
-      if (res.data.success === true) {
-        dispatch(
-          loginSuccess({
-            user: res.data.user,
-            role: res.data.role || "user",
-          })
-        );
+      // ✅ SUCCESS CASE
+      console.log(res.data);
 
-        toast.success("Login successful 🎉");
+      if (res.data.success === true) {
+        setUser(res.data.user);
+        setRole(res.data.role || "user");
+
+        if (res.data.user.role === "admin") {
+          sessionStorage.setItem("admin", JSON.stringify(res.data.user));
+        } else {
+          sessionStorage.setItem("user", JSON.stringify(res.data.user));
+        }
+
+        sessionStorage.setItem("role", res.data.user.role || "user");
+
+        toast.success(res.data.message || "Login successful 🎉");
         navigate("/");
-      } else {
-        dispatch(loginFailure(res.data.message || "Login failed"));
       }
+
+      // // ❌ BACKEND SENT FAILURE RESPONSE (200 but success = false)
+      // toast.error(res.data?.message || "Invalid email or password");
+      navigate("/");
     } catch (err) {
-      dispatch(
-        loginFailure(err.response?.data?.message || "Internal server error")
-      );
+      toast.error(err.message || "Error Occurse");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -94,25 +101,16 @@ const Login = () => {
           <p className="text-gray-500">Sign in to your QuickBus account</p>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 rounded-lg px-4 py-3 mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Email */}
           <div className="space-y-2">
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-800"
-            >
+            <label className="block text-sm font-medium text-gray-800">
               Email Address
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="email"
-                id="email"
                 name="email"
                 value={formData.email}
                 onChange={handleInputChange}
@@ -127,6 +125,7 @@ const Login = () => {
             )}
           </div>
 
+          {/* Password */}
           <div className="space-y-2">
             <label
               htmlFor="password"
@@ -138,7 +137,6 @@ const Login = () => {
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? "text" : "password"}
-                id="password"
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
@@ -150,7 +148,7 @@ const Login = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:cursor-pointer transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" />
@@ -167,7 +165,7 @@ const Login = () => {
           <div className="flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-sm text-primary hover:text-blue-700 transition-colors"
+              className="text-sm text-primary hover:text-blue-700"
             >
               Forgot Password?
             </Link>
@@ -176,7 +174,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full blue-button-properties text-white py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full blue-button-properties text-white py-3 rounded-xl font-semibold disabled:opacity-70"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">
