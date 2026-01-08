@@ -1,9 +1,14 @@
-import { useSelector } from 'react-redux';
+
 import { User, Mail, Phone, Calendar, Edit2 } from 'lucide-react';
 
-const Profile = () => {
-  const { user } = useSelector((state) => state.auth);
 
+const Profile = () => {
+  
+  const struser = sessionStorage.getItem("user")
+  const user = JSON.parse(struser)
+  
+   console.log(user);
+   
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-2xl mx-auto">

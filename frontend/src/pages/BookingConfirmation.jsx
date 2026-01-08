@@ -149,8 +149,8 @@ const BookingConfirmation = () => {
     doc.text('Total Amount:', 20, yPos);
     doc.setTextColor(15, 76, 129);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.text(`₹${booking.totalAmount}`, 80, yPos);
+    doc.setFontSize(12);
+    doc.text(`${booking.totalAmount} INR`, 80, yPos);
     
     yPos += 10;
     doc.setFontSize(10);

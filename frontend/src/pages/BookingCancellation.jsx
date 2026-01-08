@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState  } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, X } from 'lucide-react';
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
+
 
 const BookingCancellation = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   // Mock booking data for demo
   const booking = location.state?.booking || {
     pnr: 'PNR12345678',
@@ -34,6 +36,8 @@ const BookingCancellation = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
 
+   useBeforeUnload(true);
+
   const handleSeatSelection = (seatNumber) => {
     if (selectedSeats.includes(seatNumber)) {
       setSelectedSeats(selectedSeats.filter(s => s !== seatNumber));
@@ -53,23 +57,23 @@ const BookingCancellation = () => {
 
   const handleConfirmCancellation = () => {
     setIsProcessing(true);
-    
+
     // Simulate API call
     setTimeout(() => {
       const remainingPassengers = booking.passengers.filter(
         p => !selectedSeats.includes(p.seatNumber)
       );
-      
+
       const cancelledBooking = {
         ...booking,
         status: remainingPassengers.length === 0 ? 'Cancelled' : 'Partially Cancelled',
-        passengers: selectedSeats.length === booking.passengers.length 
-          ? booking.passengers 
+        passengers: selectedSeats.length === booking.passengers.length
+          ? booking.passengers
           : booking.passengers.filter(p => selectedSeats.includes(p.seatNumber)),
         totalAmount: selectedSeats.length * (booking.pricePerSeat || 450),
         paymentStatus: 'Refund Initiated'
       };
-      
+
       setIsProcessing(false);
       setShowModal(false);
       navigate('/booking-confirmation', { state: { booking: cancelledBooking } });
@@ -147,11 +151,10 @@ const BookingCancellation = () => {
               <div
                 key={index}
                 onClick={() => handleSeatSelection(passenger.seatNumber)}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                  selectedSeats.includes(passenger.seatNumber)
-                    ? 'border-destructive bg-destructive/5'
-                    : 'border-border hover:border-muted-foreground'
-                }`}
+                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedSeats.includes(passenger.seatNumber)
+                    ? "border-destructive bg-destructive/5"
+                    : "border-border hover:border-muted-foreground"
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
@@ -172,15 +175,17 @@ const BookingCancellation = () => {
                       <p className="font-medium text-primary">{passenger.seatNumber}</p>
                     </div>
                   </div>
-                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ml-4 ${
-                    selectedSeats.includes(passenger.seatNumber)
-                      ? 'border-destructive bg-destructive'
-                      : 'border-border'
-                  }`}>
+                  <div
+                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ml-4 ${selectedSeats.includes(passenger.seatNumber)
+                      ? "border-destructive bg-destructive"
+                      : "border-border"
+                      }`}
+                  >
                     {selectedSeats.includes(passenger.seatNumber) && (
                       <X className="h-4 w-4 text-white" />
                     )}
                   </div>
+
                 </div>
               </div>
             ))}
@@ -239,7 +244,7 @@ const BookingCancellation = () => {
               Confirm Cancellation
             </h3>
             <p className="text-muted-foreground text-center mb-6">
-              Are you sure you want to cancel {selectedSeats.length} seat(s)? 
+              Are you sure you want to cancel {selectedSeats.length} seat(s)?
               This action cannot be undone. A refund of ₹{refundAmount} will be initiated.
             </p>
             <div className="grid grid-cols-2 gap-4">

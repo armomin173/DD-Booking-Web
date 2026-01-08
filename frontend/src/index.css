@@ -1,51 +1,57 @@
 @import "tailwindcss";
 
-
-:root{
-  --background: 210 20% 98%;
-    --foreground: 220 25% 15%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 220 25% 15%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 15%;
-
-    /* Primary - Deep ocean blue */
-    --primary: 220 70% 35%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondary - Light gray-blue */
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 220 25% 20%;
-
-    --muted: 210 15% 92%;
-    --muted-foreground: 220 10% 45%;
-
-    /* Accent - Warm amber for CTAs */
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 210 20% 88%;
-    --input: 210 20% 88%;
-    --ring: 220 70% 45%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+button{
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
 }
 
-.auth-bg{
+:root {
+  --background: 210 20% 98%;
+  --foreground: 220 25% 15%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 220 25% 15%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 25% 15%;
+
+  /* Primary - Deep ocean blue */
+  --primary: 220 70% 35%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary - Light gray-blue */
+  --secondary: 210 20% 96%;
+  --secondary-foreground: 220 25% 20%;
+
+  --muted: 210 15% 92%;
+  --muted-foreground: 220 10% 45%;
+
+  /* Accent - Warm amber for CTAs */
+  --accent: 38 92% 50%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 210 20% 88%;
+  --input: 210 20% 88%;
+  --ring: 220 70% 45%;
+
+  --radius: 0.5rem;
+
+  --sidebar-background: 0 0% 98%;
+  --sidebar-foreground: 240 5.3% 26.1%;
+  --sidebar-primary: 240 5.9% 10%;
+  --sidebar-primary-foreground: 0 0% 98%;
+  --sidebar-accent: 240 4.8% 95.9%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
+}
+
+.auth-bg {
   background-image: linear-gradient(
     to bottom,
     hsl(220 70% 35%) 0%,
@@ -82,6 +88,7 @@
 .orange-button-properties:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+
 }
 
 .dropdown-item {
@@ -96,40 +103,40 @@
 }
 
 .text-muted-foreground {
-    color: hsl(var(--muted-foreground));
+  color: hsl(var(--muted-foreground));
 }
 
 .text-primary {
-    color: hsl(var(--primary));
+  color: hsl(var(--primary));
 }
 
 .bg-primary\/10 {
-    background-color: hsl(var(--primary) / 0.1);
+  background-color: hsl(var(--primary) / 0.1);
 }
 
 .bg-muted\/30 {
-    background-color: hsl(var(--muted) / 0.3);
+  background-color: hsl(var(--muted) / 0.3);
 }
 
 .text-destructive {
-    color: hsl(var(--destructive));
+  color: hsl(var(--destructive));
 }
 
 .bg-destructive\/10 {
-    background-color: hsl(var(--destructive) / 0.1);
+  background-color: hsl(var(--destructive) / 0.1);
 }
 
 .bg-card {
-    background-color: hsl(var(--card));
+  background-color: hsl(var(--card));
 }
 
 .overflow-hidden {
-    overflow: hidden;
+  overflow: hidden;
 }
 
 .shadow-card {
-    --tw-shadow-color: hsl(var(--card));
-    --tw-shadow: var(--tw-shadow-colored);
+  --tw-shadow-color: hsl(var(--card));
+  --tw-shadow: var(--tw-shadow-colored);
 }
 
 /* =========================
@@ -246,15 +253,11 @@ body {
 }
 
 .shadow-card {
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .shadow-search {
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.1),
-    0 8px 32px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.05);
 }
 
 .shadow-dropdown {
@@ -298,10 +301,126 @@ body {
   opacity: 0.9;
 }
 
-
 .bg-gradient-hero {
   background: linear-gradient(
     135deg,
     hsl(220 70% 35%) 0%,
     hsl(220 65% 28%) 100%
-  )}
+  );
+}
+
+@layer utilities {
+  /* ================= BACKGROUNDS ================= */
+  .bg-card {
+    background-color: hsl(var(--card));
+  }
+
+  .bg-muted {
+    background-color: hsl(var(--muted));
+  }
+
+  .bg-primary {
+    background-color: hsl(var(--primary));
+  }
+
+  .bg-primary\/5 {
+    background-color: hsl(var(--primary) / 0.05);
+  }
+
+  .bg-primary\/90 {
+    background-color: hsl(var(--primary) / 0.9);
+  }
+
+  .bg-destructive {
+    background-color: hsl(var(--destructive));
+  }
+
+  .bg-destructive\/5 {
+    background-color: hsl(var(--destructive) / 0.05);
+  }
+
+  .bg-destructive\/90 {
+    background-color: hsl(var(--destructive) / 0.9);
+  }
+
+  /* ================= HOVER BACKGROUNDS ================= */
+  .hover\:bg-muted:hover {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  .hover\:bg-primary\/90:hover {
+    background-color: hsl(var(--primary) / 0.9);
+  }
+
+  .hover\:bg-destructive\/90:hover {
+    background-color: hsl(var(--destructive) / 0.9);
+  }
+
+  /* ================= DISABLED ================= */
+  .disabled\:bg-muted:disabled {
+    background-color: hsl(var(--muted));
+    cursor: not-allowed;
+  }
+
+  /* ================= BORDERS ================= */
+  .border-border {
+    border-color: hsl(var(--border));
+  }
+
+  .border-primary {
+    border-color: hsl(var(--primary));
+  }
+
+  .border-primary\/50 {
+    border-color: hsl(var(--primary) / 0.5);
+  }
+
+  .border-destructive {
+    border-color: hsl(var(--destructive));
+  }
+
+  .hover\:border-primary\/50:hover {
+    border-color: hsl(var(--primary) / 0.5);
+  }
+
+  .hover\:border-muted-foreground:hover {
+    border-color: hsl(var(--muted-foreground));
+  }
+
+  /* Spinner / special borders */
+  .border-primary-foreground {
+    border-color: hsl(var(--primary-foreground));
+  }
+
+  .border-primary-foreground\/30 {
+    border-color: hsl(var(--primary-foreground) / 0.3);
+  }
+
+  .border-t-primary-foreground {
+    border-top-color: hsl(var(--primary-foreground));
+  }
+
+  /* ================= TEXT ================= */
+  .text-foreground {
+    color: hsl(var(--foreground));
+  }
+
+  .text-primary-foreground {
+    color: hsl(var(--primary-foreground));
+  }
+
+  .text-destructive-foreground {
+    color: hsl(var(--destructive-foreground));
+  }
+
+  .text-muted-foreground {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* ================= SHADOWS ================= */
+  .shadow-button {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+}
+
+

@@ -1,7 +1,5 @@
-import { Provider } from 'react-redux';
+// import { Provider } from 'react-redux';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import {store} from './store/store'
 
 // Layouts
 import MainLayout from './layout/MainLayout';
@@ -16,15 +14,20 @@ import BusList from './pages/BusList';
 import MyBookings from './pages/MyBookings';
 import Profile from './pages/Profile';
 import AdminRegister from './pages/admin/Register'
+import BookingConfirmation from './pages/BookingConfirmation';
+import BookingCancellation from './pages/BookingCancellation';
+import SeatSelection from './pages/SeatSelection';
+import Payment from './pages/Payment';
 
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useSelector((state) => state.auth);
+ 
+  const user = sessionStorage.getItem("user")
   
-  if (!isAuthenticated) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
-  
+
   return children;
 };
 
@@ -37,6 +40,7 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/buses" element={<BusList />} />
+
           <Route
             path="/my-bookings"
             element={
@@ -62,8 +66,14 @@ const AppRoutes = () => {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* admin */}
-          <Route path='/admin-register' element={<AdminRegister/>}/>
+          <Route path='/admin-register' element={<AdminRegister />} />
         </Route>
+
+        {/* Standalone pages without navbar/footer */}
+        <Route path="/booking-confirmation" element={<BookingConfirmation />} />
+        <Route path="/booking-cancellation" element={<BookingCancellation />} />
+                  <Route path="/seat-selection" element={<SeatSelection />} />
+                  <Route path="/payment" element={<Payment />} />
 
         {/* 404 Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -73,9 +83,9 @@ const AppRoutes = () => {
 };
 
 const App = () => (
-  <Provider store={store}>
+ 
     <AppRoutes />
-  </Provider>
+ 
 );
 
 export default App;

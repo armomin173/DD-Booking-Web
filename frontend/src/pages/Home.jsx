@@ -1,8 +1,14 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } from 'lucide-react';
+import { UserContext } from '../context/UserContext';
 
 const Home = () => {
+  const {isAuthenticated,user,role} = useContext(UserContext);
+  
+  console.log(user);
+  
+  
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     source: '',
