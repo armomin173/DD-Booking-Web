@@ -9,7 +9,7 @@ const indexrouter = Router();
 indexrouter.use("/user", userrouter);
 indexrouter.use("/admin", adminrouter);
 indexrouter.route("/login").post(login);
-indexrouter.route("/forgetPassword").post(forgotPassword);
+indexrouter.route("/forgetPassword").put(forgotPassword);
 indexrouter.route("/logout").post(verifyAuth,logout);
 
 export default indexrouter;
