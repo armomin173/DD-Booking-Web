@@ -33,6 +33,7 @@ import ViewBookings from './pages/admin/ViewBookings';
 
 const ProtectedRoute = ({ children }) => {
  
+ 
   const user = sessionStorage.getItem("user")
   
   if (!user) {
@@ -44,9 +45,10 @@ const ProtectedRoute = ({ children }) => {
 
 // Admin Route Component
 const AdminRoute = ({ children }) => {
-  const { isAuthenticated, role } = useSelector((state) => state.auth);
+  const admin = sessionStorage.getItem('admin')
+   const role = sessionStorage.getItem('role')
   
-  if (!isAuthenticated) {
+  if (!admin) {
     return <Navigate to="/login" replace />;
   }
   
