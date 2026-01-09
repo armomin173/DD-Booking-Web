@@ -39,12 +39,12 @@ const ticketSchema = new mongoose.Schema(
         },
       },
     ],
-    ticketdate:{
-      type:String
+    ticketdate: {
+      type: String,
     },
     status: {
       type: String,
-      enum: ["current","cancelled","expired"],
+      enum: ["current", "cancelled", "expired"],
     },
     totalamount: {
       type: Number,

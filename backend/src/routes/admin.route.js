@@ -29,7 +29,7 @@ adminrouter
 adminrouter
   .route("/route/get")
   .get(verifyAuth, verifyRole(["admin"]), getallRoutes);
-adminrouter.route("/route/").get(getallStops);
+adminrouter.route("/route/stops").get(getallStops);
 adminrouter
   .route("/route/:id")
   .get(verifyAuth, verifyRole(["admin"]), getRouteByid);
