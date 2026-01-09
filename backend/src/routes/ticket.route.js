@@ -1,13 +1,28 @@
 import { Router } from "express";
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import { verifyRole } from "../middlewares/verifyRole.js";
-import { createTicket, seatUpdate } from "../controllers/ticket.controller.js";
+import {
+  createTicket,
+  getallSeat,
+  getallticket,
+  getTickets,
+  seatUpdate,
+  ticketgetByid,
+} from "../controllers/ticket.controller.js";
 
 const ticketrouter = Router();
 
 ticketrouter
   .route("/:busid/:seatid")
   .put(verifyAuth, verifyRole(["user"]), seatUpdate);
+ticketrouter.route("/:busid").get(verifyAuth, verifyRole(["user"]), getallSeat);
 ticketrouter.route("/").post(verifyAuth, verifyRole(["user"]), createTicket);
+ticketrouter
+  .route("/admin/")
+  .get(verifyAuth, verifyRole(["admin"]), getallticket);
+ticketrouter.route("/user/").get(verifyAuth, verifyRole(["user"]), getTickets);
+ticketrouter
+  .route("/user/:id")
+  .get(verifyAuth, verifyRole(["user"]), ticketgetByid);
 
 export default ticketrouter;

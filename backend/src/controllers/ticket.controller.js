@@ -3,6 +3,7 @@ import { Seat } from "../models/seat.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import { Ticket } from "../models/ticket.model.js";
+import { Route } from "../models/route.model.js";
 
 const generateUniqueNumber = () => {
   const time = Date.now().toString().slice("-8");
@@ -14,6 +15,32 @@ const generateUniqueNumber = () => {
 };
 
 // seat selection part
+export const getallSeat = asynchandller(async(req,res)=>{
+    const {busid} = req.params
+
+    if(!busid){
+        return res.status(400).json({
+            success:false,
+            message:'Busid must be required'
+        })
+    }
+
+    const seats = await Seat.find({bus:busid})
+    if(seats.length==0){
+        return res.status(400).json({
+            success:false,
+            message:'Seats not found'
+        })
+    }
+
+    return res.status(200).json({
+        success:true,
+        message:'Fetch all seats successfully',
+        seats
+    })
+})
+
+
 export const seatUpdate = asynchandller(async (req, res) => {
   const { busid, seatid } = req.params;
 
@@ -107,4 +134,171 @@ export const createTicket = asynchandller(async (req, res) => {
     message: " Ticketcreate successfully",
     ticket,
   });
+});
+
+// for admin
+export const getallticket = asynchandller(async (req, res) => {
+  const tickets = await Ticket.find({}).sort({ createdAt: -1 });
+
+  const allticket = await Promise.all(
+    tickets.map(async (ticket) => {
+      const user = await User.findById(ticket.user).select("name email");
+      const bus = await Bus.findById(ticket.bus).select("busNumber");
+
+      const createdAt = new Date(ticket.createdAt);
+      const time = createdAt.toLocaleDateString("en-CA");
+
+      return {
+        ticketid: ticket.id,
+        pnr: ticket.pnr,
+        status: ticket.status,
+        user: user.name,
+        email: user.email,
+        amount: ticket.totalamount,
+        route: `${ticket.from} -> ${ticket.to}`,
+        traveldate: ticket.ticketdate,
+        seats: ticket.seats.length,
+        busnumber: bus.busNumber,
+        bookedon: time,
+      };
+    })
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Fetch all tickets",
+    allticket,
+  });
+});
+
+// for user
+export const getTickets = asynchandller(async (req, res) => {
+  const { id } = req.user;
+
+  const tickets = await Ticket.find({ user: id }).sort({ createdAt: -1 });
+
+  const allticket = await Promise.all(
+    tickets.map(async (ticket) => {
+      const bus = await Bus.findById(ticket.bus).select("busNumber type");
+
+      return {
+        ticketid: ticket.id,
+        pnr: ticket.pnr,
+        status: ticket.status,
+        amount: ticket.totalamount,
+        route: `${ticket.from} -> ${ticket.to}`,
+        traveldate: ticket.ticketdate,
+        seats: ticket.seats.length,
+        busnumber: bus.busNumber,
+        bustype: bus.type,
+        passengers: ticket.passengers.length,
+        seats: ticket.seats.join(","),
+      };
+    })
+  );
+
+  return res.status(200).join({
+    success: true,
+    message: "Fetch tickets successfully",
+    allticket,
+  });
+});
+
+export const ticketgetByid = asynchandller(async (req, res) => {
+  const { id } = req.params;
+
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Id must be required",
+    });
+  }
+
+  const ticketdetail = await Ticket.findById(id);
+  if (!ticketdetail) {
+    return res.status(400).json({
+      success: false,
+      message: "Ticket not found",
+    });
+  }
+
+  const bus = await Bus.findById(ticketdetail.bus);
+  const route = await Route.findById(bus.routeId);
+
+  let fromtime = 0;
+  let totime = 0;
+  const passengersInfo = [];
+
+  route.stops.forEach((s) => {
+    if (s.name == ticketdetail.from) {
+      fromtime = fromtime + s.pretime;
+    } else if (s.name == ticketdetail.to) {
+      totime = totime + s.pretime;
+    }
+  });
+
+  const getindividualtime = (departuretime, time) => {
+    const [timePart, period] = departuretime.split(" ");
+    let [hours, minutes] = timePart.split(":").map(Number);
+
+    if (period === "PM" && hours !== 12) hours += 12;
+    if (period === "AM" && hours === 12) hours = 0;
+
+    let Minutes = hours * 60 + minutes + time * 60;
+    Minutes %= 1440;
+    let Hours = Math.floor(Minutes / 60);
+    let Mins = Minutes % 60;
+
+    const Period = Hours >= 12 ? "PM" : "AM";
+    Hours = Hours % 12 || 12;
+
+    return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
+  };
+
+  const getArrivalTime = (departuretime) => {
+    const userdeparturetime = getindividualtime(departuretime, fromtime);
+    const userarrivaltime = getindividualtime(userdeparturetime, totime);
+    return { userdeparturetime, userarrivaltime };
+  };
+
+  const usertime = getArrivalTime(bus.departureTime);
+  const createdAt = new Date(ticketdetail.createdAt);
+  const date = createdAt.toLocaleDateString("en-CA");
+  const time = createdAt.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+  ticketdetail.seats.forEach((seat, index) => {
+    const passenger = {
+      name: ticketdetail.passengers[index].name,
+      age: ticketdetail.passengers[index].age,
+      gender: ticketdetail.passengers[index].gender,
+      seatno: seat,
+    };
+    passengersInfo.push(passenger);
+  });
+
+  const ticket = {
+    id: ticketdetail.id,
+    pnr: ticketdetail.pnr,
+    status: ticketdetail.status,
+    busnumber: bus.busNumber,
+    bustype: bus.type,
+    from: ticketdetail.from,
+    to: ticketdetail.to,
+    departuretime: usertime.userdeparturetime,
+    arrivaltime: usertime.userarrivaltime,
+    passengersInfo,
+    totalamout: ticketdetail.totalamount,
+    paymentstatus: ticketdetail.paymentstatus,
+    traveldate: ticketdetail.ticketdate,
+    bookedtime: `${date} ${time}`,
+  };
+
+  return res.status(200).json({
+    success:true,
+    message:'Fetch ticket detail successfully',
+    ticket
+  })
 });
