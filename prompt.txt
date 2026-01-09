@@ -1129,3 +1129,74 @@ Restrictions:
 - Do not allow editing or cancelling bookings.
 - Do not integrate backend APIs.
 - Do not mention API request formats.
+
+
+<----------------------update profile------------------------------>
+
+
+Generate the Update Profile page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- User-facing page.
+- Allows logged-in users to view and update their profile information.
+- Backend integration is NOT required.
+
+Layout:
+- Do NOT include Navbar or Footer.
+- Use a clean, focused profile-edit layout.
+
+Profile Display:
+- Show a profile avatar using the first letter of the user’s name.
+- Avatar is display-only.
+
+Profile Fields:
+- Name (editable)
+- Email (editable)
+- Phone Number (editable)
+
+Password Handling:
+- Do not allow password change on this page.
+- Provide a “Change Password” or “Forgot Password” link.
+- Clicking the link should redirect to the Forgot Password page.
+
+Actions:
+- “Save Changes” button.
+- “Cancel” button that reverts unsaved changes.
+
+Behavior:
+- Validate all fields with inline validation.
+- Disable Save button while saving.
+- On successful save:
+  - Show success feedback.
+  - Redirect user to the My Bookings page.
+
+Data Handling:
+- Use dummy user profile data.
+- Data structure should be replaceable with backend data later.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- No Navbar.
+- No Footer.
+- No backend APIs.
+- No API request format mentioned.
+
+
+<----------------------vsimulate admin access------------------------------>
+
+For admin pages access during frontend development:
+
+- Do NOT change or break existing authentication logic.
+- Simulate an admin user using dummy data at the frontend level.
+- Use a temporary dummy admin state (for example, a hardcoded admin role in Redux or local component state).
+- Admin pages should render correctly when dummy admin mode is active.
+- Keep role-based route protection structure intact so it can be connected to backend later.
+- This dummy admin setup is for UI development and visualization only.
+- Make it easy to remove or replace dummy admin data when real backend authentication is connected.
