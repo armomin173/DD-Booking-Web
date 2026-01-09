@@ -87,7 +87,7 @@ const Register = () => {
         sessionStorage.setItem("role", role);
 
         toast.success("Registration successful 🎉");
-        navigate("/");
+        navigate("/admin");
       } else {
         toast.error(res?.data?.message || "Registration failed");
       }
