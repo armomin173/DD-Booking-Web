@@ -1,11 +1,14 @@
 // import { Provider } from 'react-redux';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+// import { useSelector } from 'react-redux';
+// import store from './store';
 
 // Layouts
-import MainLayout from './layout/MainLayout';
-import AuthLayout from './layout/AuthLayout';
+import MainLayout from './layouts/MainLayout';
+import AuthLayout from './layouts/AuthLayout';
+import AdminLayout from './layouts/AdminLayout';
 
-// Pages
+// user Pages
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -13,11 +16,19 @@ import ForgotPassword from './pages/ForgotPassword';
 import BusList from './pages/BusList';
 import MyBookings from './pages/MyBookings';
 import Profile from './pages/Profile';
-import AdminRegister from './pages/admin/Register'
 import BookingConfirmation from './pages/BookingConfirmation';
 import BookingCancellation from './pages/BookingCancellation';
 import SeatSelection from './pages/SeatSelection';
 import Payment from './pages/Payment';
+
+//admin pages
+import AdminRegister from './pages/admin/Register'
+import AdminDashboard from './pages/admin/Dashboard';
+import AddBus from './pages/admin/AddBus';
+import ManageBuses from './pages/admin/ManageBuses';
+import AddRoute from './pages/admin/AddRoute';
+import ManageRoutes from './pages/admin/ManageRoutes';
+import ViewBookings from './pages/admin/ViewBookings';
 
 
 const ProtectedRoute = ({ children }) => {
@@ -28,6 +39,21 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
+  return children;
+};
+
+// Admin Route Component
+const AdminRoute = ({ children }) => {
+  const { isAuthenticated, role } = useSelector((state) => state.auth);
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+  
   return children;
 };
 
@@ -67,6 +93,22 @@ const AppRoutes = () => {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* admin */}
           <Route path='/admin-register' element={<AdminRegister />} />
+        </Route>
+
+         {/* Admin Layout Routes */}
+        <Route
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/add-bus" element={<AddBus />} />
+          <Route path="/admin/manage-buses" element={<ManageBuses />} />
+          <Route path="/admin/add-route" element={<AddRoute />} />
+          <Route path="/admin/manage-routes" element={<ManageRoutes />} />
+          <Route path="/admin/bookings" element={<ViewBookings />} />
         </Route>
 
         {/* Standalone pages without navbar/footer */}
