@@ -105,6 +105,22 @@ export const getallRoutes = asynchandller(async (req, res) => {
   });
 });
 
+export const getallStops = asynchandller(async (req, res) => {
+  const routes = await Route.find({});
+  let allstops = [];
+  routes.forEach((eachRoute) => {
+    eachRoute.stops.forEach((stop) => {
+      allstops.push(stop.name);
+    });
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Detail fetch successfully",
+    allstops,
+  });
+});
+
 export const getRouteByid = asynchandller(async (req, res) => {
   const { id } = req.params;
 
@@ -146,12 +162,12 @@ export const deleteRoute = asynchandller(async (req, res) => {
     });
   }
 
-  const bus = await Bus.findOne({routeId:id})
-  if(bus){
+  const bus = await Bus.findOne({ routeId: id });
+  if (bus) {
     return res.status(400).json({
-      success:false,
-      message:'First update or delete bus route'
-    })
+      success: false,
+      message: "First update or delete bus route",
+    });
   }
 
   await Route.findByIdAndDelete(id, { new: true });
@@ -261,7 +277,13 @@ export const createBus = asynchandller(async (req, res) => {
       message: "Invalid bus number",
     });
 
-  if (baseprice <= 0 && baseprice > 60)
+  if (type === "sleeper" && 0 < baseprice < 3)
+    return res.status(400).json({
+      success: false,
+      message: "Invalid baseprice",
+    });
+
+  if (type === "seating" && 0 < baseprice < 1.5)
     return res.status(400).json({
       success: false,
       message: "Invalid baseprice",
@@ -343,6 +365,83 @@ export const getBusByid = asynchandller(async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "Detail fetch successfully",
+    bus,
+  });
+});
+
+export const updateBus = asynchandller(async (req, res) => {
+  const { id, routeId, name, departureTime, baseprice, type } = req.body;
+
+  if (
+    [id, name, departureTime, baseprice, routeId, type].some(
+      (field) => field == ""
+    )
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz fill all fields",
+    });
+  }
+
+  const route = await Route.findById(routeId);
+  if (!route) {
+    return res.status(400).json({
+      success: false,
+      message: "Route not found",
+    });
+  }
+
+  if (type === "sleeper" && 0 < baseprice < 3)
+    return res.status(400).json({
+      success: false,
+      message: "Invalid baseprice",
+    });
+
+  if (type === "seating" && 0 < baseprice < 1.5)
+    return res.status(400).json({
+      success: false,
+      message: "Invalid baseprice",
+    });
+
+  const getArrivalTime = () => {
+    const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
+
+    const [timePart, period] = departureTime.split(" ");
+    let [hours, minutes] = timePart.split(":").map(Number);
+
+    if (period === "PM" && hours !== 12) hours += 12;
+    if (period === "AM" && hours === 12) hours = 0;
+
+    let departureMinutes = hours * 60 + minutes;
+    let arrivalMinutes = departureMinutes + totalhours * 60;
+    arrivalMinutes %= 1440;
+    let arrivalHours = Math.floor(arrivalMinutes / 60);
+    let arrivalMins = arrivalMinutes % 60;
+
+    const arrivalPeriod = arrivalHours >= 12 ? "PM" : "AM";
+    arrivalHours = arrivalHours % 12 || 12;
+
+    return `${arrivalHours}:${arrivalMins
+      .toString()
+      .padStart(2, "0")} ${arrivalPeriod}`;
+  };
+
+  const arrivalTime = getArrivalTime();
+
+  const bus = await Bus.findByIdAndUpdate(
+    id,
+    {
+      routeId: routeId,
+      basePricePerKm: baseprice,
+      name: name,
+      departureTime: departureTime,
+      arrivalTime: arrivalTime,
+    },
+    { new: true }
+  );
+  return res.status(200).json({
+    success: true,
+    message: "Bus updated successfully",
     bus,
   });
 });
