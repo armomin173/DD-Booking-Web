@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import { Route } from "../models/route.model.js";
 import { Bus } from "../models/bus.model.js";
 import { Seat } from "../models/seat.model.js";
+import { Ticket } from "../models/ticket.model.js";
 
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
@@ -98,10 +99,32 @@ export const createRoute = asynchandller(async (req, res) => {
 
 export const getallRoutes = asynchandller(async (req, res) => {
   const routes = await Route.find({});
+  const routeInfo = await Promise.all(
+    routes.map((eachRoute) => {
+      const stops = [];
+      let distance = 0;
+      let totaltime = 0;
+      eachRoute.stops.forEach((stop) => {
+        stops.push(stop.name);
+        distance = distance + stop.predistance;
+        totaltime += stop.pretime;
+      });
+
+      return {
+        id: eachRoute.id,
+        stops: stops,
+        numberofstops: stops.length,
+        route: `${stops[0]} -> ${stops[stops.length - 1]}`,
+        distance: distance,
+        time: totaltime,
+      };
+    })
+  );
+
   return res.status(200).json({
     success: true,
     message: "Fetch all routes successfully",
-    routes,
+    routeInfo,
   });
 });
 
@@ -446,6 +469,33 @@ export const updateBus = asynchandller(async (req, res) => {
   });
 });
 
+export const getallBus = asynchandller(async (req, res) => {
+  const buses = await Bus.find({});
+  const busInfo = await Promise.all(
+    buses.map(async (eachBus) => {
+      const route = await Route.findById(eachBus.routeId);
+
+      return {
+        id: eachBus.id,
+        busnumber: eachBus.busNumber,
+        departuretime: eachBus.departureTime,
+        type: eachBus.type,
+        route: `${route.stops[0].name} -> ${
+          route.stops[route.stops.length - 1].name
+        }`,
+        totalseats: eachBus.totalSeats,
+        baseprice: eachBus.basePricePerKm,
+      };
+    })
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Detail fetch successfully",
+    busInfo,
+  });
+});
+
 export const deleteBus = asynchandller(async (req, res) => {
   const { id } = req.params;
   if (!id) {
@@ -466,6 +516,39 @@ export const deleteBus = asynchandller(async (req, res) => {
   await Bus.findByIdAndDelete(id, { new: true });
   return res.status(200).json({
     success: true,
-    message: "Route Deleted successfully",
+    message: "Bus Deleted successfully",
+  });
+});
+
+export const adminDashboard = asynchandller(async (req, res) => {
+  const totalBus = await Bus.countDocuments({});
+  const totalRoutes = await Route.countDocuments({});
+  const totalBookiings = await Ticket.countDocuments({});
+  const activeBooking = await Ticket.countDocuments({ status: "current" });
+  const cancelledBooking = await Ticket.countDocuments({ status: "cancelled" });
+
+  const completedTickets = await Ticket.find({ paymentstatus: "completed" });
+  let totalrevenue = 0;
+
+  const ticketInfo = completedTickets.map((ticket) => {
+    totalrevenue += ticket.totalamount;
+    return {
+      pnr: ticket.pnr,
+      route: `${ticket.from} -> ${ticket.to}`,
+      status: ticket.status,
+      date: ticket.ticketdate,
+    };
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "detail fetched",
+    totalBookiings,
+    totalBus,
+    totalRoutes,
+    activeBooking,
+    cancelledBooking,
+    totalrevenue,
+    ticketInfo,
   });
 });
