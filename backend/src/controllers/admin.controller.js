@@ -97,7 +97,6 @@ export const createRoute = asynchandller(async (req, res) => {
 });
 
 export const getallRoutes = asynchandller(async (req, res) => {
-  console.log("root");
   const routes = await Route.find({});
   return res.status(200).json({
     success: true,
@@ -145,6 +144,14 @@ export const deleteRoute = asynchandller(async (req, res) => {
       success: false,
       message: "Route not found",
     });
+  }
+
+  const bus = await Bus.findOne({routeId:id})
+  if(bus){
+    return res.status(400).json({
+      success:false,
+      message:'First update or delete bus route'
+    })
   }
 
   await Route.findByIdAndDelete(id, { new: true });
