@@ -11,7 +11,7 @@ const SeatSelection = () => {
   const {state} = useLocation()
 
   useBeforeUnload(true);
-  console.log(state);
+  
  
   const addFiveMinutes = (time) => {
     const [timePart, meridian] = time.split(" "); // "11:15", "PM"
@@ -45,7 +45,7 @@ const SeatSelection = () => {
     date: new Date().toLocaleDateString(),
     price: state.price
   };
- console.log(busData);
+ 
  
   // Mock seat data - dynamic based on bus type
   const generateMockSeats = (busType) => {
@@ -171,7 +171,7 @@ const SeatSelection = () => {
   // Seating Bus Layout: 2 left | aisle | 3 right
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
-    const totalRows = Math.ceil(seatData.length / seatsPerRow);
+    const totalRows = Math.ceil(state.availableseat / seatsPerRow);
 
     return (
       <div className="space-y-2">
@@ -204,7 +204,7 @@ const SeatSelection = () => {
   // Sleeper Bus Layout: 2 left (upper/lower) | aisle | 4 right (upper/lower)
   const renderSleeperLayout = () => {
     const seatsPerRow = 6;
-    const totalRows = Math.ceil(seatData.length / seatsPerRow);
+    const totalRows = Math.ceil(state.availableseat / seatsPerRow);
 
     return (
       <div className="space-y-6">

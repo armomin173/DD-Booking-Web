@@ -1,10 +1,12 @@
 import { Router } from "express";
 import {
+  adminDashboard,
   createBus,
   createRoute,
   deleteBus,
   deleteRoute,
   getadminbyid,
+  getallBus,
   getallRoutes,
   getallStops,
   getBusByid,
@@ -21,6 +23,10 @@ adminrouter.route("/register").post(register);
 adminrouter
   .route("/:adminId")
   .get(verifyAuth, verifyRole(["admin"]), getadminbyid);
+
+adminrouter
+  .route("/dashboard")
+  .get(verifyAuth, verifyRole(["admin"]), adminDashboard);
 
 // route part
 adminrouter
@@ -39,6 +45,7 @@ adminrouter
 
 //bus part
 adminrouter.route("/bus/").post(verifyAuth, verifyRole(["admin"]), createBus);
+adminrouter.route("/bus/get").get(verifyAuth, verifyRole(["admin"]), getallBus);
 adminrouter
   .route("/bus/:id")
   .get(verifyAuth, verifyRole(["admin"]), getBusByid);
