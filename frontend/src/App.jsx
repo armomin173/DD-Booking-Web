@@ -20,6 +20,7 @@ import BookingConfirmation from './pages/BookingConfirmation';
 import BookingCancellation from './pages/BookingCancellation';
 import SeatSelection from './pages/SeatSelection';
 import Payment from './pages/Payment';
+import UpdateProfile from './pages/UpdateProfile';
 
 //admin pages
 import AdminRegister from './pages/admin/Register'
@@ -32,10 +33,10 @@ import ViewBookings from './pages/admin/ViewBookings';
 
 
 const ProtectedRoute = ({ children }) => {
- 
- 
+
+
   const user = sessionStorage.getItem("user")
-  
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -46,16 +47,16 @@ const ProtectedRoute = ({ children }) => {
 // Admin Route Component
 const AdminRoute = ({ children }) => {
   const admin = sessionStorage.getItem('admin')
-   const role = sessionStorage.getItem('role')
-  
+  const role = sessionStorage.getItem('role')
+
   if (!admin) {
     return <Navigate to="/login" replace />;
   }
-  
+
   if (role !== 'admin') {
     return <Navigate to="/" replace />;
   }
-  
+
   return children;
 };
 
@@ -97,7 +98,7 @@ const AppRoutes = () => {
           <Route path='/admin-register' element={<AdminRegister />} />
         </Route>
 
-         {/* Admin Layout Routes */}
+        {/* Admin Layout Routes */}
         <Route
           element={
             <AdminRoute>
@@ -116,8 +117,16 @@ const AppRoutes = () => {
         {/* Standalone pages without navbar/footer */}
         <Route path="/booking-confirmation" element={<BookingConfirmation />} />
         <Route path="/booking-cancellation" element={<BookingCancellation />} />
-                  <Route path="/seat-selection/:busId" element={<SeatSelection />} />
-                  <Route path="/payment" element={<Payment />} />
+        <Route path="/seat-selection/:busId" element={<SeatSelection />} />
+        <Route path="/payment" element={<Payment />} />
+        <Route
+          path="/update-profile"
+          element={
+            <ProtectedRoute>
+              <UpdateProfile />
+            </ProtectedRoute>
+          }
+        />
 
         {/* 404 Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -127,9 +136,9 @@ const AppRoutes = () => {
 };
 
 const App = () => (
- 
-    <AppRoutes />
- 
+
+  <AppRoutes />
+
 );
 
 export default App;
