@@ -9,12 +9,11 @@ const AdminProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Restore session on refresh
   useEffect(() => {
-    const storedUser = sessionStorage.getItem("user");
-    const storedRole = sessionStorage.getItem("role");
+    const storedUser = localStorage.getItem("user");
+    const storedRole = localStorage.getItem("role");
 
-    if (storedUser) {
+    if (storedUser){
       setAdmin(JSON.parse(storedUser));
       setRole(storedRole);
       setIsAuthenticated(true);

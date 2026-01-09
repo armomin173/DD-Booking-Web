@@ -9,8 +9,11 @@ import { AdminContext } from "../../context/AdminContext";
 const Register = () => {
   const navigate = useNavigate();
 
-  const { setAdmin, setRole, loading, setLoading } = useContext(AdminContext);
-
+  const {admin, setAdmin, setRole, loading, setLoading } = useContext(AdminContext);
+  
+  console.log(admin);
+  
+  
   const [formData, setFormData] = useState({
     name: "",
     email: "",

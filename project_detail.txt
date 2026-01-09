@@ -194,3 +194,8 @@ ACCESS_TOKEN=HBADSHABSJKDJS
 ACCESS_TOKEN_EXPIRE=1d
 
 FRONTEND_URL=http://localhost:5173
+
+
+frontend .env:-
+
+VITE_BASE_URI = "http://localhost:2026"

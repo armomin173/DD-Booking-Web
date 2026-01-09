@@ -703,3 +703,429 @@ Restrictions:
 - No Footer
 - No real payment gateway integration
 - No unrelated UI elements or animations
+
+
+<----------------------Admin dashboard page------------------------------>
+
+
+Generate the Admin Dashboard page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page purpose:
+- This is the main dashboard shown after Admin login.
+- It provides a high-level overview of system data and acts as a navigation hub for admin features.
+
+Layout:
+- Include Navbar at the top and Footer at the bottom.
+- Include an Admin Sidebar for navigation.
+- Use a clean dashboard-style layout.
+
+Admin Sidebar:
+- Sidebar should contain navigation links ONLY.
+- Include the following items:
+  - Dashboard
+  - Add Bus
+  - Manage Buses
+  - View All Bookings
+  - Add Route
+  - Manage Routes
+- Sidebar is for navigation awareness only.
+- Do not generate other admin pages at this time.
+
+Dashboard Content:
+
+Summary Cards:
+- Display metric cards using dummy data for visualization:
+  - Total Buses
+  - Total Routes
+  - Total Bookings
+  - Active Bookings
+  - Cancelled Bookings
+  - Total Revenue (dummy value)
+- Cards should be visually consistent and readable.
+
+Recent Activity:
+- Include a “Recent Bookings” section.
+- Show the latest 5–10 bookings using dummy data.
+- Display minimal details such as:
+  - PNR
+  - Route (From → To)
+  - Booking Status
+
+Data Handling:
+- Use dummy/mock data only.
+- Data structure should resemble real backend responses.
+- No real backend integration is required.
+
+Behavior & Restrictions:
+- Dashboard should be mostly read-only.
+- Do not allow booking cancellation or editing from this page.
+- Do not show passenger-level details.
+- Do not include charts or graphs.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Tone:
+- Slightly analytical and data-focused.
+- Professional admin dashboard appearance.
+
+
+
+<----------------------Add bus page------------------------------>
+Generate the Add Bus page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page purpose:
+- This is an Admin-only page.
+- It allows admins to add a new bus using a form.
+- Backend integration is NOT required.
+- Submission handling should be simulated (dummy behavior only).
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Main content should be a clean, form-based layout.
+- Keep the UI professional and admin-focused.
+
+Form Fields:
+Include the following input fields:
+
+1. Bus Name
+   - Text input
+
+2. Bus Number
+   - Text input
+
+3. Total Seats
+   - Numeric input
+
+4. Bus Type
+   - Dropdown or radio buttons
+   - Options:
+     - Seating
+     - Sleeping
+
+5. Departure Time
+   - Time input
+   - Represents when the journey starts from the source
+
+6. Base Price (per KM)
+   - Numeric input
+
+7. Route Selection
+   - Dropdown
+   - Use dummy route data
+   - Display route names in the dropdown
+
+8. Amenities (UI only)
+   - Multi-select or checkboxes
+   - Options:
+     - WiFi
+     - AC
+     - Charging
+   - These are for UI representation only
+
+Behavior:
+- Validate required fields before allowing submission.
+- Show inline validation messages where appropriate.
+- Disable submit button while submitting.
+- On successful submission:
+  - Show a success message or alert.
+  - Reset the form (optional).
+
+Data Handling:
+- Use dummy data for routes.
+- Do not integrate backend APIs.
+- Do not mention or expose API request formats.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code readable and beginner-friendly.
+
+Restrictions:
+- Do not include backend logic.
+- Do not include API payloads or request code.
+- Do not add unrelated fields or features.
+
+
+<----------------------Manage bus page------------------------------>
+Generate the Manage Buses page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- Admin-only page.
+- Allows admins to view, edit, and manage buses.
+- Backend integration is NOT required.
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Use a clean admin-style layout.
+- Display buses using a card-based list.
+
+Bus Listing:
+- Use dummy data that can be replaced by backend later.
+- Each bus card must display:
+  - Bus Name
+  - Bus Number
+  - Bus Type (Seating / Sleeping)
+  - Total Seats
+  - Route Name
+  - Departure Time
+  - Base Price (per KM)
+
+Actions on Each Bus Card:
+- Edit Bus
+
+Edit Bus Behavior:
+- Clicking “Edit Bus” opens the same form used in Add Bus page.
+- Open the form in Edit Mode.
+- Pre-fill bus data.
+
+Edit Mode Rules:
+
+Disabled (read-only) fields:
+- Bus Number
+- Total Seats
+- Bus Type (Seating / Sleeping)
+
+Editable fields:
+- Bus Name
+- Departure Time
+- Base Price (per KM)
+- Route
+- Amenities (UI-only)
+
+Actions:
+- Save Changes
+- Cancel (return to bus list view)
+
+Behavior:
+- Validate fields before saving.
+- Disable save button while submitting.
+- Show success popup message after saving changes.
+- Return to the bus list after successful update.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- Do not allow editing of disabled fields.
+- Do not integrate backend APIs.
+- Do not add delete functionality unless explicitly asked.
+
+
+<----------------------Add route page------------------------------>
+Generate the Add Route page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- This is an Admin-only page.
+- It allows admins to create a new route.
+- A route consists of multiple ordered stops.
+- Backend integration is NOT required.
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Use a clean, form-based admin layout.
+
+Route Creation Behavior:
+
+Stop Management:
+- Stops must be added dynamically.
+- Provide an “Add Stop” button to append new stops.
+- Stops are ordered sequentially.
+
+First Stop (Source) Rules:
+- First stop represents the source.
+- Stop name must be editable.
+- Distance from previous stop must be auto-set to 0 and disabled.
+- Time from previous stop must be auto-set to 0 and disabled.
+- First stop must NOT be removable.
+
+Other Stops:
+- Stop Name: text input (required).
+- Distance from previous stop: numeric input (required).
+- Time from previous stop: numeric input in hours (required).
+- Allow removing these stops.
+
+Stop Order Handling:
+- Allow drag-and-drop reordering of stops.
+- Stop order is determined by user arrangement.
+- Distance and time values remain associated with their respective stops after reordering.
+
+Validation Rules:
+- Stop name cannot be empty.
+- Distance must be greater than or equal to 0.
+- Time must be greater than or equal to 0.
+- At least 2 stops are required to create a route.
+
+Route Summary (Read-only):
+- Automatically calculate and display:
+  - Total Distance (sum of all distances)
+  - Total Travel Time (sum of all times)
+- These values must be read-only.
+- Update dynamically as stops are added, removed, edited, or reordered.
+
+Submission Behavior:
+- Provide a “Save Route” button.
+- On successful save:
+  - Stay on the same page.
+  - Show a success message.
+  - Display the created route summary.
+  - Provide a “Go to Dashboard” button.
+
+Data Handling:
+- Route data is entered by the admin.
+- Do NOT use dummy data for routes.
+- Do NOT integrate backend APIs.
+- Do NOT mention API request formats.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- Do not allow removal of the first stop.
+- Do not add backend logic.
+- Do not add unrelated UI elements.
+
+<----------------------manage route page------------------------------>
+
+Generate the Manage Route page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- Admin-only page.
+- Allows admins to view, edit, and remove routes.
+- Backend integration is NOT required.
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Use a clean admin-style layout.
+- Display routes using a card-based list.
+
+Route Listing:
+- Use dummy data that can be replaced by backend later.
+- Each route card must display:
+  - Route Name (Source → Destination)
+  - Total Stops
+  - Total Distance
+  - Total Travel Time
+
+Actions on Each Route Card:
+- Edit Route
+- Remove Route
+
+Edit Route Behavior:
+- Clicking “Edit Route” redirects to the Add Route page.
+- Open the page in Edit Mode.
+- Pre-fill all route data.
+
+Edit Mode Rules:
+- Allow editing:
+  - Stop names
+  - Distance
+  - Time
+  - Stop order (drag-and-drop)
+- First stop rules:
+  - Stop name editable
+  - Distance and time locked at 0
+- Allow:
+  - Adding new stops
+  - Removing stops (except first stop)
+
+Remove Route Behavior:
+- Clicking “Remove Route” must show a confirmation modal.
+- Warning message should indicate that removing a route may affect existing buses.
+- Proceed only after confirmation.
+
+After Removal:
+- Stay on the Manage Route page.
+- Update the route list.
+- Show a success popup message.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- Do not integrate backend APIs.
+- Do not mention API request formats.
+- Do not allow route deletion without confirmation.
+
+<----------------------view booking page page------------------------------>
+
+Generate the View All Bookings page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- Admin-only page.
+- Allows admins to view all bookings made by all users.
+- This page is strictly view-only.
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Use a clean admin-style layout.
+- Display bookings using a card-based list.
+
+Booking Listing:
+- Use dummy booking data that can be replaced by backend later.
+- Default sorting: latest bookings first.
+- Allow optional sorting by:
+  - Booking date
+  - Booking status
+
+Each Booking Card Must Display:
+- PNR Number
+- Booking Status (Booked / Cancelled)
+- User identifier (Name or Email, minimal for privacy)
+- Bus Number
+- Route (From → To)
+- Travel Date
+- Seats count (number of seats only)
+- Total Amount
+
+Privacy Rules:
+- Do NOT display passenger-level details.
+- Do NOT display payment internals.
+
+Expand Behavior:
+- Allow inline expansion of a booking card.
+- Expanded view should show limited additional context only.
+- Do NOT show full booking or passenger details.
+
+Search & Filter:
+- Search bookings by PNR.
+- Filter bookings by status (Booked / Cancelled).
+
+Pagination:
+- Implement simple pagination (Next / Previous).
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- Do not allow editing or cancelling bookings.
+- Do not integrate backend APIs.
+- Do not mention API request formats.
