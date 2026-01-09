@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Bus, Check } from 'lucide-react';
+import axios from 'axios';
+import { RouteContex } from '../../context/RouteContex';
 
 const AddBus = () => {
   const [formData, setFormData] = useState({
@@ -16,15 +18,28 @@ const AddBus = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const {route} = useContext(RouteContex)
 
-  // Dummy routes data
+  console.log(route.data);
+  
   const routes = [
-    { id: 1, name: 'Dallas → Houston' },
-    { id: 2, name: 'Austin → San Antonio' },
-    { id: 3, name: 'Houston → Dallas' },
-    { id: 4, name: 'San Antonio → Austin' },
-    { id: 5, name: 'Dallas → Austin' },
+    { id: 1, name: 'Surat → Bharuch' },
+    { id: 2, name: 'Surat → Vadodara' },
+    { id: 3, name: 'Surat → Ahmedabad' },
+    { id: 4, name: 'Bharuch → Vadodara' },
+    { id: 5, name: 'Bharuch → Ahmedabad' },
+    { id: 6, name: 'Vadodara → Ahmedabad' },
   ];
+
+//  const routes = route.stops.flatMap((fromStop, i) =>
+//   route.stops.slice(i + 1).map((toStop, j) => ({
+//     id: i * route.stops.length + j + 1,
+//     name: `${fromStop.name} → ${toStop.name}`
+//   }))
+// );
+
+
+
 
   const amenitiesList = ['WiFi', 'AC', 'Charging'];
 
@@ -58,29 +73,47 @@ const AddBus = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
+  e.preventDefault();
 
-    setIsSubmitting(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsSubmitting(false);
+  if (!validate()) return;
+
+  setIsSubmitting(true);
+  setShowSuccess(false);
+
+  try {
+    const res = await axios.post(
+      `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
+      {name:formData.busName,busnumber:formData.busNumber,totalseats:formData.totalSeats,type:formData.busType,departuretime:formData.departureTime,baseprice:formData.basePrice,routeId:'695e46f202c556458ef3d0a0'},
+      { withCredentials: true }
+    );
+
     setShowSuccess(true);
 
-    // Reset form after success
     setFormData({
-      busName: '',
-      busNumber: '',
-      totalSeats: '',
-      busType: 'Seating',
-      departureTime: '',
-      basePrice: '',
-      route: '',
+      busName: "",
+      busNumber: "",
+      totalSeats: "",
+      busType: "Seating",
+      departureTime: "",
+      basePrice: "",
+      route: "",
       amenities: [],
     });
 
+    console.log("Bus created:", res.data);
+  } catch (error) {
+    console.error("Bus create error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Failed to create bus. Please try again."
+    );
+  } finally {
+    setIsSubmitting(false);
     setTimeout(() => setShowSuccess(false), 3000);
-  };
+  }
+};
+
 
   return (
     <div className="max-w-2xl mx-auto">

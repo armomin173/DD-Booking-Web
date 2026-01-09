@@ -1,17 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+// import { useSelector } from 'react-redux';
 import { User, Mail, Phone, Save, X, KeyRound } from 'lucide-react';
+import { AdminContext } from '../context/AdminContext';
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
+  // const { user } = useSelector((state) => state.auth);
+  const {admin} = useContext(AdminContext)
 
   // Dummy profile data (replace with backend data later)
   const initialProfile = {
-    name: user?.name || 'John Doe',
-    email: user?.email || 'john.doe@example.com',
-    phone: user?.phone || '9876543210',
+    name: admin?.name || 'John Doe',
+    email: admin?.email || 'john.doe@example.com',
+    phone: admin?.phone || '9876543210',
   };
 
   const [formData, setFormData] = useState(initialProfile);
@@ -21,7 +23,7 @@ const UpdateProfile = () => {
 
   useEffect(() => {
     setFormData(initialProfile);
-  }, [user]);
+  }, [admin]);
 
   const validateForm = () => {
     const newErrors = {};
