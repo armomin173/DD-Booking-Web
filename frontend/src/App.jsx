@@ -72,7 +72,7 @@ const AppRoutes = () => {
         {/* Standalone pages without navbar/footer */}
         <Route path="/booking-confirmation" element={<BookingConfirmation />} />
         <Route path="/booking-cancellation" element={<BookingCancellation />} />
-                  <Route path="/seat-selection" element={<SeatSelection />} />
+                  <Route path="/seat-selection/:busId" element={<SeatSelection />} />
                   <Route path="/payment" element={<Payment />} />
 
         {/* 404 Fallback */}

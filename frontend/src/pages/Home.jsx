@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } from 'lucide-react';
 import { UserContext } from '../context/UserContext';
+import axios from 'axios';
 
 const Home = () => {
   const {isAuthenticated,user,role} = useContext(UserContext);
@@ -19,8 +20,7 @@ const Home = () => {
   const [isSearching, setIsSearching] = useState(false);
 
   const popularCities = [
-    'New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix',
-    'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'Austin'
+    'Surat','Bharuch','Vadodara','Ahmedabad'
   ];
 
   const handleInputChange = (e) => {
@@ -53,12 +53,16 @@ const Home = () => {
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-
+     console.log(formData.source);
+     
     setIsSearching(true);
     // Simulate API call delay
     await new Promise((resolve) => setTimeout(resolve, 800));
     setIsSearching(false);
+    // const res = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/user/search`,{from:formData.source,to:formData.destination},{withCredentials:true})
 
+    
+    
     const searchParams = new URLSearchParams({
       source: formData.source,
       destination: formData.destination,

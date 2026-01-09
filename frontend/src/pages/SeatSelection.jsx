@@ -8,22 +8,45 @@ const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = sessionStorage.getItem("role")
+  const {state} = useLocation()
 
   useBeforeUnload(true);
+  console.log(state);
+ 
+  const addFiveMinutes = (time) => {
+    const [timePart, meridian] = time.split(" "); // "11:15", "PM"
+    let [hours, minutes] = timePart.split(":").map(Number);
 
-  const busData = location.state?.bus || {
-    id: 1,
-    operator: 'QuickBus Express',
-    busNumber: 'QB-1234',
-    type: 'Seating', // 'Seating' or 'Sleeper'
-    from: 'Mumbai',
-    to: 'Pune',
-    departure: '06:00 AM',
-    arrival: '10:00 AM',
-    date: new Date().toLocaleDateString(),
-    price: 450
+    if (meridian === "PM" && hours !== 12) hours += 12;
+    if (meridian === "AM" && hours === 12) hours = 0;
+
+    const date = new Date();
+    date.setHours(hours);
+    date.setMinutes(minutes + 5);
+
+    let newHours = date.getHours();
+    const newMinutes = date.getMinutes().toString().padStart(2, "0");
+    const newMeridian = newHours >= 12 ? "PM" : "AM";
+
+    newHours = newHours % 12 || 12;
+
+    return `${newHours}:${newMinutes} ${newMeridian}`;
   };
 
+  const busData = location.state?.bus || {
+    id:state.busId ,
+    operator:state.busname,
+    busNumber: 'QB-1234',
+    type: state.type, // 'Seating' or 'Sleeper'
+    from: state.from,
+    to: state.to,
+    departure: addFiveMinutes(state.fromtime),
+    arrival: addFiveMinutes(state.totime),
+    date: new Date().toLocaleDateString(),
+    price: state.price
+  };
+ console.log(busData);
+ 
   // Mock seat data - dynamic based on bus type
   const generateMockSeats = (busType) => {
     if (busType === 'Sleeper') {
