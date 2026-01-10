@@ -269,7 +269,7 @@ const BusList = () => {
                   <div className="flex items-center justify-between lg:flex-col lg:items-end gap-2">
                     <div className="text-right">
                       <p className="text-2xl font-bold text-foreground">
-                        ₹{bus.price}
+                        ₹{Math.floor(bus.price)}
                       </p>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <Users className="h-4 w-4" />

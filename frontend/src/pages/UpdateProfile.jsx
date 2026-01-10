@@ -2,12 +2,12 @@ import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 // import { useSelector } from 'react-redux';
 import { User, Mail, Phone, Save, X, KeyRound } from 'lucide-react';
-import { AdminContext } from '../context/AdminContext';
+import {  AuthAdminContext } from '../context/AuthAdminContext';
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
   // const { user } = useSelector((state) => state.auth);
-  const {admin} = useContext(AdminContext)
+  const {admin} = useContext( AuthAdminContext)
 
   // Dummy profile data (replace with backend data later)
   const initialProfile = {

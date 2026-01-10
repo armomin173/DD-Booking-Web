@@ -1,12 +1,20 @@
-import { useState } from 'react';
-import { Route, Plus, Trash2, GripVertical, Check, ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import {
+  Route,
+  Plus,
+  Trash2,
+  GripVertical,
+  Check,
+  ArrowRight,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const AddRoute = () => {
   const navigate = useNavigate();
   const [stops, setStops] = useState([
-    { id: 1, name: '', distance: 0, time: 0 },
-    { id: 2, name: '', distance: '', time: '' },
+    { id: 1, name: "", predistance: 0, pretime: 0 },
+    { id: 2, name: "", predistance: "", pretime: "" },
   ]);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,12 +24,12 @@ const AddRoute = () => {
 
   const totalDistance = stops.reduce((sum, stop, index) => {
     if (index === 0) return 0;
-    return sum + (parseFloat(stop.distance) || 0);
+    return sum + (parseFloat(stop.predistance) || 0);
   }, 0);
 
   const totalTime = stops.reduce((sum, stop, index) => {
     if (index === 0) return 0;
-    return sum + (parseFloat(stop.time) || 0);
+    return sum + (parseFloat(stop.pretime) || 0);
   }, 0);
 
   const handleStopChange = (id, field, value) => {
@@ -39,7 +47,10 @@ const AddRoute = () => {
 
   const addStop = () => {
     const newId = Math.max(...stops.map((s) => s.id)) + 1;
-    setStops((prev) => [...prev, { id: newId, name: '', distance: '', time: '' }]);
+    setStops((prev) => [
+      ...prev,
+      { id: newId, name: "", predistance: "", pretime: "" },
+    ]);
   };
 
   const removeStop = (id) => {
@@ -74,19 +85,19 @@ const AddRoute = () => {
     const newErrors = {};
     stops.forEach((stop, index) => {
       if (!stop.name.trim()) {
-        newErrors[`stop_${stop.id}_name`] = 'Stop name is required';
+        newErrors[`stop_${stop.id}_name`] = "Stop name is required";
       }
       if (index > 0) {
-        if (stop.distance === '' || parseFloat(stop.distance) < 0) {
-          newErrors[`stop_${stop.id}_distance`] = 'Valid distance required';
+        if (stop.predistance === "" || parseFloat(stop.predistance) < 0) {
+          newErrors[`stop_${stop.id}_distance`] = "Valid distance required";
         }
-        if (stop.time === '' || parseFloat(stop.time) < 0) {
-          newErrors[`stop_${stop.id}_time`] = 'Valid time required';
+        if (stop.pretime === "" || parseFloat(stop.pretime) < 0) {
+          newErrors[`stop_${stop.id}_time`] = "Valid time required";
         }
       }
     });
     if (stops.length < 2) {
-      newErrors.general = 'At least 2 stops are required';
+      newErrors.general = "At least 2 stops are required";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -97,24 +108,47 @@ const AddRoute = () => {
     if (!validate()) return;
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      // API payload
+      const payload = {
+        stops: stops.map((stop) => ({
+          name: stop.name,
+          predistance: Number(stop.predistance) || 0,
+          pretime: Number(stop.pretime) || 0,
+        })),
+      };
 
-    const routeName = `${stops[0].name} → ${stops[stops.length - 1].name}`;
-    setCreatedRoute({
-      name: routeName,
-      stops: stops.map((s) => s.name),
-      totalDistance,
-      totalTime,
-    });
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/`,
+        payload,
+        {
+          withCredentials: true,
+        }
+      );
 
-    setIsSubmitting(false);
-    setShowSuccess(true);
+
+      const routeName = `${stops[0].name} → ${stops[stops.length - 1].name}`;
+
+      setCreatedRoute({
+        name: routeName,
+        stops: stops.map((s) => s.name),
+        totalDistance,
+        totalTime,
+      });
+
+      setShowSuccess(true);
+    } catch (error) {
+      console.error("Route creation failed:", error);
+      alert(error.response?.data?.message || "Failed to create route");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setStops([
-      { id: 1, name: '', distance: 0, time: 0 },
-      { id: 2, name: '', distance: '', time: '' },
+      { id: 1, name: "", predistance: 0, pretime: 0 },
+      { id: 2, name: "", predistance: "", pretime: "" },
     ]);
     setShowSuccess(false);
     setCreatedRoute(null);
@@ -128,7 +162,9 @@ const AddRoute = () => {
           <Route className="w-7 h-7 text-sky-600" />
           Add New Route
         </h1>
-        <p className="text-slate-600 mt-1">Create a route by adding stops in order.</p>
+        <p className="text-slate-600 mt-1">
+          Create a route by adding stops in order.
+        </p>
       </div>
 
       {showSuccess && createdRoute ? (
@@ -137,13 +173,19 @@ const AddRoute = () => {
           <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
             <Check className="w-6 h-6 text-emerald-600" />
             <div>
-              <p className="text-emerald-700 font-semibold">Route created successfully!</p>
-              <p className="text-emerald-600 text-sm">Your new route is now available.</p>
+              <p className="text-emerald-700 font-semibold">
+                Route created successfully!
+              </p>
+              <p className="text-emerald-600 text-sm">
+                Your new route is now available.
+              </p>
             </div>
           </div>
 
           <div className="p-4 bg-slate-50 rounded-lg">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4">{createdRoute.name}</h3>
+            <h3 className="text-lg font-semibold text-slate-800 mb-4">
+              {createdRoute.name}
+            </h3>
             <div className="flex flex-wrap gap-2 mb-4">
               {createdRoute.stops.map((stop, index) => (
                 <div key={index} className="flex items-center gap-2">
@@ -159,11 +201,15 @@ const AddRoute = () => {
             <div className="flex gap-6 text-sm">
               <div>
                 <span className="text-slate-500">Total Distance:</span>
-                <span className="ml-2 font-semibold text-slate-700">{createdRoute.totalDistance} km</span>
+                <span className="ml-2 font-semibold text-slate-700">
+                  {createdRoute.totalDistance} km
+                </span>
               </div>
               <div>
                 <span className="text-slate-500">Total Time:</span>
-                <span className="ml-2 font-semibold text-slate-700">{createdRoute.totalTime} hrs</span>
+                <span className="ml-2 font-semibold text-slate-700">
+                  {createdRoute.totalTime} hrs
+                </span>
               </div>
             </div>
           </div>
@@ -176,7 +222,7 @@ const AddRoute = () => {
               Add Another Route
             </button>
             <button
-              onClick={() => navigate('/admin')}
+              onClick={() => navigate("/admin")}
               className="px-6 py-3 border border-slate-300 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
             >
               Go to Dashboard
@@ -185,22 +231,33 @@ const AddRoute = () => {
         </div>
       ) : (
         /* Form State */
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6"
+        >
           {/* Route Summary */}
           <div className="p-4 bg-sky-50 border border-sky-100 rounded-lg">
-            <h3 className="text-sm font-semibold text-sky-800 mb-2">Route Summary</h3>
+            <h3 className="text-sm font-semibold text-sky-800 mb-2">
+              Route Summary
+            </h3>
             <div className="flex gap-6 text-sm">
               <div>
                 <span className="text-sky-600">Total Distance:</span>
-                <span className="ml-2 font-bold text-sky-800">{totalDistance} km</span>
+                <span className="ml-2 font-bold text-sky-800">
+                  {totalDistance} km
+                </span>
               </div>
               <div>
                 <span className="text-sky-600">Total Time:</span>
-                <span className="ml-2 font-bold text-sky-800">{totalTime} hrs</span>
+                <span className="ml-2 font-bold text-sky-800">
+                  {totalTime} hrs
+                </span>
               </div>
               <div>
                 <span className="text-sky-600">Stops:</span>
-                <span className="ml-2 font-bold text-sky-800">{stops.length}</span>
+                <span className="ml-2 font-bold text-sky-800">
+                  {stops.length}
+                </span>
               </div>
             </div>
           </div>
@@ -208,7 +265,9 @@ const AddRoute = () => {
           {/* Stops */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-slate-700">Stops</label>
+              <label className="text-sm font-semibold text-slate-700">
+                Stops
+              </label>
               <button
                 type="button"
                 onClick={addStop}
@@ -227,12 +286,18 @@ const AddRoute = () => {
                 onDragOver={(e) => handleDragOver(e, index)}
                 onDrop={() => handleDrop(index)}
                 className={`p-4 border rounded-lg transition-all ${
-                  draggedIndex === index ? 'opacity-50 border-sky-300 bg-sky-50' : 'border-slate-200'
-                } ${index === 0 ? 'bg-amber-50 border-amber-200' : 'bg-white'}`}
+                  draggedIndex === index
+                    ? "opacity-50 border-sky-300 bg-sky-50"
+                    : "border-slate-200"
+                } ${index === 0 ? "bg-amber-50 border-amber-200" : "bg-white"}`}
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className={`mt-2 ${index === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-400 cursor-grab active:cursor-grabbing'}`}
+                    className={`mt-2 ${
+                      index === 0
+                        ? "text-slate-300 cursor-not-allowed"
+                        : "text-slate-400 cursor-grab active:cursor-grabbing"
+                    }`}
                   >
                     <GripVertical className="w-5 h-5" />
                   </div>
@@ -240,56 +305,90 @@ const AddRoute = () => {
                   <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-500 mb-1">
-                        {index === 0 ? 'Source' : `Stop ${index + 1}`}
+                        {index === 0 ? "Source" : `Stop ${index + 1}`}
                       </label>
                       <input
                         type="text"
                         value={stop.name}
-                        onChange={(e) => handleStopChange(stop.id, 'name', e.target.value)}
+                        onChange={(e) =>
+                          handleStopChange(stop.id, "name", e.target.value)
+                        }
                         placeholder="Stop name"
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                          errors[`stop_${stop.id}_name`] ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                          errors[`stop_${stop.id}_name`]
+                            ? "border-rose-300 bg-rose-50"
+                            : "border-slate-300"
                         }`}
                       />
                       {errors[`stop_${stop.id}_name`] && (
-                        <p className="mt-1 text-xs text-rose-600">{errors[`stop_${stop.id}_name`]}</p>
+                        <p className="mt-1 text-xs text-rose-600">
+                          {errors[`stop_${stop.id}_name`]}
+                        </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Distance (km)</label>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Distance (km)
+                      </label>
                       <input
                         type="number"
-                        value={stop.distance}
-                        onChange={(e) => handleStopChange(stop.id, 'distance', e.target.value)}
+                        value={stop.predistance}
+                        onChange={(e) =>
+                          handleStopChange(
+                            stop.id,
+                            "predistance",
+                            e.target.value
+                          )
+                        }
                         placeholder="0"
                         min="0"
                         disabled={index === 0}
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                          index === 0 ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''
-                        } ${errors[`stop_${stop.id}_distance`] ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`}
+                          index === 0
+                            ? "bg-slate-100 text-slate-500 cursor-not-allowed"
+                            : ""
+                        } ${
+                          errors[`stop_${stop.id}_distance`]
+                            ? "border-rose-300 bg-rose-50"
+                            : "border-slate-300"
+                        }`}
                       />
                       {errors[`stop_${stop.id}_distance`] && (
-                        <p className="mt-1 text-xs text-rose-600">{errors[`stop_${stop.id}_distance`]}</p>
+                        <p className="mt-1 text-xs text-rose-600">
+                          {errors[`stop_${stop.id}_distance`]}
+                        </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Time (hrs)</label>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Time (hrs)
+                      </label>
                       <input
                         type="number"
-                        value={stop.time}
-                        onChange={(e) => handleStopChange(stop.id, 'time', e.target.value)}
+                        value={stop.pretime}
+                        onChange={(e) =>
+                          handleStopChange(stop.id, "pretime", e.target.value)
+                        }
                         placeholder="0"
                         min="0"
                         step="0.5"
-                        disabled={index === 0}
+                        disabled={index === 0 ? true : false}
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                          index === 0 ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''
-                        } ${errors[`stop_${stop.id}_time`] ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`}
+                          index === 0
+                            ? "bg-slate-100 text-slate-500 cursor-not-allowed"
+                            : ""
+                        } ${
+                          errors[`stop_${stop.id}_time`]
+                            ? "border-rose-300 bg-rose-50"
+                            : "border-slate-300"
+                        }`}
                       />
                       {errors[`stop_${stop.id}_time`] && (
-                        <p className="mt-1 text-xs text-rose-600">{errors[`stop_${stop.id}_time`]}</p>
+                        <p className="mt-1 text-xs text-rose-600">
+                          {errors[`stop_${stop.id}_time`]}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -309,7 +408,9 @@ const AddRoute = () => {
           </div>
 
           {errors.general && (
-            <p className="text-sm text-rose-600 text-center">{errors.general}</p>
+            <p className="text-sm text-rose-600 text-center">
+              {errors.general}
+            </p>
           )}
 
           {/* Submit Button */}

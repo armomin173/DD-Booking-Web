@@ -1,6 +1,11 @@
 import { Bus, Route, ClipboardList, CheckCircle, XCircle, IndianRupee } from 'lucide-react';
+import { useContext } from 'react';
+import { AdminContext } from '../../context/AdminContext';
 
 const Dashboard = () => {
+  const {AdminData} = useContext(AdminContext)
+  console.log(AdminData);
+  
   // Dummy data for summary cards
   const summaryData = [
     { label: 'Total Buses', value: 24, icon: Bus, color: 'bg-sky-500' },
@@ -22,6 +27,8 @@ const Dashboard = () => {
     { pnr: 'QB2024001240', route: 'Austin → Dallas', status: 'Booked', date: '2026-01-07' },
     { pnr: 'QB2024001241', route: 'San Antonio → Houston', status: 'Booked', date: '2026-01-07' },
   ];
+
+
 
   return (
     <div className="space-y-6">

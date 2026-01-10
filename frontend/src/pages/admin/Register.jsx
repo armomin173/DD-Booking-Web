@@ -4,12 +4,12 @@ import { User, Mail, Lock, Eye, EyeOff, Phone } from "lucide-react";
 import axios from "axios";
 import toast from "react-hot-toast";
 
-import { AdminContext } from "../../context/AdminContext";
+import { AuthAdminContext } from "../../context/AuthAdminContext";
 
 const Register = () => {
   const navigate = useNavigate();
 
-  const {admin, setAdmin, setRole, loading, setLoading } = useContext(AdminContext);
+  const {admin, setAdmin, setRole, loading, setLoading } = useContext(AuthAdminContext);
   
   console.log(admin);
   

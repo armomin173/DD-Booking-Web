@@ -1,53 +1,51 @@
-import { useContext, useState } from 'react';
-import { Bus, Check } from 'lucide-react';
-import axios from 'axios';
-import { RouteContex } from '../../context/RouteContex';
+import { useContext, useState } from "react";
+import { Bus, Check } from "lucide-react";
+import axios from "axios";
+import { RouteContex } from "../../context/RouteContex";
 
 const AddBus = () => {
   const [formData, setFormData] = useState({
-    busName: '',
-    busNumber: '',
-    totalSeats: '',
-    busType: 'Seating',
-    departureTime: '',
-    basePrice: '',
-    route: '',
+    busName: "",
+    busNumber: "",
+    totalSeats: "",
+    busType: "Seating",
+    departureTime: "",
+    basePrice: "",
+    route: "",
     amenities: [],
   });
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const {route} = useContext(RouteContex)
+  const { route } = useContext(RouteContex);
 
-  console.log(route.data);
-  
-  const routes = [
-    { id: 1, name: 'Surat → Bharuch' },
-    { id: 2, name: 'Surat → Vadodara' },
-    { id: 3, name: 'Surat → Ahmedabad' },
-    { id: 4, name: 'Bharuch → Vadodara' },
-    { id: 5, name: 'Bharuch → Ahmedabad' },
-    { id: 6, name: 'Vadodara → Ahmedabad' },
-  ];
+  //
 
-//  const routes = route.stops.flatMap((fromStop, i) =>
-//   route.stops.slice(i + 1).map((toStop, j) => ({
-//     id: i * route.stops.length + j + 1,
-//     name: `${fromStop.name} → ${toStop.name}`
-//   }))
-// );
+ const apiRoutes = route?.routes || [];
+ const routes = apiRoutes.map((r) => {
+  const stops = r.stops || [];
+
+  const source = stops[0]?.name;
+  const destination = stops[stops.length - 1]?.name;
+
+  return {
+    id: r._id,
+    name: `${source} → ${destination}`,
+  };
+});
+  console.log(routes);
 
 
+console.log(formData);
 
-
-  const amenitiesList = ['WiFi', 'AC', 'Charging'];
+  const amenitiesList = ["WiFi", "AC", "Charging"];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
@@ -62,58 +60,69 @@ const AddBus = () => {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.busName.trim()) newErrors.busName = 'Bus name is required';
-    if (!formData.busNumber.trim()) newErrors.busNumber = 'Bus number is required';
-    if (!formData.totalSeats || formData.totalSeats <= 0) newErrors.totalSeats = 'Valid seat count is required';
-    if (!formData.departureTime) newErrors.departureTime = 'Departure time is required';
-    if (!formData.basePrice || formData.basePrice <= 0) newErrors.basePrice = 'Valid base price is required';
-    if (!formData.route) newErrors.route = 'Please select a route';
+    if (!formData.busName.trim()) newErrors.busName = "Bus name is required";
+    if (!formData.busNumber.trim())
+      newErrors.busNumber = "Bus number is required";
+    if (!formData.totalSeats || formData.totalSeats <= 0)
+      newErrors.totalSeats = "Valid seat count is required";
+    if (!formData.departureTime)
+      newErrors.departureTime = "Departure time is required";
+    if (!formData.basePrice || formData.basePrice <= 0)
+      newErrors.basePrice = "Valid base price is required";
+    if (!formData.route) newErrors.route = "Please select a route";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!validate()) return;
+    if (!validate()) return;
 
-  setIsSubmitting(true);
-  setShowSuccess(false);
+    setIsSubmitting(true);
+    setShowSuccess(false);
 
-  try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
-      {name:formData.busName,busnumber:formData.busNumber,totalseats:formData.totalSeats,type:formData.busType,departuretime:formData.departureTime,baseprice:formData.basePrice,routeId:'695e46f202c556458ef3d0a0'},
-      { withCredentials: true }
-    );
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
+        {
+          name: formData.busName,
+          busnumber: formData.busNumber,
+          totalseats: formData.totalSeats,
+          type: formData.busType,
+          departuretime: formData.departureTime,
+          baseprice: formData.basePrice,
+          routeId: "695e46f202c556458ef3d0a0",
+        },
+        { withCredentials: true }
+      );
 
-    setShowSuccess(true);
+      setShowSuccess(true);
 
-    setFormData({
-      busName: "",
-      busNumber: "",
-      totalSeats: "",
-      busType: "Seating",
-      departureTime: "",
-      basePrice: "",
-      route: "",
-      amenities: [],
-    });
+      setFormData({
+        busName: "",
+        busNumber: "",
+        totalSeats: "",
+        busType: "Seating",
+        departureTime: "",
+        basePrice: "",
+        route: "",
+        amenities: [],
+      });
 
-    console.log("Bus created:", res.data);
-  } catch (error) {
-    console.error("Bus create error:", error);
+      console.log("Bus created:", res.data);
+    } catch (error) {
+      console.error("Bus create error:", error);
 
-    alert(
-      error.response?.data?.message ||
-      "Failed to create bus. Please try again."
-    );
-  } finally {
-    setIsSubmitting(false);
-    setTimeout(() => setShowSuccess(false), 3000);
-  }
-};
-
+      alert(
+        error.response?.data?.message ||
+          "Failed to create bus. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -123,22 +132,31 @@ const AddBus = () => {
           <Bus className="w-7 h-7 text-sky-600" />
           Add New Bus
         </h1>
-        <p className="text-slate-600 mt-1">Fill in the details to add a new bus to the system.</p>
+        <p className="text-slate-600 mt-1">
+          Fill in the details to add a new bus to the system.
+        </p>
       </div>
 
       {/* Success Message */}
       {showSuccess && (
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">Bus added successfully!</p>
+          <p className="text-emerald-700 font-medium">
+            Bus added successfully!
+          </p>
         </div>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6"
+      >
         {/* Bus Name */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Bus Name</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Bus Name
+          </label>
           <input
             type="text"
             name="busName"
@@ -146,15 +164,19 @@ const AddBus = () => {
             onChange={handleChange}
             placeholder="Enter bus name"
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busName ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+              errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
             }`}
           />
-          {errors.busName && <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>}
+          {errors.busName && (
+            <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>
+          )}
         </div>
 
         {/* Bus Number */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Bus Number</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Bus Number
+          </label>
           <input
             type="text"
             name="busNumber"
@@ -162,16 +184,22 @@ const AddBus = () => {
             onChange={handleChange}
             placeholder="e.g., TX-1234"
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busNumber ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+              errors.busNumber
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
             }`}
           />
-          {errors.busNumber && <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>}
+          {errors.busNumber && (
+            <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>
+          )}
         </div>
 
         {/* Total Seats & Bus Type */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Total Seats</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Total Seats
+            </label>
             <input
               type="number"
               name="totalSeats"
@@ -180,13 +208,19 @@ const AddBus = () => {
               placeholder="e.g., 40"
               min="1"
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.totalSeats ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                errors.totalSeats
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
               }`}
             />
-            {errors.totalSeats && <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>}
+            {errors.totalSeats && (
+              <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>
+            )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Bus Type</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Bus Type
+            </label>
             <select
               name="busType"
               value={formData.busType}
@@ -202,20 +236,30 @@ const AddBus = () => {
         {/* Departure Time & Base Price */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Departure Time</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Departure Time
+            </label>
             <input
               type="time"
               name="departureTime"
               value={formData.departureTime}
               onChange={handleChange}
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.departureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                errors.departureTime
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
               }`}
             />
-            {errors.departureTime && <p className="mt-1 text-sm text-rose-600">{errors.departureTime}</p>}
+            {errors.departureTime && (
+              <p className="mt-1 text-sm text-rose-600">
+                {errors.departureTime}
+              </p>
+            )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Base Price (per KM)</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Base Price (per KM)
+            </label>
             <input
               type="number"
               name="basePrice"
@@ -225,22 +269,28 @@ const AddBus = () => {
               min="0"
               step="0.1"
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.basePrice ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                errors.basePrice
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
               }`}
             />
-            {errors.basePrice && <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>}
+            {errors.basePrice && (
+              <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
+            )}
           </div>
         </div>
 
         {/* Route Selection */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Route</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Route
+          </label>
           <select
             name="route"
             value={formData.route}
             onChange={handleChange}
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.route ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+              errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
             }`}
           >
             <option value="">Select a route</option>
@@ -250,20 +300,24 @@ const AddBus = () => {
               </option>
             ))}
           </select>
-          {errors.route && <p className="mt-1 text-sm text-rose-600">{errors.route}</p>}
+          {errors.route && (
+            <p className="mt-1 text-sm text-rose-600">{errors.route}</p>
+          )}
         </div>
 
         {/* Amenities */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-3">Amenities</label>
+          <label className="block text-sm font-medium text-slate-700 mb-3">
+            Amenities
+          </label>
           <div className="flex flex-wrap gap-3">
             {amenitiesList.map((amenity) => (
               <label
                 key={amenity}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
                   formData.amenities.includes(amenity)
-                    ? 'bg-sky-50 border-sky-300 text-sky-700'
-                    : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'
+                    ? "bg-sky-50 border-sky-300 text-sky-700"
+                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
                 }`}
               >
                 <input
@@ -273,7 +327,9 @@ const AddBus = () => {
                   className="sr-only"
                 />
                 <span className="text-sm font-medium">{amenity}</span>
-                {formData.amenities.includes(amenity) && <Check className="w-4 h-4" />}
+                {formData.amenities.includes(amenity) && (
+                  <Check className="w-4 h-4" />
+                )}
               </label>
             ))}
           </div>

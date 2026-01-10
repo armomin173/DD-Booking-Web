@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Bus, Pencil, X, Check, Wifi, Wind, BatteryCharging } from 'lucide-react';
+import { BusContext } from '../../context/BusContext';
 
 const ManageBuses = () => {
+  const {bus} = useContext(BusContext)
+  console.log(bus);
+  
   // Dummy bus data
   const initialBuses = [
     { id: 1, busName: 'QuickBus Express', busNumber: 'TX-1001', busType: 'Seating', totalSeats: 45, route: 'Dallas → Houston', routeId: 1, departureTime: '06:00', basePrice: 2.5, amenities: ['WiFi', 'AC'] },
