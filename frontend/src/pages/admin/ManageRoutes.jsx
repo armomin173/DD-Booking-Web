@@ -1,18 +1,30 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useContext, useState } from 'react';
+import {  useNavigate } from 'react-router-dom';
 import { Route, Pencil, Trash2, Check, X, MapPin } from 'lucide-react';
+import { RouteContex } from '../../context/RouteContex';
 
 const ManageRoutes = () => {
   const navigate = useNavigate();
+  const {route} = useContext(RouteContex)
 
   // Dummy routes data
-  const initialRoutes = [
-    { id: 1, name: 'Dallas → Houston', stops: ['Dallas', 'Waco', 'Austin', 'Houston'], totalDistance: 380, totalTime: 5.5 },
-    { id: 2, name: 'Austin → San Antonio', stops: ['Austin', 'San Marcos', 'New Braunfels', 'San Antonio'], totalDistance: 130, totalTime: 2 },
-    { id: 3, name: 'Houston → Dallas', stops: ['Houston', 'Huntsville', 'Waco', 'Dallas'], totalDistance: 390, totalTime: 5 },
-    { id: 4, name: 'San Antonio → Austin', stops: ['San Antonio', 'New Braunfels', 'San Marcos', 'Austin'], totalDistance: 125, totalTime: 1.5 },
-    { id: 5, name: 'Dallas → Austin', stops: ['Dallas', 'Waco', 'Temple', 'Austin'], totalDistance: 315, totalTime: 4 },
-  ];
+  // const initialRoutes = [
+  //   { id: 1, name: 'Dallas → Houston', stops: ['Dallas', 'Waco', 'Austin', 'Houston'], totalDistance: 380, totalTime: 5.5 },
+  //   { id: 2, name: 'Austin → San Antonio', stops: ['Austin', 'San Marcos', 'New Braunfels', 'San Antonio'], totalDistance: 130, totalTime: 2 },
+  //   { id: 3, name: 'Houston → Dallas', stops: ['Houston', 'Huntsville', 'Waco', 'Dallas'], totalDistance: 390, totalTime: 5 },
+  //   { id: 4, name: 'San Antonio → Austin', stops: ['San Antonio', 'New Braunfels', 'San Marcos', 'Austin'], totalDistance: 125, totalTime: 1.5 },
+  //   { id: 5, name: 'Dallas → Austin', stops: ['Dallas', 'Waco', 'Temple', 'Austin'], totalDistance: 315, totalTime: 4 },
+  // ];
+
+  // console.log(route);
+ const initialRoutes = route?.routeInfo?.map((res, inx) => ({
+  id: inx + 1,
+  name: res.route,
+  stops: res.stops,
+  totalDistance: res.distance,
+  totalTime: res.time
+})) || [];
+
 
   const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);

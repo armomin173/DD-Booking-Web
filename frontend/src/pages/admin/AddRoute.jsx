@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Route,
   Plus,
@@ -7,15 +7,35 @@ import {
   Check,
   ArrowRight,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const AddRoute = () => {
   const navigate = useNavigate();
-  const [stops, setStops] = useState([
-    { id: 1, name: "", predistance: 0, pretime: 0 },
-    { id: 2, name: "", predistance: "", pretime: "" },
-  ]);
+  const location = useLocation()
+  const {editMode,routeData} = location.state || {};
+ const [stops, setStops] = useState([]);
+console.log(routeData);
+
+  useEffect(() => {
+  if (editMode && routeData) {
+    const formattedStops = routeData.stops.map((stop, index) => ({
+      id: index + 1,
+      name: stop,
+      predistance: 0, // or derive if available
+      pretime: 0
+    }));
+
+    setStops(formattedStops);
+  } else {
+    // Create mode (default)
+    setStops([
+      { id: 1, name: "", predistance: 0, pretime: 0 },
+      { id: 2, name: "", predistance: "", pretime: "" },
+    ]);
+  }
+}, [editMode, routeData]);
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);

@@ -20,24 +20,16 @@ const AddBus = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const { route } = useContext(RouteContex);
 
-  //
-
- const apiRoutes = route?.routes || [];
+ const apiRoutes = route?.routeInfo || [];
+  
  const routes = apiRoutes.map((r) => {
-  const stops = r.stops || [];
-
-  const source = stops[0]?.name;
-  const destination = stops[stops.length - 1]?.name;
 
   return {
     id: r._id,
-    name: `${source} → ${destination}`,
+    name: r.route,
   };
 });
-  console.log(routes);
-
-
-console.log(formData);
+ 
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
