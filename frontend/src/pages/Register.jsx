@@ -11,7 +11,6 @@ const Register = () => {
 
   const { setUser, setRole, loading, setLoading } = useContext(UserContext);
 
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,7 +21,6 @@ const Register = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-
 
   useBeforeUnload(true);
 
@@ -125,11 +123,14 @@ const Register = () => {
                 value={formData.name}
                 onChange={handleInputChange}
                 placeholder="John Doe"
-                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${errors.name ? "border-red-500" : "border-gray-200"
-                  } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
+                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                  errors.name ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
-            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name}</p>
+            )}
           </div>
 
           {/* EMAIL */}
@@ -144,8 +145,9 @@ const Register = () => {
                 value={formData.email}
                 onChange={handleInputChange}
                 placeholder="you@example.com"
-                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${errors.email ? "border-red-500" : "border-gray-200"
-                  } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
+                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                  errors.email ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
             {errors.email && (
@@ -165,8 +167,9 @@ const Register = () => {
                 value={formData.phone}
                 onChange={handleInputChange}
                 placeholder="1234567890"
-                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${errors.phone ? "border-red-500" : "border-gray-200"
-                  } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
+                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                  errors.phone ? "border-red-500" : "border-gray-200"
+                } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
             {errors.phone && (
@@ -183,11 +186,13 @@ const Register = () => {
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? "text" : "password"}
+                placeholder="******"
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
-                className={`w-full pl-10 pr-12 py-3 rounded-xl border ${errors.password ? "border-red-500" : "border-gray-200"
-                  } bg-gray-50`}
+                className={`w-full pl-10 pr-12 py-3 rounded-xl border ${
+                  errors.password ? "border-red-500" : "border-gray-200"
+                } bg-gray-50`}
               />
               <button
                 type="button"
@@ -207,19 +212,22 @@ const Register = () => {
             <label className="block text-sm font-medium text-gray-800">
               Confirm Password
             </label>
-            <input
-              type={showPassword ? "text" : "password"}
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
-              className={`w-full pl-4 py-3 rounded-xl border ${errors.confirmPassword ? "border-red-500" : "border-gray-200"
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="******"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleInputChange}
+                className={`w-full pl-10 pr-12 py-3 rounded-xl border ${
+                  errors.password ? "border-red-500" : "border-gray-200"
                 } bg-gray-50`}
-            />
-            {errors.confirmPassword && (
-              <p className="text-sm text-red-500">
-                {errors.confirmPassword}
-              </p>
-            )}
+              />
+              {errors.confirmPassword && (
+                <p className="text-sm text-red-500">{errors.confirmPassword}</p>
+              )}
+            </div>
           </div>
 
           <button

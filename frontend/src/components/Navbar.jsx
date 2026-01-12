@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Bus, Menu, X, User, ChevronDown } from "lucide-react";
 import axios from "axios";
 import { UserContext } from "../context/UserContext";
-import { AdminContext } from "../context/AdminContext";
+import {  AuthAdminContext } from "../context/AuthAdminContext";
 // import { use } from "react";
 
 const Navbar = () => {
@@ -11,11 +11,9 @@ const Navbar = () => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const { isAuthenticated, user,setUser, setRole } = useContext(UserContext);
-  const { setAdmin } = useContext(AdminContext)
+  const { setAdmin } = useContext( AuthAdminContext)
   const role = sessionStorage.getItem("role")
   const navigate = useNavigate();
-
-  console.log(user);
 
   const handleLogout = async () => {
     //try {

@@ -250,7 +250,6 @@ export const updateRoute = asynchandller(async (req, res) => {
 });
 
 // bus part
-
 export const createBus = asynchandller(async (req, res) => {
   const {
     name,
@@ -261,6 +260,7 @@ export const createBus = asynchandller(async (req, res) => {
     baseprice,
     routeId,
   } = req.body;
+  console.log(baseprice);
 
   if (
     [name, busnumber, totalseats, type, departuretime, baseprice, routeId].some(
@@ -284,33 +284,37 @@ export const createBus = asynchandller(async (req, res) => {
   if (type === "seating" && totalseats > 60) {
     return res.status(400).json({
       success: false,
-      message: "Invalid number of seats",
+      message: "Seating buses can have a maximum of 60 seats.",
     });
   }
+
   if (type === "sleeper" && totalseats > 50) {
     return res.status(400).json({
       success: false,
-      message: "Invalid number of seats",
+      message: "Sleeper buses can have a maximum of 50 seats.",
     });
   }
 
-  if (busnumber.length !== 10)
+  if (busnumber.length !== 10) {
     return res.status(400).json({
       success: false,
-      message: "Invalid bus number",
+      message: "Bus number must be exactly 10 characters long.",
     });
+  }
 
-  if (type === "sleeper" && 0 < baseprice < 3)
+  if (type === "sleeper" && (baseprice < 0 || baseprice > 3)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid baseprice",
+      message: "For seating buses, base price must be between 0 and 1.5.",
     });
+  }
 
-  if (type === "seating" && 0 < baseprice < 1.5)
+  if (type === "seating" && (baseprice < 0 || baseprice > 1.5)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid baseprice",
+      message: "For seating buses, base price must be between 0 and 1.5.",
     });
+  }
 
   const existedbus = await Bus.findOne({ busNumber: busnumber });
   if (existedbus)
@@ -414,16 +418,16 @@ export const updateBus = asynchandller(async (req, res) => {
     });
   }
 
-  if (type === "sleeper" && 0 < baseprice > 3)
+  if (type === "sleeper" && (baseprice < 0 || baseprice > 3))
     return res.status(400).json({
       success: false,
-      message: "Invalid baseprice",
+      message: "For sleeper buses, base price must be between 0 and 3.",
     });
 
-  if (type === "seating" && 0 < baseprice > 1.5)
+  if (type === "seating" && (baseprice < 0 || baseprice > 1.5))
     return res.status(400).json({
       success: false,
-      message: "Invalid baseprice",
+      message: "For seating buses, base price must be between 0 and 1.5.",
     });
 
   const getArrivalTime = () => {
@@ -477,6 +481,7 @@ export const getallBus = asynchandller(async (req, res) => {
 
       return {
         id: eachBus.id,
+        name: eachBus.name,
         busnumber: eachBus.busNumber,
         departuretime: eachBus.departureTime,
         type: eachBus.type,

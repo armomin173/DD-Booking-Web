@@ -44,49 +44,54 @@ const Login = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+  e.preventDefault();
+  if (!validateForm()) return;
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_BASE_URI}/api/login`,
-        {
-          email: formData.email,
-          password: formData.password,
-        },
-        { withCredentials: true }
-      );
+  try {
+    const res = await axios.post(
+      `${import.meta.env.VITE_BASE_URI}/api/login`,
+      {
+        email: formData.email,
+        password: formData.password,
+      },
+      { withCredentials: true }
+    );
 
-      // ✅ SUCCESS CASE
-      console.log(res.data);
+    // ✅ SUCCESS RESPONSE
+    if (res.data.success) {
+      setUser(res.data.user);
+      setRole(res.data.user.role || "user");
 
-      if (res.data.success === true) {
-        setUser(res.data.user);
-        setRole(res.data.role || "user");
-
-        if (res.data.user.role === "admin") {
-          sessionStorage.setItem("admin", JSON.stringify(res.data.user));
-        } else {
-          sessionStorage.setItem("user", JSON.stringify(res.data.user));
-        }
-
-        sessionStorage.setItem("role", res.data.user.role || "user");
-
-        toast.success(res.data.message || "Login successful 🎉");
-        navigate("/");
+      if (res.data.user.role === "admin") {
+        sessionStorage.setItem("admin", JSON.stringify(res.data.user));
+      } else {
+        sessionStorage.setItem("user", JSON.stringify(res.data.user));
       }
 
-      // // ❌ BACKEND SENT FAILURE RESPONSE (200 but success = false)
-      // toast.error(res.data?.message || "Invalid email or password");
+      sessionStorage.setItem("role", res.data.user.role || "user");
+
+      toast.success(res.data.message || "Login successful 🎉");
       navigate("/");
-    } catch (err) {
-      toast.error(err.message || "Error Occurse");
-    } finally {
-      setLoading(false);
+    } else {
+      // ❌ Backend returned success=false (200 status)
+      toast.error(res.data.message || "Invalid email or password");
     }
-  };
+
+  } catch (error) {
+    // ❌ REAL backend error (4xx / 5xx)
+    const backendMessage =
+      error.response?.data?.message || 
+      error.response?.data?.error ||
+      "Something went wrong. Please try again.";
+
+    toast.error(backendMessage);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="w-full max-w-md">

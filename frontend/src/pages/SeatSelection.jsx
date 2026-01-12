@@ -43,7 +43,7 @@ const SeatSelection = () => {
     departure: addFiveMinutes(state.fromtime),
     arrival: addFiveMinutes(state.totime),
     date: new Date().toLocaleDateString(),
-    price: state.price
+    price: Math.floor(state.price)
   };
  
  
@@ -75,6 +75,7 @@ const SeatSelection = () => {
   };
 
   const [seatData] = useState(generateMockSeats(busData.type));
+  console.log(seatData);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState({});
   const [errors, setErrors] = useState({});
@@ -168,6 +169,8 @@ const SeatSelection = () => {
 
   const totalAmount = selectedSeats.length * busData.price;
 
+  console.log(state.availableseat);
+  
   // Seating Bus Layout: 2 left | aisle | 3 right
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
@@ -200,7 +203,7 @@ const SeatSelection = () => {
       </div>
     );
   };
-
+  
   // Sleeper Bus Layout: 2 left (upper/lower) | aisle | 4 right (upper/lower)
   const renderSleeperLayout = () => {
     const seatsPerRow = 6;

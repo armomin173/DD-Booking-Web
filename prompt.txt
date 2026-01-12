@@ -1139,8 +1139,8 @@ Generate the Update Profile page frontend for the “QuickBus” online bus book
 This page must strictly follow the global system configuration already provided.
 
 Page Purpose:
-- User-facing page.
-- Allows logged-in users to view and update their profile information.
+- This page is used by BOTH User and Admin roles.
+- Allows a logged-in user (user or admin) to view and update their profile information.
 - Backend integration is NOT required.
 
 Layout:
@@ -1149,7 +1149,7 @@ Layout:
 
 Profile Display:
 - Show a profile avatar using the first letter of the user’s name.
-- Avatar is display-only.
+- Avatar is display-only and derived from profile data.
 
 Profile Fields:
 - Name (editable)
@@ -1157,23 +1157,29 @@ Profile Fields:
 - Phone Number (editable)
 
 Password Handling:
-- Do not allow password change on this page.
+- Do NOT allow password change on this page.
 - Provide a “Change Password” or “Forgot Password” link.
 - Clicking the link should redirect to the Forgot Password page.
 
 Actions:
 - “Save Changes” button.
-- “Cancel” button that reverts unsaved changes.
+- “Cancel” button that reverts unsaved changes to original values.
 
 Behavior:
 - Validate all fields with inline validation.
-- Disable Save button while saving.
-- On successful save:
-  - Show success feedback.
-  - Redirect user to the My Bookings page.
+- Disable the Save button while saving.
+- Show success or error feedback in the UI.
+- After successful save:
+  - If role is “user” → redirect to My Bookings page.
+  - If role is “admin” → redirect to Admin Dashboard.
+
+Role Awareness:
+- Detect the logged-in role from frontend state (e.g., Redux).
+- Do NOT create separate profile pages for user and admin.
+- Keep logic role-aware but UI identical.
 
 Data Handling:
-- Use dummy user profile data.
+- Use dummy profile data for both user and admin.
 - Data structure should be replaceable with backend data later.
 
 Styling & Code:
@@ -1186,17 +1192,81 @@ Restrictions:
 - No Navbar.
 - No Footer.
 - No backend APIs.
-- No API request format mentioned.
+- No API request formats mentioned.
 
 
-<----------------------vsimulate admin access------------------------------>
+<----------------------Role-Based Redirect------------------------------>
+Fix role-based navigation and profile routing issues in the frontend.
 
-For admin pages access during frontend development:
+Role-based redirect after login:
+- If logged-in user role is “admin”:
+  - Redirect directly to Admin Dashboard.
+- If role is “user”:
+  - Redirect to Home page.
 
-- Do NOT change or break existing authentication logic.
-- Simulate an admin user using dummy data at the frontend level.
-- Use a temporary dummy admin state (for example, a hardcoded admin role in Redux or local component state).
-- Admin pages should render correctly when dummy admin mode is active.
-- Keep role-based route protection structure intact so it can be connected to backend later.
-- This dummy admin setup is for UI development and visualization only.
-- Make it easy to remove or replace dummy admin data when real backend authentication is connected.
+Navbar behavior:
+- When role is “user”:
+  - Show “My Bookings” in navbar.
+- When role is “admin”:
+  - Replace “My Bookings” with “Dashboard”.
+- Do NOT show both at the same time.
+
+Profile navigation fix:
+- When a logged-in (user/admin) clicks “My Profile”:
+  - Redirect to Update Profile page.
+- Do NOT redirect to Login page if the user is already authenticated.
+- Ensure auth state is checked before redirecting.
+
+Important:
+- Do not break existing authentication flow.
+- Do not remove route protection.
+- Fix routing conditions and auth guards only.
+
+
+
+
+
+<----------------------Dev Role Switch Page (developemnt only)------------------------------>
+Add a separate Role Switch page for development and UI testing purposes only.
+
+Purpose:
+- Allow switching between User and Admin roles without backend authentication.
+- This page is strictly for development/testing.
+- It must NOT be linked or visible from normal UI pages.
+
+Page behavior:
+- Create a separate route (e.g., /dev-role-switch or similar).
+- Page should be accessible only by direct URL entry.
+
+UI:
+- Simple, minimal layout.
+- Two buttons or cards:
+  - “Login as Dummy User”
+  - “Login as Dummy Admin”
+
+Dummy Credentials (hardcoded):
+- Dummy User:
+  - role: "user"
+  - name: "Test User"
+  - email: "user@test.com"
+- Dummy Admin:
+  - role: "admin"
+  - name: "Test Admin"
+  - email: "admin@test.com"
+
+Behavior:
+- Clicking a role:
+  - Sets auth state in Redux (or equivalent state store).
+  - Stores role and user info locally.
+  - Redirects:
+    - User → Home page
+    - Admin → Admin Dashboard
+
+Rules:
+- Do NOT expose this page in Navbar, Footer, or Sidebar.
+- Do NOT change production login flow.
+- Keep this page isolated and easy to remove later.
+- This setup must not interfere with real backend integration later.
+
+
+<----------------------Fix Add Bus Page------------------------------>

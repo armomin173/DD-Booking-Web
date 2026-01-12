@@ -9,10 +9,8 @@ const RouteProvider = ({children}) => {
        const featchRoute = async ()=>{
         await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,{withCredentials:true})
         .then((res)=>{
-            console.log(res.data.routes);
-            
-          if(res.data.status === 200){
-            setroute(res.data.routes)
+          if(res.data.success === true){
+            setroute(res.data)
           }
         })
         .catch((err)=>{
@@ -22,6 +20,7 @@ const RouteProvider = ({children}) => {
        featchRoute()
       }, [])
       
+    
 
   return (
     <RouteContex.Provider value={{route,setroute}}>
