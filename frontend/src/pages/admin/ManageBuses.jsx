@@ -93,7 +93,9 @@ const ManageBuses = () => {
       amenities: [...bus.amenities],
     });
   };
-
+    const handleDeleteClick = (bus) => {
+      //code to remove bus 
+  };
   const handleCancel = () => {
     setEditingBus(null);
     setEditForm({});
@@ -392,13 +394,25 @@ const ManageBuses = () => {
                   ))}
                 </div>
 
-                <button
-                  onClick={() => handleEdit(bus)}
-                  className="w-full py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
-                >
-                  <Pencil className="w-4 h-4" />
-                  Edit Bus
-                </button>
+                
+
+                
+                <div className="flex gap-3">
+              <button
+                onClick={() => handleEdit(bus)}
+                className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
+              >
+                <Pencil className="w-4 h-4" />
+                Edit Bus
+              </button>
+              <button
+                onClick={() => handleDeleteClick(bus)}
+                className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Remove Bus
+              </button>
+            </div>
               </div>
             )}
           </div>
