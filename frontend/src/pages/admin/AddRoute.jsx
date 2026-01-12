@@ -18,40 +18,37 @@ const AddRoute = () => {
     { id: 1, name: "", predistance: 0, pretime: 0 },
     { id: 2, name: "", predistance: "", pretime: "" },
   ]);
-
+  const [isUpdated, setIsUpdated] = useState(false);
 
   const routeId = routeData?._id || routeData?.id;
 
+  useEffect(() => {
+    const fetchRoute = async () => {
+      try {
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeId}`,
+          { withCredentials: true }
+        );
 
-useEffect(() => {
-  const fetchRoute = async () => {
-    try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeId}`,
-        { withCredentials: true }
-      );
-      
-      const route = res.data.route || res.data;
-       console.log(route);
-       
-      const formattedStops = route.stops.map((stop, index) => ({
-        id: stop._id || index + 1,   // IMPORTANT
-        name: stop.name,
-        predistance: index === 0 ? 0 : stop.predistance,
-        pretime: index === 0 ? 0 : stop.pretime,
-      }));
+        const route = res.data.route || res.data;
 
-      setStops(formattedStops);
-    } catch (error) {
-      console.error("Failed to fetch route:", error);
+        const formattedStops = route.stops.map((stop, index) => ({
+          id: stop._id || index + 1, // IMPORTANT
+          name: stop.name,
+          predistance: index === 0 ? 0 : stop.predistance,
+          pretime: index === 0 ? 0 : stop.pretime,
+        }));
+
+        setStops(formattedStops);
+      } catch (error) {
+        console.error("Failed to fetch route:", error);
+      }
+    };
+
+    if (editMode && routeId) {
+      fetchRoute();
     }
-  };
-
-  if (editMode && routeId) {
-    fetchRoute();
-  }
-}, [routeId]);
-
+  }, [routeId]);
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -145,8 +142,8 @@ useEffect(() => {
     if (!validate()) return;
 
     setIsSubmitting(true);
+
     try {
-      // API payload
       const payload = {
         stops: stops.map((stop) => ({
           name: stop.name,
@@ -155,13 +152,23 @@ useEffect(() => {
         })),
       };
 
-      const res = await axios.post(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/route/`,
-        payload,
-        {
-          withCredentials: true,
-        }
-      );
+      let res;
+
+      if (editMode && routeData.id) {
+        res = await axios.put(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/route/update`,
+          { id: routeId, stops: payload.stops },
+          { withCredentials: true }
+        );
+        setIsUpdated(true);
+      } else {
+        res = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
+          payload,
+          { withCredentials: true }
+        );
+        setIsUpdated(false);
+      }
 
       const routeName = `${stops[0].name} → ${stops[stops.length - 1].name}`;
 
@@ -174,8 +181,8 @@ useEffect(() => {
 
       setShowSuccess(true);
     } catch (error) {
-      console.error("Route creation failed:", error);
-      alert(error.response?.data?.message || "Failed to create route");
+      console.error("Route save failed:", error);
+      alert(error.response?.data?.message || "Failed to save route");
     } finally {
       setIsSubmitting(false);
     }
@@ -210,10 +217,14 @@ useEffect(() => {
             <Check className="w-6 h-6 text-emerald-600" />
             <div>
               <p className="text-emerald-700 font-semibold">
-                Route created successfully!
+                {isUpdated
+                  ? "Route updated successfully!"
+                  : "Route created successfully!"}
               </p>
               <p className="text-emerald-600 text-sm">
-                Your new route is now available.
+                {isUpdated
+                  ? "Your route changes have been saved."
+                  : "Your new route is now available."}
               </p>
             </div>
           </div>
@@ -252,11 +263,15 @@ useEffect(() => {
 
           <div className="flex gap-3">
             <button
-              onClick={handleReset}
+              onClick={() => {
+                handleReset();
+                navigate("/admin/manage-routes");
+              }}
               className="flex-1 py-3 bg-sky-600 text-white font-semibold rounded-lg hover:bg-sky-700 transition-colors"
             >
               Add Another Route
             </button>
+
             <button
               onClick={() => navigate("/admin")}
               className="px-6 py-3 border border-slate-300 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
