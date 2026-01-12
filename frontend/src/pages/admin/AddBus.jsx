@@ -3,6 +3,28 @@ import { Bus, Check } from "lucide-react";
 import axios from "axios";
 import { RouteContex } from "../../context/RouteContex";
 
+// Convert 24-hour time (HH:mm) → 12-hour format with AM/PM
+const convertTo12Hour = (time24) => {
+  if (!time24) return "";
+  const [hours, minutes] = time24.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  let hours12 = hours % 12;
+  if (hours12 === 0) hours12 = 12;
+  return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
+};
+
+// Convert 12-hour time → 24-hour (used only if needed later)
+const convertTo24Hour = (time12) => {
+  if (!time12) return "";
+  const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return "";
+  let [, hours, minutes, period] = match;
+  hours = parseInt(hours, 10);
+  if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+  if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+  return `${hours.toString().padStart(2, "0")}:${minutes}`;
+};
+
 const AddBus = () => {
   const [formData, setFormData] = useState({
     busName: "",
@@ -15,21 +37,22 @@ const AddBus = () => {
     amenities: [],
   });
 
+  const [timeInputValue, setTimeInputValue] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { route } = useContext(RouteContex);
 
- const apiRoutes = route?.routeInfo || [];
-  
- const routes = apiRoutes.map((r) => {
+  const apiRoutes = route?.routeInfo || [];
 
-  return {
-    id: r._id,
-    name: r.route,
-  };
-});
- 
+  const routes = apiRoutes.map((r) => {
+
+    return {
+      id: r._id,
+      name: r.route,
+    };
+  });
+
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -108,13 +131,30 @@ const AddBus = () => {
 
       alert(
         error.response?.data?.message ||
-          "Failed to create bus. Please try again."
+        "Failed to create bus. Please try again."
       );
     } finally {
       setIsSubmitting(false);
       setTimeout(() => setShowSuccess(false), 3000);
     }
   };
+
+  const handleTimeChange = (e) => {
+    const time24 = e.target.value;          // "19:00"
+    setTimeInputValue(time24);
+
+    const time12 = convertTo12Hour(time24); // "7:00 PM"
+    setFormData((prev) => ({
+      ...prev,
+      departureTime: time12,
+    }));
+
+    console.log("Formatted Departure Time:", time12);
+    if (errors.departureTime) {
+      setErrors((prev) => ({ ...prev, departureTime: "" }));
+    }
+  };
+
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -155,9 +195,8 @@ const AddBus = () => {
             value={formData.busName}
             onChange={handleChange}
             placeholder="Enter bus name"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           />
           {errors.busName && (
             <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>
@@ -175,11 +214,10 @@ const AddBus = () => {
             value={formData.busNumber}
             onChange={handleChange}
             placeholder="e.g., TX-1234"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busNumber
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           {errors.busNumber && (
             <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>
@@ -199,11 +237,10 @@ const AddBus = () => {
               onChange={handleChange}
               placeholder="e.g., 40"
               min="1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.totalSeats
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
                   ? "border-rose-300 bg-rose-50"
                   : "border-slate-300"
-              }`}
+                }`}
             />
             {errors.totalSeats && (
               <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>
@@ -233,14 +270,12 @@ const AddBus = () => {
             </label>
             <input
               type="time"
-              name="departureTime"
-              value={formData.departureTime}
-              onChange={handleChange}
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.departureTime
+              value={timeInputValue}
+              onChange={handleTimeChange}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.departureTime
                   ? "border-rose-300 bg-rose-50"
                   : "border-slate-300"
-              }`}
+                }`}
             />
             {errors.departureTime && (
               <p className="mt-1 text-sm text-rose-600">
@@ -260,11 +295,10 @@ const AddBus = () => {
               placeholder="e.g., 2.5"
               min="0"
               step="0.1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.basePrice
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.basePrice
                   ? "border-rose-300 bg-rose-50"
                   : "border-slate-300"
-              }`}
+                }`}
             />
             {errors.basePrice && (
               <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
@@ -281,13 +315,11 @@ const AddBus = () => {
             name="route"
             value={formData.route}
             onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           >
-            <option value="">Select a route</option>
-            {routes.map((route) => (
-              <option key={route.id} value={route.id}>
+            {routes.map((route, index) => (
+              <option key={route.id || index} value={route.id}>
                 {route.name}
               </option>
             ))}
@@ -306,11 +338,10 @@ const AddBus = () => {
             {amenitiesList.map((amenity) => (
               <label
                 key={amenity}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
-                  formData.amenities.includes(amenity)
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
                     ? "bg-sky-50 border-sky-300 text-sky-700"
                     : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                  }`}
               >
                 <input
                   type="checkbox"
