@@ -36,8 +36,8 @@ const AddBus = () => {
     route: "",
     amenities: [],
   });
-   
-    
+
+
   const [timeInputValue, setTimeInputValue] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,17 +46,17 @@ const AddBus = () => {
   const [id, setId] = useState()
 
   const apiRoutes = route?.routeInfo || [];
-  
-  
+
+
   const routes = apiRoutes.map((r) => {
-    
+
     return {
       id: r.id,
       name: r.route,
     };
   });
 
-console.log(routes);
+  console.log(routes);
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -89,6 +89,20 @@ console.log(routes);
     if (!formData.basePrice || formData.basePrice <= 0)
       newErrors.basePrice = "Valid base price is required";
     if (!formData.route) newErrors.route = "Please select a route";
+    const seats = Number(formData.totalSeats);
+    if (formData.busType === "sleeper") {
+      if (seats % 6 !== 0) {
+        newErrors.totalSeats =
+          "Sleeper seats must be ×6";
+      }
+    }
+
+    if (formData.busType === "seating") {
+      if (seats % 5 !== 0) {
+        newErrors.totalSeats =
+          "Seating seats must be ×6";
+      }
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -115,8 +129,8 @@ console.log(routes);
         },
         { withCredentials: true }
       );
-     console.log(res);
-     
+      console.log(res);
+
       setShowSuccess(true);
 
       setFormData({
@@ -220,8 +234,8 @@ console.log(routes);
             onChange={handleChange}
             placeholder="e.g., TX-1234"
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
               }`}
           />
           {errors.busNumber && (
@@ -243,8 +257,8 @@ console.log(routes);
               placeholder="e.g., 40"
               min="1"
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
                 }`}
             />
             {errors.totalSeats && (
@@ -278,8 +292,8 @@ console.log(routes);
               value={timeInputValue}
               onChange={handleTimeChange}
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.departureTime
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
                 }`}
             />
             {errors.departureTime && (
@@ -301,8 +315,8 @@ console.log(routes);
               min="0"
               step="0.1"
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.basePrice
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
                 }`}
             />
             {errors.basePrice && (
@@ -324,7 +338,7 @@ console.log(routes);
               }`}
           >
             {routes.map((route, index) => (
-              <option key={route.id || index } value={route.id}>
+              <option key={route.id || index} value={route.id}>
                 {route.name}
               </option>
             ))}
@@ -344,8 +358,8 @@ console.log(routes);
               <label
                 key={amenity}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
-                    ? "bg-sky-50 border-sky-300 text-sky-700"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                  ? "bg-sky-50 border-sky-300 text-sky-700"
+                  : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
                   }`}
               >
                 <input
