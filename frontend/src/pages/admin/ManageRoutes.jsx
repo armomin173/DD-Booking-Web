@@ -7,15 +7,6 @@ const ManageRoutes = () => {
   const navigate = useNavigate();
   const {route} = useContext(RouteContex)
 
-  // Dummy routes data
-  // const initialRoutes = [
-  //   { id: 1, name: 'Dallas → Houston', stops: ['Dallas', 'Waco', 'Austin', 'Houston'], totalDistance: 380, totalTime: 5.5 },
-  //   { id: 2, name: 'Austin → San Antonio', stops: ['Austin', 'San Marcos', 'New Braunfels', 'San Antonio'], totalDistance: 130, totalTime: 2 },
-  //   { id: 3, name: 'Houston → Dallas', stops: ['Houston', 'Huntsville', 'Waco', 'Dallas'], totalDistance: 390, totalTime: 5 },
-  //   { id: 4, name: 'San Antonio → Austin', stops: ['San Antonio', 'New Braunfels', 'San Marcos', 'Austin'], totalDistance: 125, totalTime: 1.5 },
-  //   { id: 5, name: 'Dallas → Austin', stops: ['Dallas', 'Waco', 'Temple', 'Austin'], totalDistance: 315, totalTime: 4 },
-  // ];
-
 
  const initialRoutes = route?.routeInfo?.map((res) => ({
   id: res.id,
