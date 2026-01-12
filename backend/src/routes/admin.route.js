@@ -13,6 +13,7 @@ import {
   getRouteByid,
   register,
   updateBus,
+  updateRoute,
 } from "../controllers/admin.controller.js";
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import { verifyRole } from "../middlewares/verifyRole.js";
@@ -39,6 +40,10 @@ adminrouter.route("/route/stops").get(getallStops);
 adminrouter
   .route("/route/:id")
   .get(verifyAuth, verifyRole(["admin"]), getRouteByid);
+
+adminrouter
+  .route("/route/")
+  .put(verifyAuth, verifyRole(["admin"]), updateRoute);
 adminrouter
   .route("/route/:id")
   .delete(verifyAuth, verifyRole(["admin"]), deleteRoute);
