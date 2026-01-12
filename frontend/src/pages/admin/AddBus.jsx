@@ -56,8 +56,6 @@ const AddBus = () => {
     };
   });
 
-  console.log(routes);
-
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
   const handleChange = (e) => {
@@ -129,8 +127,7 @@ const AddBus = () => {
         },
         { withCredentials: true }
       );
-      console.log(res);
-
+     
       setShowSuccess(true);
 
       setFormData({
@@ -144,7 +141,6 @@ const AddBus = () => {
         amenities: [],
       });
 
-      console.log("Bus created:", res.data);
     } catch (error) {
       console.error("Bus create error:", error);
 
@@ -168,7 +164,6 @@ const AddBus = () => {
       departureTime: time12,
     }));
 
-    console.log("Formatted Departure Time:", time12);
     if (errors.departureTime) {
       setErrors((prev) => ({ ...prev, departureTime: "" }));
     }

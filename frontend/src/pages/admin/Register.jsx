@@ -11,7 +11,6 @@ const Register = () => {
 
   const {admin, setAdmin, setRole, loading, setLoading } = useContext(AuthAdminContext);
   
-  console.log(admin);
   
   
   const [formData, setFormData] = useState({
@@ -74,7 +73,6 @@ const Register = () => {
         formData,
         { withCredentials: true }
       );
-      console.log(res);
       
       if(res) {
         const admin = res.data.user;

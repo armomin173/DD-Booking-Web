@@ -4,7 +4,6 @@ import { BusContext } from '../../context/BusContext';
 
 const ManageBuses = () => {
   const {bus} = useContext(BusContext)
-  console.log(bus);
   
   // Dummy bus data
   const initialBuses = [
