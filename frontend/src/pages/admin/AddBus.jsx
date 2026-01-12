@@ -29,30 +29,34 @@ const AddBus = () => {
   const [formData, setFormData] = useState({
     busName: "",
     busNumber: "",
-    totalSeats: "",
-    busType: "Seating",
+    totalSeats: 0,
+    busType: "seating",
     departureTime: "",
-    basePrice: "",
+    basePrice: 0,
     route: "",
     amenities: [],
   });
-
+   
+    
   const [timeInputValue, setTimeInputValue] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { route } = useContext(RouteContex);
+  const [id, setId] = useState()
 
   const apiRoutes = route?.routeInfo || [];
-
+  
+  
   const routes = apiRoutes.map((r) => {
-
+    
     return {
-      id: r._id,
+      id: r.id,
       name: r.route,
     };
   });
 
+console.log(routes);
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -107,11 +111,12 @@ const AddBus = () => {
           type: formData.busType,
           departuretime: formData.departureTime,
           baseprice: formData.basePrice,
-          routeId: "695e46f202c556458ef3d0a0",
+          routeId: formData.route,
         },
         { withCredentials: true }
       );
-
+     console.log(res);
+     
       setShowSuccess(true);
 
       setFormData({
@@ -319,7 +324,7 @@ const AddBus = () => {
               }`}
           >
             {routes.map((route, index) => (
-              <option key={route.id || index} value={route.id}>
+              <option key={route.id || index } value={route.id}>
                 {route.name}
               </option>
             ))}

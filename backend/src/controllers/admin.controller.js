@@ -261,6 +261,7 @@ export const createBus = asynchandller(async (req, res) => {
     baseprice,
     routeId,
   } = req.body;
+console.log(baseprice);
 
   if (
     [name, busnumber, totalseats, type, departuretime, baseprice, routeId].some(
@@ -272,7 +273,7 @@ export const createBus = asynchandller(async (req, res) => {
       message: "Plz fill all fields",
     });
   }
-
+ 
   const route = await Route.findById(routeId);
   if (!route) {
     return res.status(400).json({

@@ -12,29 +12,46 @@ import axios from "axios";
 
 const AddRoute = () => {
   const navigate = useNavigate();
-  const location = useLocation()
-  const {editMode,routeData} = location.state || {};
- const [stops, setStops] = useState([]);
-console.log(routeData);
+  const location = useLocation();
+  const { editMode, routeData } = location.state || {};
+  const [stops, setStops] = useState([
+    { id: 1, name: "", predistance: 0, pretime: 0 },
+    { id: 2, name: "", predistance: "", pretime: "" },
+  ]);
 
-  useEffect(() => {
-  if (editMode && routeData) {
-    const formattedStops = routeData.stops.map((stop, index) => ({
-      id: index + 1,
-      name: stop,
-      predistance: 0, // or derive if available
-      pretime: 0
-    }));
 
-    setStops(formattedStops);
-  } else {
-    // Create mode (default)
-    setStops([
-      { id: 1, name: "", predistance: 0, pretime: 0 },
-      { id: 2, name: "", predistance: "", pretime: "" },
-    ]);
+  const routeId = routeData?._id || routeData?.id;
+
+
+useEffect(() => {
+  const fetchRoute = async () => {
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeId}`,
+        { withCredentials: true }
+      );
+      
+      const route = res.data.route || res.data;
+       console.log(route);
+       
+      const formattedStops = route.stops.map((stop, index) => ({
+        id: stop._id || index + 1,   // IMPORTANT
+        name: stop.name,
+        predistance: index === 0 ? 0 : stop.predistance,
+        pretime: index === 0 ? 0 : stop.pretime,
+      }));
+
+      setStops(formattedStops);
+    } catch (error) {
+      console.error("Failed to fetch route:", error);
+    }
+  };
+
+  if (editMode && routeId) {
+    fetchRoute();
   }
-}, [editMode, routeData]);
+}, [routeId]);
+
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -145,7 +162,6 @@ console.log(routeData);
           withCredentials: true,
         }
       );
-
 
       const routeName = `${stops[0].name} → ${stops[stops.length - 1].name}`;
 

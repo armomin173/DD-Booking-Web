@@ -16,9 +16,9 @@ const ManageRoutes = () => {
   //   { id: 5, name: 'Dallas → Austin', stops: ['Dallas', 'Waco', 'Temple', 'Austin'], totalDistance: 315, totalTime: 4 },
   // ];
 
-  // console.log(route);
- const initialRoutes = route?.routeInfo?.map((res, inx) => ({
-  id: inx + 1,
+
+ const initialRoutes = route?.routeInfo?.map((res) => ({
+  id: res.id,
   name: res.route,
   stops: res.stops,
   totalDistance: res.distance,
@@ -34,7 +34,9 @@ const ManageRoutes = () => {
 
   const handleEditClick = (route) => {
     // Navigate to Add Route page with route data in state
-    navigate('/admin/add-route', { state: { editMode: true, routeData: route } });
+    navigate(`/admin/add-route/`, { state: { editMode: true, routeData: route } });
+    console.log(route);
+    
   };
 
   const handleDeleteClick = (route) => {

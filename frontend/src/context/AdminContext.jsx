@@ -5,19 +5,25 @@ export const AdminContext = createContext()
 const AdminProvider = ({children}) => {
     const [AdminData, setAdminData] = useState({})
 
-    // useEffect(() => {
-    //  const featchadmindata = async ()=>{
-    //   await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/dashboard`,{withCredentials:true})
-    //   .then((res)=>{
-    //   console.log(res);
-    //   setAdminData(res.data)
-    //   })
     //   .catch((err)=>{
     //     console.log(err.message); 
     //   })
     //  }
-    //  featchadmindata()
-    // }, [])
+    useEffect(() => {
+     const featchadmindata = async ()=>{
+      await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/dashboard`,{withCredentials:true})
+      .then((res)=>{
+      console.log(res);
+      setAdminData(res.data)
+      })
+      .catch((err)=>{
+        console.log(err.message); 
+      })
+     }
+     featchadmindata()
+    }, [])
+
+    
     
   return (
     <AdminContext.Provider value={{AdminData,setAdminData}}>
