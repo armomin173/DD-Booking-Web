@@ -477,6 +477,7 @@ export const getallBus = asynchandller(async (req, res) => {
 
       return {
         id: eachBus.id,
+        name: eachBus.name,
         busnumber: eachBus.busNumber,
         departuretime: eachBus.departureTime,
         type: eachBus.type,
