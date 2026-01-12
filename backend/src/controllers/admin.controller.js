@@ -300,13 +300,13 @@ console.log(baseprice);
       message: "Invalid bus number",
     });
 
-  if (type === "sleeper" && 0 < baseprice && baseprice < 3)
+  if (!(type === "sleeper" && 0 < baseprice && baseprice < 3))
     return res.status(400).json({
       success: false,
       message: "Invalid baseprice",
     });
 
-  if (type === "seating" && 0 < baseprice && baseprice < 1.5)
+  if (!(type === "seating" && 0 < baseprice && baseprice < 1.5))
     return res.status(400).json({
       success: false,
       message: "Invalid baseprice",
