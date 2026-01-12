@@ -6,7 +6,7 @@ import {
   Check,
   Wifi,
   Wind,
-  BatteryCharging,
+  BatteryCharging,Trash2
 } from "lucide-react";
 import { BusContext } from "../../context/BusContext";
 import { AdminContext } from "../../context/AdminContext";

@@ -29,10 +29,10 @@ const AddBus = () => {
   const [formData, setFormData] = useState({
     busName: "",
     busNumber: "",
-    totalSeats: 0,
-    busType: "seating",
+    totalSeats: "",
+    busType: "",
     departureTime: "",
-    basePrice: 0,
+    basePrice: "",
     route: "",
     amenities: [],
   });
@@ -47,14 +47,17 @@ const AddBus = () => {
 
   const apiRoutes = route?.routeInfo || [];
 
+  console.log(apiRoutes);
+
 
   const routes = apiRoutes.map((r) => {
 
     return {
       id: r.id,
-      name: r.route,
+      name: r.stops.join(" → "),
     };
   });
+
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -77,33 +80,52 @@ const AddBus = () => {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.busName.trim()) newErrors.busName = "Bus name is required";
-    if (!formData.busNumber.trim())
+
+    const busNumberRegex = /^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$/;
+
+    if (!formData.busName.trim())
+      newErrors.busName = "Bus name is required";
+
+    if (!formData.busNumber.trim()) {
       newErrors.busNumber = "Bus number is required";
+    } else if (!busNumberRegex.test(formData.busNumber.toUpperCase())) {
+      newErrors.busNumber =
+        "Bus number must follow CCNNCCNNNN format (e.g., GJ01AB1234)";
+    }
+
     if (!formData.totalSeats || formData.totalSeats <= 0)
       newErrors.totalSeats = "Valid seat count is required";
+
     if (!formData.departureTime)
       newErrors.departureTime = "Departure time is required";
+
     if (!formData.basePrice || formData.basePrice <= 0)
       newErrors.basePrice = "Valid base price is required";
-    if (!formData.route) newErrors.route = "Please select a route";
+
+    if (!formData.route)
+      newErrors.route = "Please select a route";
+
     const seats = Number(formData.totalSeats);
+    if (formData.busType === "") {
+      newErrors.busType = "Please select bus type";
+    }
+
     if (formData.busType === "sleeper") {
       if (seats % 6 !== 0) {
-        newErrors.totalSeats =
-          "Sleeper seats must be ×6";
+        newErrors.totalSeats = "Sleeper seats must be a multiple of 6";
       }
     }
 
     if (formData.busType === "seating") {
       if (seats % 5 !== 0) {
-        newErrors.totalSeats =
-          "Seating seats must be ×6";
+        newErrors.totalSeats = "Seating seats must be a multiple of 5";
       }
     }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -119,22 +141,22 @@ const AddBus = () => {
         {
           name: formData.busName,
           busnumber: formData.busNumber,
-          totalseats: formData.totalSeats,
+          totalseats: Number(formData.totalSeats),
           type: formData.busType,
           departuretime: formData.departureTime,
-          baseprice: formData.basePrice,
+          baseprice: Number(formData.basePrice),
           routeId: formData.route,
         },
         { withCredentials: true }
       );
-     
+
       setShowSuccess(true);
 
       setFormData({
         busName: "",
         busNumber: "",
         totalSeats: "",
-        busType: "Seating",
+        busType: "",
         departureTime: "",
         basePrice: "",
         route: "",
@@ -270,6 +292,9 @@ const AddBus = () => {
               onChange={handleChange}
               className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
             >
+              {/* <option value="" disabled>
+                Select bus type
+              </option> */}
               <option value="seating">Seating</option>
               <option value="sleeper">Sleeper</option>
             </select>
