@@ -33,16 +33,17 @@ import ViewBookings from './pages/admin/ViewBookings';
 
 
 const ProtectedRoute = ({ children }) => {
+  const user = sessionStorage.getItem("user");
+  const admin = sessionStorage.getItem("admin");
 
-
-  const user = sessionStorage.getItem("user")
-
-  if (!user) {
+  if (!user && !admin) {
     return <Navigate to="/login" replace />;
   }
 
   return children;
 };
+
+
 
 // Admin Route Component
 const AdminRoute = ({ children }) => {

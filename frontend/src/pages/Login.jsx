@@ -66,14 +66,15 @@ const Login = () => {
 
       if (res.data.user.role === "admin") {
         sessionStorage.setItem("admin", JSON.stringify(res.data.user));
+        sessionStorage.setItem("role", "admin");
+        navigate("/admin");
       } else {
         sessionStorage.setItem("user", JSON.stringify(res.data.user));
+        sessionStorage.setItem("role", "user");
+        navigate("/");
       }
 
-      sessionStorage.setItem("role", res.data.user.role || "user");
-
       toast.success(res.data.message || "Login successful 🎉");
-      navigate("/");
     } else {
       // ❌ Backend returned success=false (200 status)
       toast.error(res.data.message || "Invalid email or password");

@@ -47,6 +47,7 @@ const AddBus = () => {
 
   const apiRoutes = route?.routeInfo || [];
 
+console.log((apiRoutes));
 
   const routes = apiRoutes.map((r) => {
 

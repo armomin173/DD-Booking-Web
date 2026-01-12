@@ -7,14 +7,24 @@ import {  AuthAdminContext } from '../context/AuthAdminContext';
 const UpdateProfile = () => {
   const navigate = useNavigate();
   // const { user } = useSelector((state) => state.auth);
+  const storedAdmin = sessionStorage.getItem("admin");
+const storedUser = sessionStorage.getItem("user");
+
+const profileData = storedAdmin
+  ? { role: "admin", data: JSON.parse(storedAdmin) }
+  : storedUser
+  ? { role: "user", data: JSON.parse(storedUser) }
+  : null;
+
   const {admin} = useContext( AuthAdminContext)
 
   // Dummy profile data (replace with backend data later)
-  const initialProfile = {
-    name: admin?.name || 'John Doe',
-    email: admin?.email || 'john.doe@example.com',
-    phone: admin?.phone || '9876543210',
-  };
+const initialProfile = {
+  name: profileData?.data?.name || "",
+  email: profileData?.data?.email || "",
+  phone: profileData?.data?.phone || "",
+};
+
 
   const [formData, setFormData] = useState(initialProfile);
   const [errors, setErrors] = useState({});
@@ -64,21 +74,24 @@ const UpdateProfile = () => {
   };
 
   const handleSave = async () => {
-    if (!validateForm()) return;
+  if (!validateForm()) return;
 
-    setIsSaving(true);
+  setIsSaving(true);
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+  
 
-    setIsSaving(false);
-    setShowSuccess(true);
-
-    // Redirect after showing success
-    setTimeout(() => {
-      navigate('/my-bookings');
-    }, 1500);
+  const updatedProfile = {
+    ...profileData.data,
+    ...formData,
   };
+
+  // Save based on role
+  sessionStorage.setItem(profileData.role, JSON.stringify(updatedProfile));
+
+  setIsSaving(false);
+  setShowSuccess(true);
+};
+
 
   const getInitial = () => {
     return formData.name?.charAt(0)?.toUpperCase() || 'U';

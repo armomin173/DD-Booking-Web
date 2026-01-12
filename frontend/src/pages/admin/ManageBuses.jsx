@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState,useMemo } from "react";
+import { useContext, useState, useMemo, useEffect } from "react";
 import {
   Bus,
   Pencil,
@@ -7,60 +7,52 @@ import {
   Wifi,
   Wind,
   BatteryCharging,
+  Trash2,
 } from "lucide-react";
 import { BusContext } from "../../context/BusContext";
-import { AdminContext } from "../../context/AdminContext";
 import axios from "axios";
+import { RouteContex } from "../../context/RouteContex";
 
 const ManageBuses = () => {
-
   const [allBuses, setallBuses] = useState({ busInfo: [] });
 
-  
-    useEffect(() => {
-       const featchadmindata = async ()=>{
-        await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,{withCredentials:true})
-        .then((res)=>{
-        console.log(res);
-        setallBuses(res.data)
+  useEffect(() => {
+    const featchadmindata = async () => {
+      await axios
+        .get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, {
+          withCredentials: true,
         })
-        .catch((err)=>{
-          console.log(err.message); 
+        .then((res) => {
+          console.log(res);
+          setallBuses(res.data);
         })
-       }
-       featchadmindata()
-      }, [])
-  
- 
- 
-  
-  const initialBuses = useMemo(() => {
-  if (!Array.isArray(allBuses.busInfo)) return [];
+        .catch((err) => {
+          console.log(err.message);
+        });
+    };
+    featchadmindata();
+  }, []);
 
-  return allBuses.busInfo.map((bus, inx) => ({
-    id: bus.id,
-    busName: bus.name,
-    busNumber: bus.busnumber,
-    busType: bus.type,
-    totalSeats: bus.totalseats,
-    route: bus.route,
-    routeId: inx + 1,
-    departureTime: bus.departuretime,
-    basePrice: bus.baseprice,
-    amenities: ["WiFi", "AC"],
-  }));
-}, [allBuses]);
+  const initialBuses = useMemo(() => {
+    if (!Array.isArray(allBuses.busInfo)) return [];
+
+    return allBuses.busInfo.map((bus, inx) => ({
+      id: bus.id,
+      busName: bus.name,
+      busNumber: bus.busnumber,
+      busType: bus.type,
+      totalSeats: bus.totalseats,
+      route: bus.route,
+      routeId: inx + 1,
+      departureTime: bus.departuretime,
+      basePrice: bus.baseprice,
+      amenities: ["WiFi", "AC"],
+    }));
+  }, [allBuses]);
 
   console.log(initialBuses);
-  
 
 
-  const routes = allBuses?.busInfo?.map((bus,inx)=>({
-    id:bus.id,
-    name:bus.route
-  })) || []
-  console.log(routes);
-  
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -69,6 +61,24 @@ const ManageBuses = () => {
   const [editForm, setEditForm] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [routeToDelete, setRouteToDelete] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
+  const { route } = useContext(RouteContex);
+  const apiRoutes = route?.routeInfo || [];
+
+  console.log((apiRoutes));
+
+  const routes = apiRoutes.map((r) => {
+
+    return {
+      id: r.id,
+      name: r.route,
+    };
+  });
+  
 
   const getAmenityIcon = (amenity) => {
     switch (amenity) {
@@ -93,8 +103,47 @@ const ManageBuses = () => {
       amenities: [...bus.amenities],
     });
   };
-    const handleDeleteClick = (bus) => {
-      //code to remove bus 
+
+
+  const handleDeleteClick = (bus) => {
+    setRouteToDelete(bus);
+    setShowDeleteModal(true); 
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!routeToDelete?.id) return;
+
+    try {
+      setIsDeleting(true);
+
+      const res = await axios.delete(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/bus/${routeToDelete.id}`,
+        { withCredentials: true }
+      );
+
+      if (res.data.success) {
+ 
+        setallBuses((prev) => ({
+          ...prev,
+          busInfo: prev.busInfo.filter((bus) => bus.id !== routeToDelete.id),
+        }));
+
+        setShowDeleteModal(false);
+        setRouteToDelete(null);
+        setshowDeleteSuccess(true);
+
+        setTimeout(() => setshowDeleteSuccess(false), 3000);
+      }
+    } catch (err) {
+      console.error("Delete failed:", err);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteModal(false);
+    setRouteToDelete(null);
   };
   const handleCancel = () => {
     setEditingBus(null);
@@ -115,33 +164,57 @@ const ManageBuses = () => {
     }));
   };
 
-  const handleSave = async () => {
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  console.log(editForm);
+const handleSave = async () => {
+  if (!editingBus) return;
 
-    setBuses((prev) =>
-      prev.map((bus) =>
-        bus.id === editingBus
-          ? {
-              ...bus,
-              busName: editForm.busName,
-              departureTime: editForm.departureTime,
-              basePrice: parseFloat(editForm.basePrice),
-              routeId: parseInt(editForm.routeId),
-              route:
-                routes.find((r) => r.id === parseInt(editForm.routeId))?.name ||
-                bus.route,
-              amenities: editForm.amenities,
-            }
-          : bus
-      )
+
+  try {
+    setIsSubmitting(true);
+
+    const payload = {
+      id: editingBus,                 
+      name: editForm.busName,
+      baseprice: Number(editForm.basePrice),
+      departureTime: editForm.departureTime,
+      routeId: editForm.routeId,
+    };
+
+    const res = await axios.put(
+      `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
+      payload,
+      { withCredentials: true }
     );
 
+    if (res.data.success) {
+      // ✅ Update UI data source
+      setallBuses((prev) => ({
+        ...prev,
+        busInfo: prev.busInfo.map((bus) =>
+          bus.id === editingBus
+            ? {
+                ...bus,
+                name: editForm.busName,
+                baseprice: Number(editForm.basePrice),
+                departuretime: editForm.departureTime,
+                route: routes.find((r) => r.id === editForm.routeId)?.name || bus.route,
+              }
+            : bus
+        ),
+      }));
+
+      setEditingBus(null);
+      setEditForm({});
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }
+  } catch (err) {
+    console.error("Edit failed:", err);
+  } finally {
     setIsSubmitting(false);
-    setEditingBus(null);
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
-  };
+  }
+};
+
 
   return (
     <div className="space-y-6">
@@ -162,6 +235,16 @@ const ManageBuses = () => {
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
             Bus updated successfully!
+          </p>
+        </div>
+      )}
+
+      {/* Success Message */}
+      {showDeleteSuccess && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
+          <Check className="w-5 h-5 text-emerald-600" />
+          <p className="text-emerald-700 font-medium">
+            Bus removed successfully!
           </p>
         </div>
       )}
@@ -351,7 +434,7 @@ const ManageBuses = () => {
                         : "bg-violet-100 text-violet-700"
                     }`}
                   >
-                    {bus.busType}
+                    {bus.busType && bus.busType[0].toUpperCase() + bus.busType.slice(1)}
                   </span>
                 </div>
 
@@ -394,30 +477,76 @@ const ManageBuses = () => {
                   ))}
                 </div>
 
-                
-
-                
                 <div className="flex gap-3">
-              <button
-                onClick={() => handleEdit(bus)}
-                className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
-              >
-                <Pencil className="w-4 h-4" />
-                Edit Bus
-              </button>
-              <button
-                onClick={() => handleDeleteClick(bus)}
-                className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                Remove Bus
-              </button>
-            </div>
+                  <button
+                    onClick={() => handleEdit(bus)}
+                    className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    Edit Bus
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(bus)}
+                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Remove Bus
+                  </button>
+                </div>
               </div>
             )}
           </div>
         ))}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-rose-100 rounded-full">
+                <Trash2 className="w-6 h-6 text-rose-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-800">
+                Remove Route
+              </h3>
+            </div>
+
+            <p className="text-slate-600 mb-2">
+              Are you sure you want to remove the route:
+            </p>
+            <p className="font-semibold text-slate-800 mb-4">
+              {routeToDelete?.name}
+            </p>
+
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-6">
+              <p className="text-sm text-amber-700">
+                <strong>Warning:</strong> Removing this route may affect
+                existing buses assigned to it. This action cannot be undone.
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+                className="flex-1 py-2.5 bg-rose-600 text-white font-medium rounded-lg"
+              >
+                {isDeleting ? "Removing..." : "Yes, Remove"}
+              </button>
+
+              <button
+                onClick={handleCancelDelete}
+                disabled={isDeleting}
+                className="flex-1 py-2.5 border border-slate-300 text-slate-600 font-medium rounded-lg hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+              >
+                <X className="w-4 h-4" />
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
