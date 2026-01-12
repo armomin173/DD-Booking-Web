@@ -4,7 +4,6 @@ import { AdminContext } from '../../context/AdminContext';
 
 const Dashboard = () => {
   const {AdminData} = useContext(AdminContext)
-  console.log(AdminData);
   
   // Dummy data for summary cards
   const summaryData = [
