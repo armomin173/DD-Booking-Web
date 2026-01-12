@@ -513,6 +513,7 @@ export const deleteBus = asynchandller(async (req, res) => {
     });
   }
 
+  await Seat.deleteMany({bus:bus.id})
   await Bus.findByIdAndDelete(id, { new: true });
   return res.status(200).json({
     success: true,

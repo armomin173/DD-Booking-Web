@@ -7,7 +7,7 @@ const ticketSchema = new mongoose.Schema(
       ref: "User",
     },
     bus: {
-      type: mongoose.Schema.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "Bus",
     },
     pnr: {

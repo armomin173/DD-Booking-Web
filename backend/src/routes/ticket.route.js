@@ -8,6 +8,7 @@ import {
   getTickets,
   seatUpdate,
   ticketgetByid,
+  ticketUpdate,
 } from "../controllers/ticket.controller.js";
 
 const ticketrouter = Router();
@@ -18,11 +19,12 @@ ticketrouter
 ticketrouter.route("/:busid").get(verifyAuth, verifyRole(["user"]), getallSeat);
 ticketrouter.route("/").post(verifyAuth, verifyRole(["user"]), createTicket);
 ticketrouter
-  .route("/admin/")
+  .route("/admin/get")
   .get(verifyAuth, verifyRole(["admin"]), getallticket);
-ticketrouter.route("/user/").get(verifyAuth, verifyRole(["user"]), getTickets);
+ticketrouter.route("/user/get").get(verifyAuth, verifyRole(["user"]), getTickets);
 ticketrouter
   .route("/user/:id")
   .get(verifyAuth, verifyRole(["user"]), ticketgetByid);
+ticketrouter.route('/:id').put(verifyAuth,verifyRole(['user']),ticketUpdate)
 
 export default ticketrouter;

@@ -15,31 +15,30 @@ const generateUniqueNumber = () => {
 };
 
 // seat selection part
-export const getallSeat = asynchandller(async(req,res)=>{
-    const {busid} = req.params
+export const getallSeat = asynchandller(async (req, res) => {
+  const { busid } = req.params;
 
-    if(!busid){
-        return res.status(400).json({
-            success:false,
-            message:'Busid must be required'
-        })
-    }
+  if (!busid) {
+    return res.status(400).json({
+      success: false,
+      message: "Busid must be required",
+    });
+  }
 
-    const seats = await Seat.find({bus:busid})
-    if(seats.length==0){
-        return res.status(400).json({
-            success:false,
-            message:'Seats not found'
-        })
-    }
+  const seats = await Seat.find({ bus: busid });
+  if (seats.length == 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Seats not found",
+    });
+  }
 
-    return res.status(200).json({
-        success:true,
-        message:'Fetch all seats successfully',
-        seats
-    })
-})
-
+  return res.status(200).json({
+    success: true,
+    message: "Fetch all seats successfully",
+    seats,
+  });
+});
 
 export const seatUpdate = asynchandller(async (req, res) => {
   const { busid, seatid } = req.params;
@@ -59,16 +58,20 @@ export const seatUpdate = asynchandller(async (req, res) => {
     });
   }
 
-  const seat = await Seat.findOneAndUpdate(
-    { $and: [{ _id: seatid }, { bus: bus.id }] },
-    { $set: { status: "hold" } },
-    { new: true }
-  );
+  const seat = await Seat.findOne({ $and: [{ _id: seatid }, { bus: bus.id }] });
   if (!seat) {
     return res.status(400).json({
       success: false,
       message: "Seat not found",
     });
+  }
+
+  if (seat.status == "available") {
+    seat.status = "hold";
+    await seat.save();
+  } else if (seat.status == "hold") {
+    seat.status = "available";
+    await seat.save();
   }
 
   return res.status(200).json({
@@ -197,7 +200,7 @@ export const getTickets = asynchandller(async (req, res) => {
     })
   );
 
-  return res.status(200).join({
+  return res.status(200).json({
     success: true,
     message: "Fetch tickets successfully",
     allticket,
@@ -227,7 +230,6 @@ export const ticketgetByid = asynchandller(async (req, res) => {
 
   let fromtime = 0;
   let totime = 0;
-  const passengersInfo = [];
 
   route.stops.forEach((s) => {
     if (s.name == ticketdetail.from) {
@@ -269,15 +271,17 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     minute: "2-digit",
     hour12: true,
   });
-  ticketdetail.seats.forEach((seat, index) => {
-    const passenger = {
-      name: ticketdetail.passengers[index].name,
-      age: ticketdetail.passengers[index].age,
-      gender: ticketdetail.passengers[index].gender,
-      seatno: seat,
-    };
-    passengersInfo.push(passenger);
-  });
+  const passengersInfo = await Promise.all(
+    ticketdetail.seats.map(async (seat, index) => {
+      const seatno = await Seat.findById(seat);
+      return {
+        name: ticketdetail.passengers[index].name,
+        age: ticketdetail.passengers[index].age,
+        gender: ticketdetail.passengers[index].gender,
+        seatno: seatno.seatNo,
+      };
+    })
+  );
 
   const ticket = {
     id: ticketdetail.id,
@@ -297,8 +301,65 @@ export const ticketgetByid = asynchandller(async (req, res) => {
   };
 
   return res.status(200).json({
-    success:true,
-    message:'Fetch ticket detail successfully',
-    ticket
-  })
+    success: true,
+    message: "Fetch ticket detail successfully",
+    ticket,
+  });
+});
+
+export const ticketUpdate = asynchandller(async (req, res) => {
+  const { id } = req.params;
+
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Id must be required",
+    });
+  }
+
+  const ticket = await Ticket.findById(id);
+  if (!ticket) {
+    return res.status(400).json({
+      success: false,
+      message: "Ticket not found",
+    });
+  }
+
+  const bus = await Bus.findById(ticket.bus).select("id departureTime");
+
+  function normalizeDate(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  const now = new Date();
+  const today = normalizeDate(now);
+  const ticketDate = normalizeDate(new Date(ticket.ticketdate));
+  const isSameDayOrPast = today <= ticketDate;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const [timePart, period] = bus.departureTime.split(" ");
+  let [hours, minutes] = timePart.split(":").map(Number);
+
+  if (period === "PM" && hours !== 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  let departureMinutes = hours * 60 + minutes;
+
+  if (isSameDayOrPast && Math.abs(departureMinutes - nowMinutes) >= 120) {
+    ticket.status = "cancelled";
+    await ticket.save();
+    const seats = ticket.seats;
+    await Seat.updateMany(
+      { _id: { $in: seats } },
+      { $set: { status: "available" } }
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Ticket cancelled successfully",
+    });
+  } else {
+    return res.status(400).json({
+      success: false,
+      message: "You can't cancel ticket",
+    });
+  }
 });

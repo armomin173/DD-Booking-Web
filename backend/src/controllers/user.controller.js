@@ -114,40 +114,27 @@ export const searchBus = asynchandller(async (req, res) => {
     });
   }
 
-  let indexes = [];
   const routes = await Route.find({});
-  const route = routes.map((root) => {
-    for (let i = 0; i < root.stops.length; i++) {
-      const stop1 = root.stops[i].name;
-      for (let j = 0; j < root.stops.length; j++) {
-        const stop2 = root.stops[j].name;
-        if (stop1 == from && stop2 == to) {
-          indexes.push(i, j);
-          return root;
-        }
-      }
+  const matches = [];
+
+  for (const route of routes) {
+    const fromIndex = route.stops.findIndex((stop) => stop.name === from);
+    const toIndex = route.stops.findIndex((stop) => stop.name === to);
+
+    if (fromIndex !== -1 && toIndex !== -1 && fromIndex < toIndex) {
+      matches.push({
+        route,
+        fromIndex,
+        toIndex,
+      });
     }
-  });
-  if (!route[0])
+  }
+  if (matches.length == 0)
     return res.status(400).json({
       success: false,
       message: "Route not found",
     });
 
-  let fromtime = 0;
-  let totime = 0;
-  let todistance = 0;
-
-  indexes = indexes.sort((a, b) => a - b);
-  route[0].stops.forEach((s, index) => {
-    if (index <= indexes[0]) {
-      fromtime = fromtime + s.pretime;
-    }
-    if (index > indexes[0] && index <= indexes[1]) {
-      totime = totime + s.pretime;
-      todistance = todistance + s.predistance;
-    }
-  });
   const getindividualtime = (departuretime, time) => {
     const [timePart, period] = departuretime.split(" ");
     let [hours, minutes] = timePart.split(":").map(Number);
@@ -166,47 +153,55 @@ export const searchBus = asynchandller(async (req, res) => {
     return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
   };
 
-  const getArrivalTime = (departuretime) => {
+  const getArrivalTime = (departuretime, fromtime, totime) => {
     const userdeparturetime = getindividualtime(departuretime, fromtime);
     const userarrivaltime = getindividualtime(userdeparturetime, totime);
     return { userdeparturetime, userarrivaltime };
   };
 
-  const routeId = route[0]?.id;
+  let buses = [];
 
-  const buses = await Bus.find({ routeId: routeId });
-  if (buses.length == 0)
-    return res.status(400).json({
-      success: false,
-      message: "No single bus available for this route",
+  for (const { route, fromIndex, toIndex } of matches) {
+    let fromtime = 0;
+    let totime = 0;
+    let todistance = 0;
+
+    route.stops.forEach((s, index) => {
+      if (index <= fromIndex) fromtime += s.pretime;
+      if (index > fromIndex && index <= toIndex) {
+        totime += s.pretime;
+        todistance += s.predistance;
+      }
     });
 
-  const finalresponse = await Promise.all(
-    buses.map(async (bus) => {
-      const usertime = getArrivalTime(bus.departureTime);
+    const allbuses = await Bus.find({ routeId: route.id });
+
+    for (const bus of allbuses) {
+      const usertime = getArrivalTime(bus.departureTime, fromtime, totime);
 
       const availableseat = await Seat.countDocuments({
         bus: bus.id,
         status: "available",
       });
 
-      return {
+      buses.push({
         busId: bus.id,
         busname: bus.name,
         type: bus.type,
-        from: from,
-        to: to,
+        from,
+        to,
         totaltime: `${totime}h`,
         price: todistance * bus.basePricePerKm,
         fromtime: usertime.userdeparturetime,
         totime: usertime.userarrivaltime,
-        availableseat: availableseat,
-      };
-    })
-  );
+        availableseat,
+      });
+    }
+  }
+
   return res.status(200).json({
     success: true,
     message: "Fetch buses successfully",
-    finalresponse,
+    buses,
   });
 });
