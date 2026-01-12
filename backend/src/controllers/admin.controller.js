@@ -518,7 +518,7 @@ export const deleteBus = asynchandller(async (req, res) => {
     });
   }
 
-  await Seat.deleteMany({bus:bus.id})
+  await Seat.deleteMany({ bus: bus.id });
   await Bus.findByIdAndDelete(id, { new: true });
   return res.status(200).json({
     success: true,
@@ -536,8 +536,12 @@ export const adminDashboard = asynchandller(async (req, res) => {
   const completedTickets = await Ticket.find({ paymentstatus: "completed" });
   let totalrevenue = 0;
 
-  const ticketInfo = completedTickets.map((ticket) => {
+  completedTickets.forEach((ticket) => {
     totalrevenue += ticket.totalamount;
+  });
+
+  const tickets = await Ticket.find({}).sort({ createdAt: -1 });
+  const recentTickets = tickets.map((ticket) => {
     return {
       pnr: ticket.pnr,
       route: `${ticket.from} -> ${ticket.to}`,
@@ -555,6 +559,6 @@ export const adminDashboard = asynchandller(async (req, res) => {
     activeBooking,
     cancelledBooking,
     totalrevenue,
-    ticketInfo,
+    recentTickets,
   });
 });
