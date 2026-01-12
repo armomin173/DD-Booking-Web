@@ -42,7 +42,7 @@ adminrouter
   .get(verifyAuth, verifyRole(["admin"]), getRouteByid);
 
 adminrouter
-  .route("/route/")
+  .route("/route/update")
   .put(verifyAuth, verifyRole(["admin"]), updateRoute);
 adminrouter
   .route("/route/:id")
