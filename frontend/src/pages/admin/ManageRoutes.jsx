@@ -7,8 +7,9 @@ const ManageRoutes = () => {
   const navigate = useNavigate();
   const {route} = useContext(RouteContex)
 
-
- const initialRoutes = route?.routeInfo?.map((res) => ({
+  console.log(route.routeInfo)
+  
+ const routes = route?.routeInfo?.map((res) => ({
   id: res.id,
   name: res.route,
   stops: res.stops,
@@ -17,14 +18,14 @@ const ManageRoutes = () => {
 })) || [];
 
 
-  const [routes, setRoutes] = useState(initialRoutes);
+  // const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleEditClick = (route) => {
-    // Navigate to Add Route page with route data in state
+   
     navigate(`/admin/add-route/`, { state: { editMode: true, routeData: route } });
     console.log(route);
     

@@ -6,6 +6,7 @@ import AuthAdminProvider from "./context/AuthAdminContext.jsx";
 import BusProvider from "./context/BusContext.jsx";
 import RouteProvider from "./context/RouteContex.jsx";
 import AdminProvider from "./context/AdminContext.jsx";
+import AllSeatProvider from "./context/AllSeatContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <AuthAdminProvider>
@@ -13,7 +14,9 @@ createRoot(document.getElementById("root")).render(
     <UserProvider>
       <RouteProvider>
         <BusProvider>
+          <AllSeatProvider>
           <App />
+          </AllSeatProvider>
         </BusProvider>
       </RouteProvider>
     </UserProvider>
