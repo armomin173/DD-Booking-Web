@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
+
 button{
-  cursor: pointer;
+  cursor: pointer !important;
 }
 button:disabled {
   cursor: not-allowed;
 }
+
 
 :root {
   --background: 210 20% 98%;
@@ -420,6 +422,18 @@ body {
   /* ================= SHADOWS ================= */
   .shadow-button {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+    .text-primary-foreground {
+    color: hsl(var(--primary-foreground));
+  }
+
+  .text-primary-foreground\/90 {
+    color: hsl(var(--primary-foreground) / 0.9);
+  }
+
+  .hover\:text-primary-foreground:hover {
+    color: hsl(var(--primary-foreground));
   }
 }
 
