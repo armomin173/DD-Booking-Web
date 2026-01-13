@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState,useRef } from "react";
+import { useContext, useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
@@ -15,65 +15,11 @@ const SeatSelection = () => {
   const [heldSeats, setHeldSeats] = useState([]);
   const seatTimersRef = useRef({});
 
-
-
   useEffect(() => {
     setid(state.busId);
   }, [state.busId]);
 
   console.log(state);
-
-  // useEffect(() => {
-  //   const fetchSeats = async () => {
-  //     try {
-  //       const busId =  state.busId;
-
-  //       const res = await axios.get(
-  //         `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}`
-  //       );
-  //       // const result = await res.json();
-
-  //       /**
-  //        * Expected API response:
-  //        * result.data.totalSeats
-  //        * result.data.bookedSeats -> array
-  //        */
-
-
-  //       //     const totalSeats =
-  //       //       res.data.totalSeats || state.availableseat;
-
-  //       //     const bookedSeats =
-  //       //       res.data.bookedSeats || [];
-
-  //       //     const seats = Array.from(
-  //       //       { length: totalSeats },
-  //       //       (_, index) => {
-  //       //         const seatNo = index + 1;
-  //       //         return {
-  //       //           seatNo,
-  //       //           status: bookedSeats.includes(seatNo)
-  //       //             ? "Booked"
-  //       //             : "Available",
-  //       //         };
-  //       //       }
-  //       //     );
-
-  //       //     setSeatData(
-  //       // res.data.seats.map(seat => ({
-  //       //   seatNo: seat.seatNo,
-  //       //   status: seat.isBooked ? "Booked" : "Available"
-  //       // }))
-  //       // );
-  //     } catch (error) {
-  //       console.error("Failed to fetch seats:", error);
-  //     } finally {
-  //       setLoadingSeats(false);
-  //     }
-  //   };
-
-  //   fetchSeats();
-  // }, [busData.id, state.busId, state.availableseat]);
 
   useBeforeUnload(true);
   const getSeatByNo = (seatNo) => {
@@ -81,22 +27,22 @@ const SeatSelection = () => {
   };
 
   const startReleaseTimer = (seatNo) => {
-  seatTimersRef.current[seatNo] = setTimeout(async () => {
-    await releaseSeatApi(seatNo);
+    seatTimersRef.current[seatNo] = setTimeout(async () => {
+      await releaseSeatApi(seatNo);
 
-    setHeldSeats(prev => prev.filter(s => s !== seatNo));
-    setSelectedSeats(prev => prev.filter(s => s !== seatNo));
+      setHeldSeats(prev => prev.filter(s => s !== seatNo));
+      setSelectedSeats(prev => prev.filter(s => s !== seatNo));
 
-    delete seatTimersRef.current[seatNo];
-  }, 60 * 1000);
-};
+      delete seatTimersRef.current[seatNo];
+    }, 60 * 1000);
+  };
 
-const stopReleaseTimer = (seatNo) => {
-  if (seatTimersRef.current[seatNo]) {
-    clearTimeout(seatTimersRef.current[seatNo]);
-    delete seatTimersRef.current[seatNo];
-  }
-};
+  const stopReleaseTimer = (seatNo) => {
+    if (seatTimersRef.current[seatNo]) {
+      clearTimeout(seatTimersRef.current[seatNo]);
+      delete seatTimersRef.current[seatNo];
+    }
+  };
 
 
   const addFiveMinutes = (time) => {
@@ -152,9 +98,9 @@ const stopReleaseTimer = (seatNo) => {
   //     const seats = [];
   //     for (let i = 1; i <= 40; i++) {
   //       const bookedSeats = [3, 7, 12, 18, 23, 28, 33, 38];
-  //       seats.push({
-  //         seatNo: i,
-  //         status: bookedSeats.includes(i) ? 'Booked' : 'Available'
+        // seats.push({
+        //   seatNo: i,
+        //   status: bookedSeats.includes(i) ? 'Booked' : 'Available'
   //       });
   //     }
   //     return seats;
@@ -166,33 +112,33 @@ const stopReleaseTimer = (seatNo) => {
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState({});
   const [errors, setErrors] = useState({});
-const handleSeatClick = async (seatNo) => {
-  const status = getSeatStatus(seatNo);
+  const handleSeatClick = async (seatNo) => {
+    const status = getSeatStatus(seatNo);
 
-  if (status === "booked") return;
+    if (status === "booked") return;
 
-  
-  if (status === "selected") {
-    stopReleaseTimer(seatNo);
-    await releaseSeatApi(seatNo);
 
-    setHeldSeats(prev => prev.filter(s => s !== seatNo));
-    setSelectedSeats(prev => prev.filter(s => s !== seatNo));
-    return;
-  }
+    if (status === "selected") {
+      stopReleaseTimer(seatNo);
+      await releaseSeatApi(seatNo);
 
-  // ✅ available → HOLD + SELECT
-  const result = await holdSeatApi(seatNo);
-  if (!result) {
-    alert("Seat already taken");
-    return;
-  }
+      setHeldSeats(prev => prev.filter(s => s !== seatNo));
+      setSelectedSeats(prev => prev.filter(s => s !== seatNo));
+      return;
+    }
 
-  setHeldSeats(prev => [...prev, seatNo]);
-  setSelectedSeats(prev => [...prev, seatNo]);
+    // ✅ available → HOLD + SELECT
+    const result = await holdSeatApi(seatNo);
+    if (!result) {
+      alert("Seat already taken");
+      return;
+    }
 
-  startReleaseTimer(seatNo); // ⏱️ 1 minute timer
-};
+    setHeldSeats(prev => [...prev, seatNo]);
+    setSelectedSeats(prev => [...prev, seatNo]);
+
+    startReleaseTimer(seatNo); // ⏱️ 1 minute timer
+  };
 
 
 
@@ -252,12 +198,12 @@ const handleSeatClick = async (seatNo) => {
 
     navigate("/payment", { state: { bookingData } });
   };
- const getSeatStatus = (seatNo) => {
-  if (heldSeats.includes(seatNo)) return "selected"; // UI shows selected
-  if (seatData.find(s => s.seatNo === seatNo)?.status === "booked")
-    return "booked";
-  return "available";
-};
+  const getSeatStatus = (seatNo) => {
+    if (heldSeats.includes(seatNo)) return "selected"; // UI shows selected
+    if (seatData.find(s => s.seatNo === seatNo)?.status === "booked")
+      return "booked";
+    return "available";
+  };
 
 
 
@@ -266,7 +212,7 @@ const handleSeatClick = async (seatNo) => {
 
   const renderSeatIcon = (seatNo, type) => {
     const status = getSeatStatus(seatNo);
-    const isDisabled =  status === "booked";
+    const isDisabled = status === "booked";
     const isSelected = status === "selected";
 
     const base =
@@ -281,10 +227,10 @@ const handleSeatClick = async (seatNo) => {
       status === "booked"
         ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
         : status === "hold"
-        ? "bg-primary text-white cursor-not-allowed"
-        : isSelected
-        ? "bg-primary text-primary-foreground shadow-button"
-        : "bg-card border-2 border-border hover:border-primary cursor-pointer";
+          ? "bg-primary text-white cursor-not-allowed"
+          : isSelected
+            ? "bg-primary text-primary-foreground shadow-button"
+            : "bg-card border-2 border-border hover:border-primary cursor-pointer";
 
     const Icon = type === "sleeper" ? BedDouble : Armchair;
 
@@ -343,7 +289,7 @@ const handleSeatClick = async (seatNo) => {
   // Sleeper Bus Layout: 2 left (upper/lower) | aisle | 4 right (upper/lower)
   const renderSleeperLayout = () => {
     const seatsPerRow = 6;
-    const totalRows = Math.ceil(seatData.length/ seatsPerRow);
+    const totalRows = Math.ceil(seatData.length / seatsPerRow);
 
     return (
       <div className="space-y-6">
@@ -481,22 +427,22 @@ const handleSeatClick = async (seatNo) => {
   };
 
   const releaseSeatApi = async (seatNo) => {
-  try {
-    const busId = state?.busId;
-    const seat = getSeatByNo(seatNo);
+    try {
+      const busId = state?.busId;
+      const seat = getSeatByNo(seatNo);
 
-    await axios.put(
-      `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
-      {},
-      { withCredentials: true }
-    );
+      await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
+        {},
+        { withCredentials: true }
+      );
 
-    return true;
-  } catch (error) {
-    console.error("Seat release failed:", error);
-    return false;
-  }
-};
+      return true;
+    } catch (error) {
+      console.error("Seat release failed:", error);
+      return false;
+    }
+  };
 
 
 
@@ -617,11 +563,10 @@ const handleSeatClick = async (seatNo) => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-name`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`]
                                 ? "border-destructive"
                                 : "border-border"
-                            }`}
+                              }`}
                             placeholder="Full Name"
                           />
                           {errors[`${seat}-name`] && (
@@ -642,11 +587,10 @@ const handleSeatClick = async (seatNo) => {
                             onChange={(e) =>
                               handlePassengerChange(seat, "age", e.target.value)
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-age`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`]
                                 ? "border-destructive"
                                 : "border-border"
-                            }`}
+                              }`}
                             placeholder="Age"
                           />
                           {errors[`${seat}-age`] && (
@@ -668,11 +612,10 @@ const handleSeatClick = async (seatNo) => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-gender`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-gender`]
                                 ? "border-destructive"
                                 : "border-border"
-                            }`}
+                              }`}
                           >
                             <option value="">Select</option>
                             <option value="Male">Male</option>

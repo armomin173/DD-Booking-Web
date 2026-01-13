@@ -7,7 +7,7 @@ import {
   Wifi,
   Wind,
   BatteryCharging,
-  Trash2,
+  Trash2,RefreshCw
 } from "lucide-react";
 import { BusContext } from "../../context/BusContext";
 import axios from "axios";
@@ -64,6 +64,7 @@ const ManageBuses = () => {
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+const [editMode, setEditMode] = useState(null); // 'edit' | 'reverse'
 
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
   const { route } = useContext(RouteContex);
@@ -93,16 +94,30 @@ const ManageBuses = () => {
     }
   };
 
-  const handleEdit = (bus) => {
-    setEditingBus(bus.id);
-    setEditForm({
-      busName: bus.busName,
-      departureTime: bus.departureTime,
-      basePrice: bus.basePrice,
-      routeId: bus.routeId,
-      amenities: [...bus.amenities],
-    });
-  };
+  const isReverseMode = editMode === "reverse";
+
+const handleEdit = (bus) => {
+  setEditingBus(bus.id);
+  setEditMode("edit"); // 👈 ADD THIS
+  setEditForm({
+    busName: bus.busName,
+    departureTime: bus.departureTime,
+    basePrice: bus.basePrice,
+    routeId: bus.routeId,
+    amenities: [...bus.amenities],
+  });
+};
+const handleReverseRoute = (bus) => {
+  setEditingBus(bus.id);
+  setEditMode("reverse");
+  setEditForm({
+    busName: bus.busName,
+    departureTime: bus.departureTime,
+    basePrice: bus.basePrice,
+    routeId: bus.routeId,
+    amenities: [...bus.amenities],
+  });
+};
 
 
   const handleDeleteClick = (bus) => {
@@ -146,9 +161,10 @@ const ManageBuses = () => {
     setRouteToDelete(null);
   };
   const handleCancel = () => {
-    setEditingBus(null);
-    setEditForm({});
-  };
+  setEditingBus(null);
+  setEditMode(null); // 👈 ADD
+  setEditForm({});
+};
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -156,13 +172,15 @@ const ManageBuses = () => {
   };
 
   const handleAmenityToggle = (amenity) => {
-    setEditForm((prev) => ({
-      ...prev,
-      amenities: prev.amenities.includes(amenity)
-        ? prev.amenities.filter((a) => a !== amenity)
-        : [...prev.amenities, amenity],
-    }));
-  };
+  if (isReverseMode) return; // 👈 BLOCK CHANGES
+  setEditForm((prev) => ({
+    ...prev,
+    amenities: prev.amenities.includes(amenity)
+      ? prev.amenities.filter((a) => a !== amenity)
+      : [...prev.amenities, amenity],
+  }));
+};
+
 
   console.log(editForm);
 const handleSave = async () => {
@@ -172,13 +190,20 @@ const handleSave = async () => {
   try {
     setIsSubmitting(true);
 
-    const payload = {
-      id: editingBus,                 
-      name: editForm.busName,
-      baseprice: Number(editForm.basePrice),
-      departureTime: editForm.departureTime,
-      routeId: editForm.routeId,
-    };
+const payload = {
+  id: editingBus,
+  name: editForm.busName,
+  baseprice: Number(editForm.basePrice),
+  departureTime: editForm.departureTime,
+  routeId: editForm.routeId,
+};
+
+if (isReverseMode) {
+  const currentBus = initialBuses.find((b) => b.id === editingBus);
+
+  payload.name = currentBus.busName;
+  payload.baseprice = currentBus.basePrice;
+}
 
     const res = await axios.put(
       `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
@@ -314,12 +339,18 @@ const handleSave = async () => {
                     Bus Name
                   </label>
                   <input
-                    type="text"
-                    name="busName"
-                    value={editForm.busName}
-                    onChange={handleFormChange}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
-                  />
+  type="text"
+  name="busName"
+  value={editForm.busName}
+  onChange={handleFormChange}
+  disabled={isReverseMode}
+  className={`w-full px-3 py-2 border rounded-lg text-sm ${
+    isReverseMode
+      ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
+      : "border-slate-300 focus:ring-2 focus:ring-sky-500"
+  }`}
+/>
+
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -340,13 +371,19 @@ const handleSave = async () => {
                       Base Price/KM
                     </label>
                     <input
-                      type="number"
-                      name="basePrice"
-                      value={editForm.basePrice}
-                      onChange={handleFormChange}
-                      step="0.1"
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
-                    />
+  type="number"
+  name="basePrice"
+  value={editForm.basePrice}
+  onChange={handleFormChange}
+  step="0.1"
+  disabled={isReverseMode}
+  className={`w-full px-3 py-2 border rounded-lg text-sm ${
+    isReverseMode
+      ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
+      : "border-slate-300 focus:ring-2 focus:ring-sky-500"
+  }`}
+/>
+
                   </div>
                 </div>
 
@@ -485,6 +522,14 @@ const handleSave = async () => {
                     <Pencil className="w-4 h-4" />
                     Edit Bus
                   </button>
+                  <button
+  onClick={() => handleReverseRoute(bus)}
+  className="flex-1 py-2 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center gap-2"
+>
+  <RefreshCw className="w-4 h-4" />
+  Reverse Route
+</button>
+
                   <button
                     onClick={() => handleDeleteClick(bus)}
                     className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
