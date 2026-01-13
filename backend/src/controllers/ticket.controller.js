@@ -307,7 +307,7 @@ export const ticketgetByid = asynchandller(async (req, res) => {
   });
 });
 
-export const ticketUpdate = asynchandller(async (req, res) => {
+export const ticketCancel = asynchandller(async (req, res) => {
   const { id } = req.params;
 
   if (!id) {
@@ -362,4 +362,57 @@ export const ticketUpdate = asynchandller(async (req, res) => {
       message: "You can't cancel ticket",
     });
   }
+});
+
+export const ticketUpdate = asynchandller(async (req, res) => {
+  const { id } = req.params;
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Id not found",
+    });
+  }
+
+  const updatedTicket = await Ticket.findByIdAndUpdate(id, {
+    paymentstatus: "completed",
+  });
+  if (!updatedTicket) {
+    return res.status(400).json({
+      success: false,
+      message: "Ticket not found",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "payment completed",
+    updatedTicket,
+  });
+});
+
+export const ticketDelete = asynchandller(async (req, res) => {
+  const { id } = req.params;
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Id not found",
+    });
+  }
+  const ticket = await Ticket.findById(id);
+  if (!ticket) {
+    return res.status(400).json({
+      success: false,
+      message: "Ticket not found",
+    });
+  }
+  await Seat.updateOne(
+    { _id: { $in: ticket.seats } },
+    { $set: { status: "available" } }
+  );
+
+  await Ticket.findByIdAndDelete(id);
+  return res.status(200).json({
+    success: true,
+    message: "Ticket Deleted",
+  });
 });
