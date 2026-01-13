@@ -99,13 +99,14 @@ export const createRoute = asynchandller(async (req, res) => {
       stop.predistance = stops[index + 1].predistance;
       stop.pretime = stops[index + 1].pretime;
     }
-    return stop
+    return stop;
   });
 
-  const reverseroute = changestops.reverse()
+  const reverseroute = changestops.reverse();
   await Route.create({
-    stops:reverseroute
-  })
+    ogroute: newroute.id,
+    stops: reverseroute,
+  });
 
   return res.status(200).json({
     success: true,
@@ -128,6 +129,7 @@ export const getallRoutes = asynchandller(async (req, res) => {
 
       return {
         id: eachRoute.id,
+        ogroute: eachRoute.ogroute,
         stops: stops,
         numberofstops: stops.length,
         route: `${stops[0]} -> ${stops[stops.length - 1]}`,
@@ -156,7 +158,7 @@ export const getallStops = asynchandller(async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "Detail fetch successfully",
-    allstops,
+    allstops: [...new Set(allstops)],
   });
 });
 
@@ -201,7 +203,7 @@ export const deleteRoute = asynchandller(async (req, res) => {
     });
   }
 
-  const bus = await Bus.findOne({ routeId: id });
+  const bus = await Bus.findOne({ routeId: route.id });
   if (bus) {
     return res.status(400).json({
       success: false,
@@ -210,6 +212,7 @@ export const deleteRoute = asynchandller(async (req, res) => {
   }
 
   await Route.findByIdAndDelete(id, { new: true });
+  await Route.deleteOne({ ogroute: route.id });
   return res.status(200).json({
     success: true,
     message: "Route Deleted successfully",
@@ -258,11 +261,85 @@ export const updateRoute = asynchandller(async (req, res) => {
       message: "Route not found",
     });
   }
+
+  const changestops = updatedRoute.stops.map((stop, index) => {
+    if (index == stops.length - 1) {
+      stop.predistance = 0;
+      stop.pretime = 0;
+    } else {
+      stop.predistance = stops[index + 1].predistance;
+      stop.pretime = stops[index + 1].pretime;
+    }
+    return stop;
+  });
+
+  const reverseroute = changestops.reverse();
+  await Route.updateOne(
+    { ogroute: updatedRoute.id },
+    { $set: { stops: reverseroute } }
+  );
+
   return res.status(200).json({
     success: true,
     message: "Route updated successfully",
     updatedRoute,
   });
+});
+
+export const reverseRoute = asynchandller(async (req, res) => {
+  const { busId, routeId, departuretime } = req.body;
+  if ([busId, routeId, departuretime].some((field) => field == "")) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz fill all field",
+    });
+  }
+
+  const bus = await Bus.findById(busId);
+  if (!bus) {
+    return res.status(400).json({
+      success: false,
+      message: "Bus not found",
+    });
+  }
+
+  const route = await Route.findById(routeId);
+  if (!route) {
+    return res.status(400).json({
+      success: false,
+      message: "Route not found",
+    });
+  }
+
+  const getArrivalTime = () => {
+    const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
+
+    const [timePart, period] = departuretime.split(" ");
+    let [hours, minutes] = timePart.split(":").map(Number);
+
+    if (period === "PM" && hours !== 12) hours += 12;
+    if (period === "AM" && hours === 12) hours = 0;
+
+    let departureMinutes = hours * 60 + minutes;
+    let arrivalMinutes = departureMinutes + totalhours * 60;
+    arrivalMinutes %= 1440;
+    let arrivalHours = Math.floor(arrivalMinutes / 60);
+    let arrivalMins = arrivalMinutes % 60;
+
+    const arrivalPeriod = arrivalHours >= 12 ? "PM" : "AM";
+    arrivalHours = arrivalHours % 12 || 12;
+
+    return `${arrivalHours}:${arrivalMins
+      .toString()
+      .padStart(2, "0")} ${arrivalPeriod}`;
+  };
+
+  await Bus.updateOne(bus.id,{routeId:route.id,departureTime:departuretime,arrivalTime:getArrivalTime()})
+
+  return res.status(200).json({
+    success:true,
+    message:'Bus reverse successfully'
+  })
 });
 
 // bus part
@@ -276,7 +353,6 @@ export const createBus = asynchandller(async (req, res) => {
     baseprice,
     routeId,
   } = req.body;
-  console.log(baseprice);
 
   if (
     [name, busnumber, totalseats, type, departuretime, baseprice, routeId].some(
