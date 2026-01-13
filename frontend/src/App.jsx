@@ -30,6 +30,11 @@ import ManageBuses from './pages/admin/ManageBuses';
 import AddRoute from './pages/admin/AddRoute';
 import ManageRoutes from './pages/admin/ManageRoutes';
 import ViewBookings from './pages/admin/ViewBookings';
+import ContactRequests from './pages/admin/ContactRequests';
+
+// Public Pages
+import ContactUs from './pages/ContactUs';
+
 
 
 const ProtectedRoute = ({ children }) => {
@@ -70,6 +75,8 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/buses" element={<BusList />} />
+                   <Route path="/contact" element={<ContactUs />} />
+
 
           <Route
             path="/my-bookings"
@@ -113,6 +120,7 @@ const AppRoutes = () => {
           <Route path="/admin/add-route" element={<AddRoute />} />
           <Route path="/admin/manage-routes" element={<ManageRoutes />} />
           <Route path="/admin/bookings" element={<ViewBookings />} />
+          <Route path="/admin/contact-requests" element={<ContactRequests />} />
         </Route>
 
         {/* Standalone pages without navbar/footer */}

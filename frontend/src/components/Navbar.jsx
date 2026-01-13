@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bus, Menu, X, User, ChevronDown, LayoutDashboard, Ticket } from "lucide-react";
+import { Bus, Menu, X, User, ChevronDown, LayoutDashboard, Ticket, Phone } from "lucide-react";
 import axios from "axios";
 import { UserContext } from "../context/UserContext";
 import {  AuthAdminContext } from "../context/AuthAdminContext";
@@ -64,6 +64,15 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
+            {role !== "admin" && (
+  <Link
+    to="/contact"
+    className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
+  >
+    <Phone className="h-4 w-4" />
+    Contact Us
+  </Link>
+)}
              {role ? (
               <>
                 {role === 'admin' ? (
@@ -88,8 +97,10 @@ const Navbar = () => {
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                     className="flex items-center gap-2 text-primary-foreground/90 hover:text-primary-foreground transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                      <User className="h-5 w-5" />
+                                        <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
+                      <span className="text-blue-800 font-bold text-lg select-none">
+                        {userInitial}
+                      </span>
                     </div>
                     <ChevronDown className={`h-4 w-4 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -115,9 +126,9 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/login"
-                className="bg-accent text-accent-foreground px-5 py-2 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-sm"
+                className="text-white px-5 py-2 rounded-lg font-semibold transition-colors shadow-sm orange-button-properties"
               >
-                Login / Register
+                Login
               </Link>
             )}
           </div>
@@ -138,6 +149,15 @@ const Navbar = () => {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-blue-200">
+            {role !== "admin" && (
+  <Link
+    to="/contact"
+    className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
+  >
+    <Phone className="h-4 w-4" />
+    Contact Us
+  </Link>
+)}
             {role ? (
               <div className="space-y-3">
                 <Link
