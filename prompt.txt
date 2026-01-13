@@ -1269,4 +1269,147 @@ Rules:
 - This setup must not interfere with real backend integration later.
 
 
-<----------------------Fix Add Bus Page------------------------------>
+<----------------------Contact Us Page------------------------------>
+Generate the Contact Us page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- Informational and contact page.
+- Accessible to both logged-in and non-logged-in users.
+- Backend integration is NOT required.
+
+Layout:
+- Use a two-column responsive layout.
+  - Left column: Contact information, FAQ section, social media icons.
+  - Right column: Contact form.
+- Stack columns vertically on smaller screens.
+- Include Navbar and Footer.
+
+Contact Information Section:
+Display the following:
+- Project name: QuickBus
+- Support email
+- Phone number
+- Address (city-level is sufficient)
+- Working hours
+
+Contact Form Fields:
+- Name (required)
+- Email (required)
+- Subject (required)
+- Message (required)
+
+Logged-in User Behavior:
+- If user is logged in:
+  - Auto-fill Name and Email from frontend auth state.
+  - Fields may remain editable.
+
+Form Behavior:
+- On submit:
+  - Show a success message.
+  - Clear all form fields.
+- UI-only submission (no backend).
+
+Validation & UX:
+- Inline validation for all fields.
+- Show clear error messages below inputs.
+- Disable submit button while submitting.
+- Show success feedback clearly.
+
+FAQ Section:
+- Display FAQs as card-style items.
+- Each FAQ card should:
+  - Show a question row.
+  - Include a dropdown icon.
+  - Expand/collapse to reveal the answer.
+- Use dummy FAQ data.
+
+Social Media:
+- Display social media icons (UI-only placeholders).
+- Icons should be clickable.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Data Handling:
+- Use dummy data.
+- Structure should be replaceable with backend integration later.
+
+Restrictions:
+- Do not integrate backend APIs.
+- Do not mention API request formats.
+
+<----------------------Contact Requests Page------------------------------>
+
+Generate the Admin Contact Requests page frontend for the “QuickBus” online bus booking system.
+
+This page must strictly follow the global system configuration already provided.
+
+Page Purpose:
+- Admin-only page.
+- Allows admins to view contact form submissions from the Contact Us page.
+- Backend integration is NOT required.
+
+Navigation:
+- This page must be accessible from the Admin Sidebar.
+- Sidebar label should be “Contact Requests”.
+- This page is separate from the dashboard content.
+
+Layout:
+- Include Navbar, Footer, and Admin Sidebar.
+- Use a clean admin-style layout.
+- Display contact requests using a card-based list.
+
+Contact Request Card Content:
+Each card must display:
+- Name
+- Email
+- Subject
+- Message preview (short excerpt)
+- Submitted date and time
+
+Message Details:
+- Provide a “View Details” button or expandable section.
+- On expand:
+  - Show the full message content.
+- Content is read-only.
+
+Read / Unread State:
+- Each contact request must have a Read / Unread indicator.
+- Default state is Unread.
+- Provide an action to mark a request as Read.
+- Visually differentiate read vs unread requests.
+
+Actions:
+- View Details (expand/collapse)
+- Mark as Read
+- Do NOT allow delete or reply actions.
+
+Sorting & Filtering:
+- Default sorting: latest requests first.
+- Provide filter options:
+  - All
+  - Read
+  - Unread
+
+Data Handling:
+- Use dummy contact request data.
+- Data structure should be replaceable with backend integration later.
+
+Styling & Code:
+- Use Tailwind CSS for styling.
+- Use semantic JSX inside the page component.
+- Avoid over-componentization.
+- Keep code clean, readable, and beginner-friendly.
+
+Restrictions:
+- Do not integrate backend APIs.
+- Do not mention API request formats.
+- Do not add destructive actions.
+
+Add “Contact Requests” as a new item in the Admin Sidebar navigation that routes to the Admin Contact Requests page.
+
