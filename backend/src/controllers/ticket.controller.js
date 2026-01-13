@@ -189,13 +189,13 @@ export const getTickets = asynchandller(async (req, res) => {
         pnr: ticket.pnr,
         status: ticket.status,
         amount: ticket.totalamount,
-        route: `${ticket.from} -> ${ticket.to}`,
+        from: ticket.from,
+        to: ticket.to,
         traveldate: ticket.ticketdate,
-        seats: ticket.seats.length,
+        seat: ticket.seats.length,
         busnumber: bus.busNumber,
         bustype: bus.type,
         passengers: ticket.passengers.length,
-        seats: ticket.seats.join(","),
       };
     })
   );
@@ -230,12 +230,13 @@ export const ticketgetByid = asynchandller(async (req, res) => {
 
   let fromtime = 0;
   let totime = 0;
+  const fromIndex = route.stops.findIndex((stop) => stop.name === ticketdetail.from);
+  const toIndex = route.stops.findIndex((stop) => stop.name === ticketdetail.to);
 
-  route.stops.forEach((s) => {
-    if (s.name == ticketdetail.from) {
-      fromtime = fromtime + s.pretime;
-    } else if (s.name == ticketdetail.to) {
-      totime = totime + s.pretime;
+  route.stops.forEach((s, index) => {
+    if (index <= fromIndex) fromtime += s.pretime;
+    if (index > fromIndex && index <= toIndex) {
+      totime += s.pretime;
     }
   });
 
@@ -250,10 +251,10 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     Minutes %= 1440;
     let Hours = Math.floor(Minutes / 60);
     let Mins = Minutes % 60;
-
+    
     const Period = Hours >= 12 ? "PM" : "AM";
     Hours = Hours % 12 || 12;
-
+    
     return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
   };
 
@@ -294,7 +295,7 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     departuretime: usertime.userdeparturetime,
     arrivaltime: usertime.userarrivaltime,
     passengersInfo,
-    totalamout: ticketdetail.totalamount,
+    totalamount: ticketdetail.totalamount,
     paymentstatus: ticketdetail.paymentstatus,
     traveldate: ticketdetail.ticketdate,
     bookedtime: `${date} ${time}`,

@@ -1,83 +1,100 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bus, Calendar, MapPin, Ticket, ArrowRight, Eye, XCircle } from 'lucide-react';
+import axios from 'axios'
 
 const MyBookings = () => {
   const navigate = useNavigate();
   const [processingId, setProcessingId] = useState(null);
 
-  // Mock bookings data
-  const bookings = [
-    {
-      id: 1,
-      pnr: 'PNR87654321',
-      status: 'Booked',
-      bookingDate: '2026-01-05 10:30 AM',
-      bus: {
-        busNumber: 'QB-1234',
-        type: 'AC Sleeper',
-        from: 'Mumbai',
-        to: 'Pune',
-        departure: '06:00 AM',
-        arrival: '10:00 AM',
-        date: '2026-01-15'
-      },
-      passengers: [
-        { name: 'John Doe', age: 28, gender: 'Male', seatNumber: 15 },
-        { name: 'Jane Doe', age: 25, gender: 'Female', seatNumber: 16 }
-      ],
-      seatNumbers: [15, 16],
-      totalAmount: 900,
-      paymentStatus: 'Paid',
-      pricePerSeat: 450
-    },
-    {
-      id: 2,
-      pnr: 'PNR12398745',
-      status: 'Cancelled',
-      bookingDate: '2026-01-02 03:15 PM',
-      bus: {
-        busNumber: 'QB-5678',
-        type: 'Non-AC Sitting',
-        from: 'Delhi',
-        to: 'Jaipur',
-        departure: '08:00 PM',
-        arrival: '01:00 AM',
-        date: '2026-01-10'
-      },
-      passengers: [
-        { name: 'Alice Smith', age: 32, gender: 'Female', seatNumber: 8 }
-      ],
-      seatNumbers: [8],
-      totalAmount: 350,
-      paymentStatus: 'Refunded',
-      pricePerSeat: 350
-    },
-    {
-      id: 3,
-      pnr: 'PNR55667788',
-      status: 'Booked',
-      bookingDate: '2026-01-07 09:00 AM',
-      bus: {
-        busNumber: 'QB-9012',
-        type: 'AC Sleeper',
-        from: 'Bangalore',
-        to: 'Chennai',
-        departure: '10:00 PM',
-        arrival: '05:00 AM',
-        date: '2026-01-20'
-      },
-      passengers: [
-        { name: 'Bob Wilson', age: 45, gender: 'Male', seatNumber: 22 },
-        { name: 'Carol Wilson', age: 42, gender: 'Female', seatNumber: 23 },
-        { name: 'David Wilson', age: 18, gender: 'Male', seatNumber: 24 }
-      ],
-      seatNumbers: [22, 23, 24],
-      totalAmount: 1800,
-      paymentStatus: 'Paid',
-      pricePerSeat: 600
+  const [bookings,setBookings] = useState([])
+
+  useEffect(()=>{
+    fetchTickets()
+  },[])
+
+  const fetchTickets = async()=>{
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/ticket/user/get`,{withCredentials:true})
+      setBookings(response.data.allticket)
+      console.log(response.data.allticket)
+    } catch (error) {
+      console.error(error)
     }
-  ];
+  }
+
+  // Mock bookings data
+  // const bookings = [
+  //   {  
+  //     id: 1,
+  //     pnr: 'PNR87654321',
+  //     status: 'Booked',
+  //     bookingDate: '2026-01-05 10:30 AM',
+  //     bus: {
+  //       busNumber: 'QB-1234',
+  //       type: 'AC Sleeper',
+  //       from: 'Mumbai',
+  //       to: 'Pune',
+  //       departure: '06:00 AM',
+  //       arrival: '10:00 AM',
+  //       date: '2026-01-15'
+  //     },
+  //     passengers: [
+  //       { name: 'John Doe', age: 28, gender: 'Male', seatNumber: 15 },
+  //       { name: 'Jane Doe', age: 25, gender: 'Female', seatNumber: 16 }
+  //     ],
+  //     seatNumbers: [15, 16],
+  //     totalAmount: 900,
+  //     paymentStatus: 'Paid',
+  //     pricePerSeat: 450
+  //   },
+  //   {
+  //     id: 2,
+  //     pnr: 'PNR12398745',
+  //     status: 'Cancelled',
+  //     bookingDate: '2026-01-02 03:15 PM',
+  //     bus: {
+  //       busNumber: 'QB-5678',
+  //       type: 'Non-AC Sitting',
+  //       from: 'Delhi',
+  //       to: 'Jaipur',
+  //       departure: '08:00 PM',
+  //       arrival: '01:00 AM',
+  //       date: '2026-01-10'
+  //     },
+  //     passengers: [
+  //       { name: 'Alice Smith', age: 32, gender: 'Female', seatNumber: 8 }
+  //     ],
+  //     seatNumbers: [8],
+  //     totalAmount: 350,
+  //     paymentStatus: 'Refunded',
+  //     pricePerSeat: 350
+  //   },
+  //   {
+  //     id: 3,
+  //     pnr: 'PNR55667788',
+  //     status: 'Booked',
+  //     bookingDate: '2026-01-07 09:00 AM',
+  //     bus: {
+  //       busNumber: 'QB-9012',
+  //       type: 'AC Sleeper',
+  //       from: 'Bangalore',
+  //       to: 'Chennai',
+  //       departure: '10:00 PM',
+  //       arrival: '05:00 AM',
+  //       date: '2026-01-20'
+  //     },
+  //     passengers: [
+  //       { name: 'Bob Wilson', age: 45, gender: 'Male', seatNumber: 22 },
+  //       { name: 'Carol Wilson', age: 42, gender: 'Female', seatNumber: 23 },
+  //       { name: 'David Wilson', age: 18, gender: 'Male', seatNumber: 24 }
+  //     ],
+  //     seatNumbers: [22, 23, 24],
+  //     totalAmount: 1800,
+  //     paymentStatus: 'Paid',
+  //     pricePerSeat: 600
+  //   }
+  // ];
 
   const handleViewDetails = (booking) => {
     navigate('/booking-confirmation', { state: { booking } });
@@ -119,12 +136,12 @@ const MyBookings = () => {
       
       <div className="space-y-4">
         {bookings.map((booking) => {
-          const isBooked = booking.status === 'Booked';
-          const isProcessing = processingId === booking.id;
+          const isBooked = booking.status === 'current';
+          const isProcessing = processingId === booking.ticketid;
           
           return (
             <div
-              key={booking.id}
+              key={booking.ticketid}
               className={`bg-card rounded-xl shadow-card overflow-hidden border-l-4 ${
                 isBooked ? 'border-l-green-500' : 'border-l-red-400'
               }`}
@@ -153,8 +170,8 @@ const MyBookings = () => {
                     <Bus className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="font-semibold text-foreground">{booking.bus.busNumber}</p>
-                    <p className="text-sm text-muted-foreground">{booking.bus.type}</p>
+                    <p className="font-semibold text-foreground">{booking.busnumber}</p>
+                    <p className="text-sm text-muted-foreground">{booking.bustype}</p>
                   </div>
                 </div>
 
@@ -162,10 +179,10 @@ const MyBookings = () => {
                 <div className="flex items-center gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium text-foreground">{booking.bus.from}</span>
+                    <span className="font-medium text-foreground">{booking.from}</span>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-medium text-foreground">{booking.bus.to}</span>
+                  <span className="font-medium text-foreground">{booking.to}</span>
                 </div>
 
                 {/* Details Grid */}
@@ -174,29 +191,29 @@ const MyBookings = () => {
                     <p className="text-xs text-muted-foreground">Travel Date</p>
                     <p className="font-medium text-foreground flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      {booking.bus.date}
+                      {booking.traveldate}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Seats</p>
                     <p className="font-medium text-foreground">
-                      {booking.seatNumbers.join(', ')}
+                      {booking.seat}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Passengers</p>
-                    <p className="font-medium text-foreground">{booking.passengers.length}</p>
+                    <p className="font-medium text-foreground">{booking.passengers}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Total Amount</p>
-                    <p className="font-bold text-primary">₹{booking.totalAmount}</p>
+                    <p className="font-bold text-primary">₹{booking.amount}</p>
                   </div>
                 </div>
 
                 {/* Actions */}
                 <div className="flex flex-wrap gap-3">
                   <button
-                    onClick={() => handleViewDetails(booking)}
+                    onClick={() => handleViewDetails(booking.ticketid)}
                     className="flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg font-medium transition-colors"
                   >
                     <Eye className="h-4 w-4" />
@@ -204,7 +221,7 @@ const MyBookings = () => {
                   </button>
                   {isBooked && (
                     <button
-                      onClick={() => handleCancelTicket(booking)}
+                      onClick={() => handleCancelTicket(booking.ticketid)}
                       disabled={isProcessing}
                       className="flex items-center gap-2 px-4 py-2 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >

@@ -1,33 +1,37 @@
 import { Bus, Route, ClipboardList, CheckCircle, XCircle, IndianRupee } from 'lucide-react';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { AdminContext } from '../../context/AdminContext';
+import axios from 'axios';
 
 const Dashboard = () => {
   const {AdminData} = useContext(AdminContext)
+
+  const [dashboard,setDashboard] = useState({})
+  const [recentBookings,setRecentBookings] = useState([])
+
+  useEffect(()=>{
+    fetchDashboard()
+  },[])
+
+
+  const fetchDashboard = async()=>{
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,{withCredentials:true})
+      setDashboard(response.data)
+      setRecentBookings(response.data.recentTickets)
+    } catch (error) {
+      console.error(error)
+    }
+  }
   
-  // Dummy data for summary cards
   const summaryData = [
-    { label: 'Total Buses', value: 24, icon: Bus, color: 'bg-sky-500' },
-    { label: 'Total Routes', value: 18, icon: Route, color: 'bg-emerald-500' },
-    { label: 'Total Bookings', value: 1547, icon: ClipboardList, color: 'bg-violet-500' },
-    { label: 'Active Bookings', value: 892, icon: CheckCircle, color: 'bg-amber-500' },
-    { label: 'Cancelled Bookings', value: 127, icon: XCircle, color: 'bg-rose-500' },
-    { label: 'Total Revenue', value: '₹4,85,200', icon: IndianRupee, color: 'bg-teal-500' },
+    { label: 'Total Buses', value: dashboard.totalBus, icon: Bus, color: 'bg-sky-500' },
+    { label: 'Total Routes', value: dashboard.totalRoutes, icon: Route, color: 'bg-emerald-500' },
+    { label: 'Total Bookings', value: dashboard.totalBookiings, icon: ClipboardList, color: 'bg-violet-500' },
+    { label: 'Active Bookings', value: dashboard.activeBooking, icon: CheckCircle, color: 'bg-amber-500' },
+    { label: 'Cancelled Bookings', value: dashboard.cancelledBooking, icon: XCircle, color: 'bg-rose-500' },
+    { label: 'Total Revenue', value: `₹${dashboard.totalrevenue}`, icon: IndianRupee, color: 'bg-teal-500' },
   ];
-
-  // Dummy recent bookings data
-  const recentBookings = [
-    { pnr: 'QB2024001234', route: 'Dallas → Houston', status: 'Booked', date: '2026-01-09' },
-    { pnr: 'QB2024001235', route: 'Austin → San Antonio', status: 'Booked', date: '2026-01-09' },
-    { pnr: 'QB2024001236', route: 'Houston → Dallas', status: 'Cancelled', date: '2026-01-08' },
-    { pnr: 'QB2024001237', route: 'San Antonio → Austin', status: 'Booked', date: '2026-01-08' },
-    { pnr: 'QB2024001238', route: 'Dallas → Austin', status: 'Booked', date: '2026-01-08' },
-    { pnr: 'QB2024001239', route: 'Houston → San Antonio', status: 'Cancelled', date: '2026-01-07' },
-    { pnr: 'QB2024001240', route: 'Austin → Dallas', status: 'Booked', date: '2026-01-07' },
-    { pnr: 'QB2024001241', route: 'San Antonio → Houston', status: 'Booked', date: '2026-01-07' },
-  ];
-
-
 
   return (
     <div className="space-y-6">
@@ -93,7 +97,7 @@ const Dashboard = () => {
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        booking.status === 'Booked'
+                        booking.status === 'current'
                           ? 'bg-emerald-100 text-emerald-700'
                           : 'bg-rose-100 text-rose-700'
                       }`}

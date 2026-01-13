@@ -1,34 +1,30 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle, XCircle, Download, Home, Ticket } from 'lucide-react';
 import jsPDF from 'jspdf';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 
 const BookingConfirmation = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
-  // Mock booking data for demo
-  const booking = location.state?.booking || {
-    pnr: 'PNR12345678',
-    status: 'Booked',
-    bookingDate: new Date().toLocaleString(),
-    bus: {
-      busNumber: 'QB-1234',
-      type: 'AC Sleeper',
-      from: 'Mumbai',
-      to: 'Pune',
-      departure: '06:00 AM',
-      arrival: '10:00 AM',
-      date: new Date().toLocaleDateString()
-    },
-    passengers: [
-      { name: 'John Doe', age: 28, gender: 'Male', seatNumber: 15 },
-      { name: 'Jane Doe', age: 25, gender: 'Female', seatNumber: 16 }
-    ],
-    totalAmount: 900,
-    paymentStatus: 'Paid'
-  };
+  const [booking,setBooking] = useState({})
+  const [passengers,setPassengers] = useState([])
 
-  const isBooked = booking.status === 'Booked';
+  useEffect(()=>{
+    fetchTIcket()
+  },[])
+
+  const fetchTIcket = async()=>{
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/ticket/user/${location.state?.booking}`,{withCredentials:true})
+      setBooking(response.data.ticket)
+      setPassengers(response.data.ticket.passengersInfo)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  const isBooked = booking.status === 'current';
 
   const downloadTicketPDF = () => {
     const doc = new jsPDF();
@@ -80,14 +76,14 @@ const BookingConfirmation = () => {
     doc.setFont('helvetica', 'normal');
     
     const bookingInfo = [
-      ['Booking Date', booking.bookingDate],
-      ['Bus Number', booking.bus.busNumber],
-      ['Bus Type', booking.bus.type],
-      ['From', booking.bus.from],
-      ['To', booking.bus.to],
-      ['Travel Date', booking.bus.date],
-      ['Departure', booking.bus.departure],
-      ['Arrival', booking.bus.arrival]
+      ['Booking Date', booking.bookedtime],
+      ['Bus Number', booking.busnumber],
+      ['Bus Type', booking.bustype],
+      ['From', booking.from],
+      ['To', booking.to],
+      ['Travel Date', booking.traveldate],
+      ['Departure', booking.departuretime],
+      ['Arrival', booking.arrivaltime]
     ];
 
     bookingInfo.forEach(([label, value]) => {
@@ -124,11 +120,11 @@ const BookingConfirmation = () => {
     yPos += 10;
     doc.setFont('helvetica', 'normal');
     
-    booking.passengers.forEach((passenger) => {
+    passengers.forEach((passenger) => {
       doc.text(passenger.name, 25, yPos);
       doc.text(passenger.age.toString(), 90, yPos);
       doc.text(passenger.gender, 115, yPos);
-      doc.text(passenger.seatNumber.toString(), 155, yPos);
+      doc.text(passenger.seatno.toString(), 155, yPos);
       yPos += 8;
     });
 
@@ -150,7 +146,7 @@ const BookingConfirmation = () => {
     doc.setTextColor(15, 76, 129);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.text(`${booking.totalAmount} INR`, 80, yPos);
+    doc.text(`${booking.totalamount} INR`, 80, yPos);
     
     yPos += 10;
     doc.setFontSize(10);
@@ -159,7 +155,7 @@ const BookingConfirmation = () => {
     doc.text('Payment Status:', 20, yPos);
     doc.setTextColor(34, 197, 94);
     doc.setFont('helvetica', 'bold');
-    doc.text(booking.paymentStatus, 80, yPos);
+    doc.text(booking.paymentstatus, 80, yPos);
 
     // Footer
     yPos = doc.internal.pageSize.getHeight() - 20;
@@ -185,7 +181,7 @@ const BookingConfirmation = () => {
             )}
           </div>
           <h1 className={`text-2xl font-bold mb-2 ${isBooked ? 'text-green-700' : 'text-red-700'}`}>
-            {isBooked ? 'Booking Confirmed!' : 'Booking Cancelled'}
+            {isBooked ? 'Booking Confirmed!' : `Booking ${booking.status}`}
           </h1>
           <p className="text-lg font-semibold text-foreground">PNR: {booking.pnr}</p>
         </div>
@@ -204,31 +200,31 @@ const BookingConfirmation = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Booking Date & Time</p>
-              <p className="font-medium text-foreground">{booking.bookingDate}</p>
+              <p className="font-medium text-foreground">{booking.bookedtime}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Bus Number</p>
-              <p className="font-medium text-foreground">{booking.bus.busNumber}</p>
+              <p className="font-medium text-foreground">{booking.busnumber}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Bus Type</p>
-              <p className="font-medium text-foreground">{booking.bus.type}</p>
+              <p className="font-medium text-foreground">{booking.bustype}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">From</p>
-              <p className="font-medium text-foreground">{booking.bus.from}</p>
+              <p className="font-medium text-foreground">{booking.from}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">To</p>
-              <p className="font-medium text-foreground">{booking.bus.to}</p>
+              <p className="font-medium text-foreground">{booking.to}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Departure Time</p>
-              <p className="font-medium text-foreground">{booking.bus.departure}</p>
+              <p className="font-medium text-foreground">{booking.departuretime}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Arrival Time</p>
-              <p className="font-medium text-foreground">{booking.bus.arrival}</p>
+              <p className="font-medium text-foreground">{booking.arrivaltime}</p>
             </div>
           </div>
         </div>
@@ -239,7 +235,7 @@ const BookingConfirmation = () => {
             Passenger Information
           </h2>
           <div className="space-y-4">
-            {booking.passengers.map((passenger, index) => (
+            {passengers.map((passenger, index) => (
               <div key={index} className="p-4 bg-muted/30 rounded-lg">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
@@ -256,7 +252,7 @@ const BookingConfirmation = () => {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Seat No.</p>
-                    <p className="font-medium text-primary">{passenger.seatNumber}</p>
+                    <p className="font-medium text-primary">{passenger.seatno}</p>
                   </div>
                 </div>
               </div>
@@ -272,11 +268,11 @@ const BookingConfirmation = () => {
           <div className="flex justify-between items-center">
             <div>
               <p className="text-sm text-muted-foreground">Total Amount</p>
-              <p className="text-2xl font-bold text-primary">₹{booking.totalAmount}</p>
+              <p className="text-2xl font-bold text-primary">₹{booking.totalamount}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Payment Status</p>
-              <p className="font-medium text-green-600">{booking.paymentStatus}</p>
+              <p className="font-medium text-green-600">{booking.paymentstatus}</p>
             </div>
           </div>
         </div>

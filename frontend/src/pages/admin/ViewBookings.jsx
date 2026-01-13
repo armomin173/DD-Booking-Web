@@ -1,23 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardList, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import axios from 'axios';
 
 const ViewBookings = () => {
-  // Dummy bookings data
-  const allBookings = [
-    { id: 1, pnr: 'QB2026010901', status: 'Booked', userName: 'John D.', userEmail: 'john.d@email.com', busNumber: 'TX-1001', route: 'Dallas → Houston', travelDate: '2026-01-15', seats: 3, amount: 2850, bookedAt: '2026-01-09' },
-    { id: 2, pnr: 'QB2026010902', status: 'Booked', userName: 'Sarah M.', userEmail: 'sarah.m@email.com', busNumber: 'TX-1002', route: 'Austin → San Antonio', travelDate: '2026-01-16', seats: 2, amount: 1800, bookedAt: '2026-01-09' },
-    { id: 3, pnr: 'QB2026010903', status: 'Cancelled', userName: 'Mike R.', userEmail: 'mike.r@email.com', busNumber: 'TX-1003', route: 'Houston → Dallas', travelDate: '2026-01-14', seats: 1, amount: 950, bookedAt: '2026-01-08' },
-    { id: 4, pnr: 'QB2026010904', status: 'Booked', userName: 'Emily K.', userEmail: 'emily.k@email.com', busNumber: 'TX-1004', route: 'San Antonio → Austin', travelDate: '2026-01-17', seats: 4, amount: 3600, bookedAt: '2026-01-08' },
-    { id: 5, pnr: 'QB2026010905', status: 'Booked', userName: 'David L.', userEmail: 'david.l@email.com', busNumber: 'TX-1005', route: 'Dallas → Austin', travelDate: '2026-01-18', seats: 2, amount: 2200, bookedAt: '2026-01-08' },
-    { id: 6, pnr: 'QB2026010906', status: 'Cancelled', userName: 'Lisa P.', userEmail: 'lisa.p@email.com', busNumber: 'TX-1001', route: 'Dallas → Houston', travelDate: '2026-01-13', seats: 1, amount: 950, bookedAt: '2026-01-07' },
-    { id: 7, pnr: 'QB2026010907', status: 'Booked', userName: 'Tom H.', userEmail: 'tom.h@email.com', busNumber: 'TX-1002', route: 'Austin → San Antonio', travelDate: '2026-01-19', seats: 3, amount: 2700, bookedAt: '2026-01-07' },
-    { id: 8, pnr: 'QB2026010908', status: 'Booked', userName: 'Anna W.', userEmail: 'anna.w@email.com', busNumber: 'TX-1003', route: 'Houston → Dallas', travelDate: '2026-01-20', seats: 2, amount: 1900, bookedAt: '2026-01-07' },
-    { id: 9, pnr: 'QB2026010909', status: 'Booked', userName: 'Chris B.', userEmail: 'chris.b@email.com', busNumber: 'TX-1004', route: 'San Antonio → Austin', travelDate: '2026-01-21', seats: 5, amount: 4500, bookedAt: '2026-01-06' },
-    { id: 10, pnr: 'QB2026010910', status: 'Cancelled', userName: 'Jessica N.', userEmail: 'jessica.n@email.com', busNumber: 'TX-1005', route: 'Dallas → Austin', travelDate: '2026-01-12', seats: 2, amount: 2200, bookedAt: '2026-01-06' },
-    { id: 11, pnr: 'QB2026010911', status: 'Booked', userName: 'Robert G.', userEmail: 'robert.g@email.com', busNumber: 'TX-1001', route: 'Dallas → Houston', travelDate: '2026-01-22', seats: 1, amount: 950, bookedAt: '2026-01-06' },
-    { id: 12, pnr: 'QB2026010912', status: 'Booked', userName: 'Karen F.', userEmail: 'karen.f@email.com', busNumber: 'TX-1002', route: 'Austin → San Antonio', travelDate: '2026-01-23', seats: 2, amount: 1800, bookedAt: '2026-01-05' },
-  ];
 
+  const [allBookings,setAllBookings] = useState([])
+
+  useEffect(()=>{
+    fetchBookings()
+  },[])
+
+  const fetchBookings = async()=>{
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/ticket/admin/get`,{withCredentials:true})
+      setAllBookings(response.data.allticket)
+    } catch (error) {
+      console.error(error)
+    }
+  }
   const [searchPnr, setSearchPnr] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date_desc');
@@ -83,8 +83,9 @@ const ViewBookings = () => {
             className="px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
           >
             <option value="all">All Status</option>
-            <option value="Booked">Booked</option>
-            <option value="Cancelled">Cancelled</option>
+            <option value="current">Booked</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="expired">Expired</option>
           </select>
 
           {/* Sort */}
@@ -131,7 +132,7 @@ const ViewBookings = () => {
                   {/* User */}
                   <div>
                     <p className="text-xs text-slate-500">User</p>
-                    <p className="text-sm font-medium text-slate-700">{booking.userName}</p>
+                    <p className="text-sm font-medium text-slate-700">{booking.user}</p>
                   </div>
 
                   {/* Route */}
@@ -143,7 +144,7 @@ const ViewBookings = () => {
                   {/* Travel Date */}
                   <div>
                     <p className="text-xs text-slate-500">Travel Date</p>
-                    <p className="text-sm font-medium text-slate-700">{booking.travelDate}</p>
+                    <p className="text-sm font-medium text-slate-700">{booking.traveldate}</p>
                   </div>
                 </div>
 
@@ -175,7 +176,7 @@ const ViewBookings = () => {
                 <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   <div>
                     <p className="text-slate-500">Bus Number</p>
-                    <p className="font-medium text-slate-700">{booking.busNumber}</p>
+                    <p className="font-medium text-slate-700">{booking.busnumber}</p>
                   </div>
                   <div>
                     <p className="text-slate-500">Seats Booked</p>
@@ -183,11 +184,11 @@ const ViewBookings = () => {
                   </div>
                   <div>
                     <p className="text-slate-500">Booked On</p>
-                    <p className="font-medium text-slate-700">{booking.bookedAt}</p>
+                    <p className="font-medium text-slate-700">{booking.bookedon}</p>
                   </div>
                   <div>
                     <p className="text-slate-500">User Email</p>
-                    <p className="font-medium text-slate-700">{booking.userEmail}</p>
+                    <p className="font-medium text-slate-700">{booking.email}</p>
                   </div>
                 </div>
               </div>
