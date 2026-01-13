@@ -26,7 +26,7 @@ adminrouter
   .get(verifyAuth, verifyRole(["admin"]), getadminbyid);
 
 adminrouter
-  .route("/dashboard")
+  .route("/dashboard/home")
   .get(verifyAuth, verifyRole(["admin"]), adminDashboard);
 
 // route part

@@ -9,7 +9,6 @@ const BusList = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = localStorage.getItem('role')
-  console.log(role);
   const {bus,setbus} = useContext(BusContext)
   
   // const [bus, setBus] = useState([]);
@@ -32,7 +31,7 @@ const BusList = () => {
         
         // store API response
       
-        setbus(res.data.finalresponse)
+        setbus(res.data.buses)
       } catch (err) {
         console.error(err);
         toast.error(err.response?.data?.message || "Failed to fetch bus data");

@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } from 'lucide-react';
 import { UserContext } from '../context/UserContext';
 import axios from 'axios';
+import { BusContext } from '../context/BusContext';
 
 const Home = () => {
   const {isAuthenticated,user,role} = useContext(UserContext);
   
-  console.log(user);
-  
-  
+
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     source: '',
@@ -18,6 +17,7 @@ const Home = () => {
   });
   const [errors, setErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
+  const {bus,setbus} = useContext(BusContext)
 
   const popularCities = [
     'Surat','Bharuch','Vadodara','Ahmedabad'
@@ -49,6 +49,7 @@ const Home = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+console.log(formData.travelDate);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -61,8 +62,11 @@ const Home = () => {
     setIsSearching(false);
     // const res = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/user/search`,{from:formData.source,to:formData.destination},{withCredentials:true})
 
-    
-    
+    //  const res = await axios.post(
+    //       `${import.meta.env.VITE_BASE_URI}/api/user/search`,
+    //       { from:formData.source, to :formData.destination}
+    //     );
+  
     const searchParams = new URLSearchParams({
       source: formData.source,
       destination: formData.destination,
