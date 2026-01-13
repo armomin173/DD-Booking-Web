@@ -373,15 +373,24 @@ export const ticketUpdate = asynchandller(async (req, res) => {
     });
   }
 
-  const updatedTicket = await Ticket.findByIdAndUpdate(id, {
-    paymentstatus: "completed",
-  });
+  const updatedTicket = await Ticket.findByIdAndUpdate(
+    id,
+    {
+      paymentstatus: "completed",
+    },
+    { new: true }
+  );
   if (!updatedTicket) {
     return res.status(400).json({
       success: false,
       message: "Ticket not found",
     });
   }
+
+  await Seat.updateOne(
+    { _id: { $in: updatedTicket.seats } },
+    { $set: { status: "booked" } }
+  );
 
   return res.status(200).json({
     success: true,

@@ -31,7 +31,7 @@ ticketrouter
   .get(verifyAuth, verifyRole(["user"]), ticketgetByid);
 ticketrouter.route("/:id").put(verifyAuth, verifyRole(["user"]), ticketCancel);
 ticketrouter
-  .route("/update/:id")
+  .route("/update/payment/:id")
   .put(verifyAuth, verifyRole(["user"]), ticketUpdate);
 ticketrouter.route("/delete/:id").delete(ticketDelete);
 

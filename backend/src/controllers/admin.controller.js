@@ -87,13 +87,29 @@ export const createRoute = asynchandller(async (req, res) => {
     });
   }
 
-  await Route.create({
+  const newroute = await Route.create({
     stops: stops,
   });
 
+  const changestops = newroute.stops.map((stop, index) => {
+    if (index == stops.length - 1) {
+      stop.predistance = 0;
+      stop.pretime = 0;
+    } else {
+      stop.predistance = stops[index + 1].predistance;
+      stop.pretime = stops[index + 1].pretime;
+    }
+    return stop
+  });
+
+  const reverseroute = changestops.reverse()
+  await Route.create({
+    stops:reverseroute
+  })
+
   return res.status(200).json({
     success: true,
-    message: "Route create successfully",
+    message: "Route and reverse route create successfully",
   });
 });
 
