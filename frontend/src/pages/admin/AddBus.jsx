@@ -37,26 +37,23 @@ const AddBus = () => {
     amenities: [],
   });
 
-
   const [timeInputValue, setTimeInputValue] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const { route } = useContext(RouteContex);
-  const [id, setId] = useState()
+  const [id, setId] = useState();
 
   const apiRoutes = route?.routeInfo || [];
 
-console.log((apiRoutes));
+  console.log(apiRoutes);
 
   const routes = apiRoutes.map((r) => {
-
     return {
       id: r.id,
       name: r.stops.join(" → "),
     };
   });
-
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
 
@@ -82,8 +79,7 @@ console.log((apiRoutes));
 
     const busNumberRegex = /^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$/;
 
-    if (!formData.busName.trim())
-      newErrors.busName = "Bus name is required";
+    if (!formData.busName.trim()) newErrors.busName = "Bus name is required";
 
     if (!formData.busNumber.trim()) {
       newErrors.busNumber = "Bus number is required";
@@ -101,8 +97,7 @@ console.log((apiRoutes));
     if (!formData.basePrice || formData.basePrice <= 0)
       newErrors.basePrice = "Valid base price is required";
 
-    if (!formData.route)
-      newErrors.route = "Please select a route";
+    if (!formData.route) newErrors.route = "Please select a route";
 
     const seats = Number(formData.totalSeats);
     if (formData.busType === "") {
@@ -125,7 +120,6 @@ console.log((apiRoutes));
     return Object.keys(newErrors).length === 0;
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -133,9 +127,10 @@ console.log((apiRoutes));
 
     setIsSubmitting(true);
     setShowSuccess(false);
+    console.log("hello");
 
     try {
-      const res = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
         {
           name: formData.busName,
@@ -161,13 +156,12 @@ console.log((apiRoutes));
         route: "",
         amenities: [],
       });
-
     } catch (error) {
       console.error("Bus create error:", error);
 
       alert(
         error.response?.data?.message ||
-        "Failed to create bus. Please try again."
+          "Failed to create bus. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -176,7 +170,7 @@ console.log((apiRoutes));
   };
 
   const handleTimeChange = (e) => {
-    const time24 = e.target.value;          // "19:00"
+    const time24 = e.target.value; // "19:00"
     setTimeInputValue(time24);
 
     const time12 = convertTo12Hour(time24); // "7:00 PM"
@@ -189,7 +183,6 @@ console.log((apiRoutes));
       setErrors((prev) => ({ ...prev, departureTime: "" }));
     }
   };
-
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -230,8 +223,9 @@ console.log((apiRoutes));
             value={formData.busName}
             onChange={handleChange}
             placeholder="Enter bus name"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
-              }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+              errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
+            }`}
           />
           {errors.busName && (
             <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>
@@ -249,10 +243,11 @@ console.log((apiRoutes));
             value={formData.busNumber}
             onChange={handleChange}
             placeholder="e.g., TX-1234"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
-              ? "border-rose-300 bg-rose-50"
-              : "border-slate-300"
-              }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+              errors.busNumber
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
+            }`}
           />
           {errors.busNumber && (
             <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>
@@ -272,10 +267,11 @@ console.log((apiRoutes));
               onChange={handleChange}
               placeholder="e.g., 40"
               min="1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-                }`}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+                errors.totalSeats
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
+              }`}
             />
             {errors.totalSeats && (
               <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>
@@ -294,6 +290,7 @@ console.log((apiRoutes));
               {/* <option value="" disabled>
                 Select bus type
               </option> */}
+              <option value="">Select bus type</option>
               <option value="seating">Seating</option>
               <option value="sleeper">Sleeper</option>
             </select>
@@ -310,10 +307,11 @@ console.log((apiRoutes));
               type="time"
               value={timeInputValue}
               onChange={handleTimeChange}
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.departureTime
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-                }`}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+                errors.departureTime
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
+              }`}
             />
             {errors.departureTime && (
               <p className="mt-1 text-sm text-rose-600">
@@ -333,10 +331,11 @@ console.log((apiRoutes));
               placeholder="e.g., 2.5"
               min="0"
               step="0.1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.basePrice
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-                }`}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+                errors.basePrice
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-slate-300"
+              }`}
             />
             {errors.basePrice && (
               <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
@@ -353,8 +352,9 @@ console.log((apiRoutes));
             name="route"
             value={formData.route}
             onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
-              }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
+              errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
+            }`}
           >
             {routes.map((route, index) => (
               <option key={route.id || index} value={route.id}>
@@ -376,10 +376,11 @@ console.log((apiRoutes));
             {amenitiesList.map((amenity) => (
               <label
                 key={amenity}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
-                  ? "bg-sky-50 border-sky-300 text-sky-700"
-                  : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                  }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
+                  formData.amenities.includes(amenity)
+                    ? "bg-sky-50 border-sky-300 text-sky-700"
+                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                }`}
               >
                 <input
                   type="checkbox"

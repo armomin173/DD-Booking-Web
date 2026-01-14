@@ -70,9 +70,8 @@ const Payment = () => {
     setShowConfirmModal(false);
     setIsProcessing(true);
 
-    // Simulate payment processing
+
     setTimeout(() => {
-      // Random success/failure (80% success rate)
       const isSuccess = Math.random() > 0.2;
       setIsProcessing(false);
       setPaymentResult(isSuccess ? 'success' : 'failure');
