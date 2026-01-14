@@ -3,75 +3,48 @@ import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
-import { AllSeatContext } from "../context/AllSeatContext";
+// import { AllSeatContext } from "../context/AllSeatContext";
+import toast, { Toaster } from "react-hot-toast"
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
-
-  const { seatData, loadingSeats, setid } = useContext(AllSeatContext);
+  // const { seatData, loadingSeats, setid } = useContext(AllSeatContext);
   const [heldSeats, setHeldSeats] = useState([]);
-   const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const seatTimersRef = useRef({});
-
-  useEffect(() => {
-    setid(state.busId);
-  }, [state.busId]);
-
-  console.log(state);
   const date = searchParams.get("date");
-  //   const fetchSeats = async () => {
-  //     try {
-  //       const busId =  state.busId;
+  const [seatData, setSeatData] = useState([]);
+  const [loadingSeats, setLoadingSeats] = useState(true);
 
-  //       const res = await axios.get(
-  //         `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}`
-  //       );
-  //       // const result = await res.json();
 
-  //       /**
-  //        * Expected API response:
-  //        * result.data.totalSeats
-  //        * result.data.bookedSeats -> array
-  //        */
+  console.log(state.busId);
+  
+  useEffect(() => {
+    const fetchSeats = async () => {
+      try {
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,{withCredentials:true}
+        );
+        console.log(res.data.seats);
+        setSeatData(
+          res.data.seats.map(seat => ({
+            seatNo: seat.seatNo,
+            status: seat.status ,
+            seatId:seat._id
+          }))
+        );
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingSeats(false);
+      }
+    };
 
-  //       //     const totalSeats =
-  //       //       res.data.totalSeats || state.availableseat;
-
-  //       //     const bookedSeats =
-  //       //       res.data.bookedSeats || [];
-
-  //       //     const seats = Array.from(
-  //       //       { length: totalSeats },
-  //       //       (_, index) => {
-  //       //         const seatNo = index + 1;
-  //       //         return {
-  //       //           seatNo,
-  //       //           status: bookedSeats.includes(seatNo)
-  //       //             ? "Booked"
-  //       //             : "Available",
-  //       //         };
-  //       //       }
-  //       //     );
-
-  //       //     setSeatData(
-  //       // res.data.seats.map(seat => ({
-  //       //   seatNo: seat.seatNo,
-  //       //   status: seat.isBooked ? "Booked" : "Available"
-  //       // }))
-  //       // );
-  //     } catch (error) {
-  //       console.error("Failed to fetch seats:", error);
-  //     } finally {
-  //       setLoadingSeats(false);
-  //     }
-  //   };
-
-  //   fetchSeats();
-  // }, [busData.id, state.busId, state.availableseat]);
-
+    fetchSeats();
+  }, [state.busId]);
   useBeforeUnload(true);
   const getSeatByNo = (seatNo) => {
     return seatData.find((seat) => seat.seatNo === seatNo);
@@ -128,36 +101,6 @@ const SeatSelection = () => {
     price: Math.floor(state.price),
   };
 
-  // Mock seat data - dynamic based on bus type
-  // const generateMockSeats = (busType) => {
-  //   if (busType === 'Sleeper') {
-  //     // Sleeper: 2 left + 4 right (upper/lower) = 6 per row, ~5 rows = 30 seats
-  //     const seats = [];
-  //     for (let i = 1; i <= 30; i++) {
-  //       const bookedSeats = [2, 5, 8, 14, 19, 23, 27];
-  //       seats.push({
-  //         seatNo: i,
-  //         status: bookedSeats.includes(i) ? 'Booked' : 'Available'
-  //       });
-  //     }
-  //     return seats;
-  //   } else {
-  //     // Seating: 2 left + 3 right = 5 per row, ~8 rows = 40 seats
-  //     const seats = [];
-  //     for (let i = 1; i <= 40; i++) {
-  //       const bookedSeats = [3, 7, 12, 18, 23, 28, 33, 38];
-        // seats.push({
-        //   seatNo: i,
-        //   status: bookedSeats.includes(i) ? 'Booked' : 'Available'
-  //       });
-  //     }
-  //     return seats;
-  //   }
-  // };
-
-  // const [seatData] = useState(generateMockSeats(busData.type));
-console.log(state);
-
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState([
     {
@@ -170,7 +113,6 @@ console.log(state);
   const [seatLoading, setSeatLoading] = useState([]);
   const [selectedSeatIds, setSelectedSeatIds] = useState([]);
 
-  console.log(selectedSeatIds);
 
   const startSeatLoading = (seatNo) => {
     setSeatLoading((prev) => [...new Set([...prev, seatNo])]);
@@ -236,41 +178,15 @@ console.log(state);
     return seatData.find((s) => s.seatNo === seatNo)?.seatId;
   };
 
-  // const validatePassengers = () => {
-  //   const newErrors = {};
 
-  //   if (selectedSeats.length === 0) {
-  //     newErrors.general = "Please select at least one seat";
-  //     setErrors(newErrors);
-  //     return false;
-  //   }
-
-  //   selectedSeats.forEach((seat) => {
-  //     const passenger = passengers[seat];
-  //     if (!passenger.name.trim()) {
-  //       newErrors[`${seat}-name`] = "Name is required";
-  //     }
-  //     if (!passenger.age || passenger.age < 1 || passenger.age > 120) {
-  //       newErrors[`${seat}-age`] = "Valid age is required";
-  //     }
-  //     if (!passenger.gender) {
-  //       newErrors[`${seat}-gender`] = "Gender is required";
-  //     }
-  //   });
-
-  //   setErrors(newErrors);
-  //   return Object.keys(newErrors).length === 0;
-  // };
-
-  const handleProceedToPayment = () => {
+  const handleProceedToPayment = async () => {
     if (!role) {
       navigate("/login");
       return;
     }
 
-    // if (!validatePassengers()) return;
     const payload = {
-      busId: state.busId,
+      busid: state.busId,
       from: state.from,
       to: state.to,
       price: state.price,
@@ -278,28 +194,32 @@ console.log(state);
       passengers,
       ticketdate:date
     };
-    const res = axios.post(
+    const res = await axios.post(
       `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
       payload,
       { withCredentials: true }
     )
     console.log(res);
-
-     const bookingData = {
-       bus: busData,
-       selectedSeats: selectedSeats.sort((a, b) => a - b),
-       passengers: selectedSeats.map((seat) => ({
-         ...passengers[seat],
-         seatNumber: seat,
-       })),
-       totalAmount: selectedSeats.length * busData.price,
-     };
-     setPassengers({
-       name: "",
-       age: 0,
-       gender: "",
-     });
-     navigate("/payment", { state: { bookingData } });
+    
+    if(res.data.success === true){
+      const bookingData = {
+        bus: busData,
+        selectedSeats: selectedSeats.sort((a, b) => a - b),
+        passengers: selectedSeats.map((seat,inx) => ({
+          ...passengers[seat],
+          seatNumber: inx +1 ,
+        })),
+        totalAmount: selectedSeats.length * busData.price,
+      };
+      setPassengers({
+        name: "",
+        age: 0,
+        gender: "",
+      });
+      navigate("/payment", { state: { bookingData } });
+    }else{
+      toast("Something Is Wrong Please TryAgain!")
+    }
    
   };
   const getSeatStatus = (seatNo) => {
@@ -555,7 +475,6 @@ console.log(state);
     }
   };
 
-  // useEffect(() => {
   //   const handleUnload = () => {
   //     selectedSeats.forEach((seatNo) => {
   //       releaseSeatApi(seatNo);
@@ -587,6 +506,7 @@ console.log(state);
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <Toaster/>
       <h1 className="text-2xl font-bold text-foreground mb-2">Select Seats</h1>
       <p className="text-muted-foreground mb-6">
         {busData.operator} • {busData.from} → {busData.to} • {busData.date}
