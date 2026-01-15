@@ -9,6 +9,9 @@ const seatSchema = new mongoose.Schema(
     seatNo: {
       type: Number,
     },
+    selectedtime:{
+      type:Date
+    },
     status: {
       type: String,
       enum: ["booked", "hold", "available"],

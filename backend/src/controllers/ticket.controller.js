@@ -25,13 +25,23 @@ export const getallSeat = asynchandller(async (req, res) => {
     });
   }
 
-  const seats = await Seat.find({ bus: busid });
-  if (seats.length == 0) {
+  const allseats = await Seat.find({ bus: busid });
+  if (allseats.length == 0) {
     return res.status(400).json({
       success: false,
       message: "Seats not found",
     });
   }
+
+  const seats = await Promise.all(
+    allseats.map(async(seat)=>{
+      if(seat.status=='hold' && new Date() > seat.selectedtime){
+        const updatedseat = await Seat.findByIdAndUpdate(seat.id,{$set:{status:'available'}},{new:true})
+        return updatedseat
+      }
+      else return seat
+    })
+  )
 
   return res.status(200).json({
     success: true,
@@ -68,6 +78,7 @@ export const seatUpdate = asynchandller(async (req, res) => {
 
   if (seat.status == "available") {
     seat.status = "hold";
+    seat.selectedtime = new Date()
     await seat.save();
   } else if (seat.status == "hold") {
     seat.status = "available";
@@ -329,23 +340,14 @@ export const ticketCancel = asynchandller(async (req, res) => {
   const bus = await Bus.findById(ticket.bus).select("id departureTime");
 
   function normalizeDate(date) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate()+1);
   }
 
   const now = new Date();
   const today = normalizeDate(now);
   const ticketDate = normalizeDate(new Date(ticket.ticketdate));
-  const isSameDayOrPast = today <= ticketDate;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const [timePart, period] = bus.departureTime.split(" ");
-  let [hours, minutes] = timePart.split(":").map(Number);
-
-  if (period === "PM" && hours !== 12) hours += 12;
-  if (period === "AM" && hours === 12) hours = 0;
-
-  let departureMinutes = hours * 60 + minutes;
-
-  if (isSameDayOrPast && Math.abs(departureMinutes - nowMinutes) >= 120) {
+  const diffMinutes = (ticketDate - today) / (1000*60)
+  if (diffMinutes >= 120) {
     ticket.status = "cancelled";
     await ticket.save();
     const seats = ticket.seats;
