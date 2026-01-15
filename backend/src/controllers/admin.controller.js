@@ -671,3 +671,41 @@ export const getAllContactRequests = asynchandller(async (req, res) => {
   });
 });
 
+
+// MARK contact request as read
+export const markContactAsRead = asynchandller(async (req, res) => {
+  const { id } = req.params;
+
+  // safety check for ObjectId
+  if (!(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid contact request id",
+    });
+  }
+
+  const contact = await ContactUs.findById(id);
+
+  if (!contact) {
+    return res.status(404).json({
+      success: false,
+      message: "Contact request not found",
+    });
+  }
+
+  // already read → no unnecessary update
+  if (contact.isRead) {
+    return res.status(200).json({
+      success: true,
+      message: "Contact request already marked as read",
+    });
+  }
+
+  contact.isRead = true;
+  await contact.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "Contact request marked as read",
+  });
+});

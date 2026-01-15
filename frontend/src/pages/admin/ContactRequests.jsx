@@ -14,10 +14,10 @@ const ContactRequests = () => {
       try {
         setLoading(true);
         console.log("req");
-        
+
         const res = await axios.get(
           `${import.meta.env.VITE_BASE_URI}/api/admin/util/contact-us`,
-        
+
           { withCredentials: true }
         );
 
@@ -69,13 +69,36 @@ const ContactRequests = () => {
     return message.substring(0, maxLength).trim() + '...';
   };
 
-  const markAsRead = (id) => {
-    setRequests(prev =>
-      prev.map(req =>
-        req.id === id ? { ...req, isRead: true } : req
-      )
-    );
+  const markAsRead = async (id) => {
+    try {
+      const res = await axios.patch(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/util/contact-us/${id}/read`,
+        {},
+        { withCredentials: true }
+      );
+
+      if (res.data.success) {
+        setRequests(prev =>
+          prev.map(req =>
+            req.id === id ? { ...req, isRead: true } : req
+          )
+        );
+
+        toast.success(res.data.message || "Marked as read");
+      } else {
+        toast.error(res.data.message || "Failed to mark as read");
+      }
+
+    } catch (error) {
+      const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Unable to mark request as read";
+
+      toast.error(backendMessage);
+    }
   };
+
 
   const toggleExpand = (id) => {
     setExpandedId(expandedId === id ? null : id);
@@ -144,8 +167,8 @@ const ContactRequests = () => {
             <div
               key={request.id}
               className={`bg-white rounded-xl shadow-sm border transition-all ${request.isRead
-                  ? 'border-slate-200'
-                  : 'border-l-4 border-l-amber-500 border-slate-200'
+                ? 'border-slate-200'
+                : 'border-l-4 border-l-amber-500 border-slate-200'
                 }`}
             >
               {/* Card Header */}
