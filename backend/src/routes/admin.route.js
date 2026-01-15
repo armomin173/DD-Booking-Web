@@ -15,6 +15,7 @@ import {
   reverseRoute,
   updateBus,
   updateRoute,
+  getAllContactRequests,
 } from "../controllers/admin.controller.js";
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import { verifyRole } from "../middlewares/verifyRole.js";
@@ -62,5 +63,9 @@ adminrouter.route("/bus/").put(verifyAuth, verifyRole(["admin"]), updateBus);
 adminrouter
   .route("/bus/:id")
   .delete(verifyAuth, verifyRole(["admin"]), deleteBus);
+
+adminrouter
+  .route("/util/contact-us")
+  .get(verifyAuth, verifyRole(["admin"]), getAllContactRequests);
 
 export default adminrouter;

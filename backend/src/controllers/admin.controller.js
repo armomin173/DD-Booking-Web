@@ -5,6 +5,7 @@ import { Route } from "../models/route.model.js";
 import { Bus } from "../models/bus.model.js";
 import { Seat } from "../models/seat.model.js";
 import { Ticket } from "../models/ticket.model.js";
+import { ContactUs } from "../models/contactus.model.js";
 
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
@@ -657,3 +658,16 @@ export const adminDashboard = asynchandller(async (req, res) => {
     recentTickets,
   });
 });
+
+//contactUs page
+export const getAllContactRequests = asynchandller(async (req, res) => {
+  const contacts = await ContactUs.find({})
+    .sort({ createdAt: -1 }); // newest first
+
+  return res.status(200).json({
+    success: true,
+    message: "Contact requests fetched successfully",
+    contacts,
+  });
+});
+

@@ -1,56 +1,57 @@
 import { useState } from 'react';
 import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter } from 'lucide-react';
+import { useEffect } from "react";
+import axios from "axios";
+import { toast } from "react-hot-toast";
 
 const ContactRequests = () => {
   const [filter, setFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
-  const [requests, setRequests] = useState([
-    {
-      id: 1,
-      name: 'John Smith',
-      email: 'john.smith@email.com',
-      subject: 'Booking Issue',
-      message: 'I am having trouble completing my booking for the New York to Boston route. The payment page keeps timing out and I have tried multiple times. Can someone please help me resolve this issue? I need to travel this weekend and it\'s becoming urgent.',
-      submittedAt: '2025-01-13T10:30:00',
-      isRead: false
-    },
-    {
-      id: 2,
-      name: 'Sarah Johnson',
-      email: 'sarah.j@email.com',
-      subject: 'Refund Request',
-      message: 'I cancelled my booking yesterday and was told I would receive a refund within 5-7 business days. Can you confirm this? My booking ID was QB-2025-0891.',
-      submittedAt: '2025-01-12T15:45:00',
-      isRead: true
-    },
-    {
-      id: 3,
-      name: 'Michael Chen',
-      email: 'mchen@email.com',
-      subject: 'Bus Amenities Question',
-      message: 'I want to know if the premium buses on the LA to San Francisco route have WiFi and charging ports. Also, are there any refreshments provided during the journey?',
-      submittedAt: '2025-01-12T09:15:00',
-      isRead: false
-    },
-    {
-      id: 4,
-      name: 'Emily Davis',
-      email: 'emily.davis@email.com',
-      subject: 'Group Booking Inquiry',
-      message: 'We are planning a company trip and need to book seats for 25 people. Do you offer group discounts? What is the process for making a bulk reservation?',
-      submittedAt: '2025-01-11T14:20:00',
-      isRead: true
-    },
-    {
-      id: 5,
-      name: 'Robert Wilson',
-      email: 'r.wilson@email.com',
-      subject: 'Lost Item',
-      message: 'I left my laptop bag on the bus from Chicago to Detroit on January 10th. The bus departed at 2:00 PM. Please help me locate it. It\'s a black backpack with important work documents.',
-      submittedAt: '2025-01-11T08:00:00',
-      isRead: false
-    }
-  ]);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const fetchContactRequests = async () => {
+      try {
+        setLoading(true);
+        console.log("req");
+        
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/util/contact-us`,
+        
+          { withCredentials: true }
+        );
+
+        if (res.data.success) {
+          // 🔁 Map backend → frontend shape
+          const formattedRequests = res.data.contacts.map((item) => ({
+            id: item._id,
+            name: item.name,
+            email: item.email,
+            subject: item.subject,
+            message: item.message,
+            submittedAt: item.createdAt,
+            isRead: item.isRead,
+          }));
+
+          setRequests(formattedRequests);
+        } else {
+          toast.error(res.data.message || "Failed to fetch contact requests");
+        }
+
+      } catch (error) {
+        const backendMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Unable to load contact requests";
+
+        toast.error(backendMessage);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchContactRequests();
+  }, []);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -69,8 +70,8 @@ const ContactRequests = () => {
   };
 
   const markAsRead = (id) => {
-    setRequests(prev => 
-      prev.map(req => 
+    setRequests(prev =>
+      prev.map(req =>
         req.id === id ? { ...req, isRead: true } : req
       )
     );
@@ -142,20 +143,18 @@ const ContactRequests = () => {
           filteredRequests.map((request) => (
             <div
               key={request.id}
-              className={`bg-white rounded-xl shadow-sm border transition-all ${
-                request.isRead 
-                  ? 'border-slate-200' 
+              className={`bg-white rounded-xl shadow-sm border transition-all ${request.isRead
+                  ? 'border-slate-200'
                   : 'border-l-4 border-l-amber-500 border-slate-200'
-              }`}
+                }`}
             >
               {/* Card Header */}
               <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     {/* Read/Unread Icon */}
-                    <div className={`p-2 rounded-lg flex-shrink-0 ${
-                      request.isRead ? 'bg-slate-100' : 'bg-amber-50'
-                    }`}>
+                    <div className={`p-2 rounded-lg flex-shrink-0 ${request.isRead ? 'bg-slate-100' : 'bg-amber-50'
+                      }`}>
                       {request.isRead ? (
                         <MailOpen className="w-5 h-5 text-slate-400" />
                       ) : (
@@ -166,9 +165,8 @@ const ContactRequests = () => {
                     {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className={`font-semibold ${
-                          request.isRead ? 'text-slate-700' : 'text-slate-800'
-                        }`}>
+                        <h3 className={`font-semibold ${request.isRead ? 'text-slate-700' : 'text-slate-800'
+                          }`}>
                           {request.subject}
                         </h3>
                         {!request.isRead && (
