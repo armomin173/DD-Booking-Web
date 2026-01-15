@@ -390,7 +390,7 @@ export const ticketUpdate = asynchandller(async (req, res) => {
     });
   }
 
-  await Seat.updateOne(
+  await Seat.updateMany(
     { _id: { $in: updatedTicket.seats } },
     { $set: { status: "booked" } }
   );
@@ -417,7 +417,7 @@ export const ticketDelete = asynchandller(async (req, res) => {
       message: "Ticket not found",
     });
   }
-  await Seat.updateOne(
+  await Seat.updateMany(
     { _id: { $in: ticket.seats } },
     { $set: { status: "available" } }
   );

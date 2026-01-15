@@ -424,7 +424,7 @@ const AddRoute = () => {
                         }
                         placeholder="0"
                         min="0"
-                        step="0.5"
+                        step="0.1"
                         disabled={index === 0 ? true : false}
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
                           index === 0

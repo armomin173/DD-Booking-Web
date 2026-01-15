@@ -192,7 +192,7 @@ const SeatSelection = () => {
       busid: state.busId,
       from: state.from,
       to: state.to,
-      price: state.price,
+      price: state.price * selectedSeatIds.length,
       seats: selectedSeatIds,
       passengers,
       ticketdate: date
