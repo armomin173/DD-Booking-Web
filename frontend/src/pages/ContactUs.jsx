@@ -1,25 +1,27 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ChevronDown, ChevronUp, Mail, Phone, MapPin, Clock, Facebook, Twitter, Instagram, Linkedin, Send, CheckCircle } from 'lucide-react';
+import { toast } from "react-hot-toast";
+import axios from "axios";
 
 const ContactUs = () => {
-const userData = sessionStorage.getItem("user");
-const adminData = sessionStorage.getItem("admin");
+  const userData = sessionStorage.getItem("user");
+  const adminData = sessionStorage.getItem("admin");
 
-const profile = userData
-  ? JSON.parse(userData)
-  : adminData
-  ? JSON.parse(adminData)
-  : null;
+  const profile = userData
+    ? JSON.parse(userData)
+    : adminData
+      ? JSON.parse(adminData)
+      : null;
 
-const isAuthenticated = !!profile;
+  const isAuthenticated = !!profile;
 
-const [formData, setFormData] = useState({
-  name: isAuthenticated ? profile?.name || "" : "",
-  email: isAuthenticated ? profile?.email || "" : "",
-  subject: "",
-  message: "",
-});
+  const [formData, setFormData] = useState({
+    name: isAuthenticated ? profile?.name || "" : "",
+    email: isAuthenticated ? profile?.email || "" : "",
+    subject: "",
+    message: "",
+  });
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,27 +73,27 @@ const [formData, setFormData] = useState({
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
     }
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
-    
+
     if (!formData.subject.trim()) {
       newErrors.subject = 'Subject is required';
     }
-    
+
     if (!formData.message.trim()) {
       newErrors.message = 'Message is required';
     } else if (formData.message.trim().length < 10) {
       newErrors.message = 'Message must be at least 10 characters';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -106,23 +108,65 @@ const [formData, setFormData] = useState({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
-    
+
     setIsSubmitting(true);
-    
+
     // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
+    // await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/user/contact-us`,
+        {
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+        },
+        { withCredentials: true }
+      );
+
+      // ✅ SUCCESS RESPONSE
+      if (res.data.success === true) {
+        setShowSuccess(true);
+
+        setFormData({
+          name: isAuthenticated ? profile?.name || "" : "",
+          email: isAuthenticated ? profile?.email || "" : "",
+          subject: "",
+          message: "",
+        });
+
+        setTimeout(() => setShowSuccess(false), 5000);
+      } else {
+        // ❌ Backend returned success=false with 200
+        toast.error(res.data.message || "Failed to send message");
+      }
+
+    } catch (error) {
+      // ❌ REAL backend error (4xx / 5xx)
+      const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Something went wrong. Please try again.";
+
+      toast.error(backendMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+
+
     setIsSubmitting(false);
     setShowSuccess(true);
     setFormData({
-      name: isAuthenticated ? user?.name || '' : '',
-      email: isAuthenticated ? user?.email || '' : '',
+      name: isAuthenticated ? profile?.name || '' : '',
+      email: isAuthenticated ? profile?.email || '' : '',
       subject: '',
       message: ''
     });
-    
+
     setTimeout(() => setShowSuccess(false), 5000);
   };
 
@@ -149,7 +193,7 @@ const [formData, setFormData] = useState({
             {/* Contact Information */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <h2 className="text-2xl font-bold text-slate-800 mb-6">Get in Touch</h2>
-              
+
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-sky-50 rounded-lg">
@@ -160,7 +204,7 @@ const [formData, setFormData] = useState({
                     <p className="text-slate-800 font-medium">{contactInfo.email}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-sky-50 rounded-lg">
                     <Phone className="w-5 h-5 text-sky-600" />
@@ -170,7 +214,7 @@ const [formData, setFormData] = useState({
                     <p className="text-slate-800 font-medium">{contactInfo.phone}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-sky-50 rounded-lg">
                     <MapPin className="w-5 h-5 text-sky-600" />
@@ -180,7 +224,7 @@ const [formData, setFormData] = useState({
                     <p className="text-slate-800 font-medium">{contactInfo.address}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-sky-50 rounded-lg">
                     <Clock className="w-5 h-5 text-sky-600" />
@@ -213,7 +257,7 @@ const [formData, setFormData] = useState({
             {/* FAQ Section */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <h2 className="text-2xl font-bold text-slate-800 mb-6">Frequently Asked Questions</h2>
-              
+
               <div className="space-y-3">
                 {faqs.map((faq) => (
                   <div
@@ -245,14 +289,14 @@ const [formData, setFormData] = useState({
           {/* Right Column - Contact Form */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 lg:p-8 h-fit lg:sticky lg:top-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Send us a Message</h2>
-            
+
             {showSuccess && (
               <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
                 <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                 <p className="text-emerald-700">Thank you! Your message has been sent successfully.</p>
               </div>
             )}
-            
+
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">
@@ -264,9 +308,8 @@ const [formData, setFormData] = useState({
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Enter your name"
-                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${
-                    errors.name ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${errors.name ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                    }`}
                 />
                 {errors.name && <p className="mt-1 text-sm text-rose-600">{errors.name}</p>}
               </div>
@@ -281,9 +324,8 @@ const [formData, setFormData] = useState({
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter your email"
-                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${
-                    errors.email ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${errors.email ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                    }`}
                 />
                 {errors.email && <p className="mt-1 text-sm text-rose-600">{errors.email}</p>}
               </div>
@@ -298,9 +340,8 @@ const [formData, setFormData] = useState({
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="What is this about?"
-                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${
-                    errors.subject ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors ${errors.subject ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                    }`}
                 />
                 {errors.subject && <p className="mt-1 text-sm text-rose-600">{errors.subject}</p>}
               </div>
@@ -315,9 +356,8 @@ const [formData, setFormData] = useState({
                   onChange={handleChange}
                   rows={5}
                   placeholder="Write your message here..."
-                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors resize-none ${
-                    errors.message ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors resize-none ${errors.message ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                    }`}
                 />
                 {errors.message && <p className="mt-1 text-sm text-rose-600">{errors.message}</p>}
               </div>
