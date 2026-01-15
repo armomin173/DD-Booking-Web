@@ -17,7 +17,6 @@ const MyBookings = () => {
     try {
       const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/ticket/user/get`,{withCredentials:true})
       setBookings(response.data.allticket)
-      console.log(response.data.allticket)
     } catch (error) {
       console.error(error)
     }
@@ -101,11 +100,7 @@ const MyBookings = () => {
   };
 
   const handleCancelTicket = (booking) => {
-    setProcessingId(booking.id);
-    setTimeout(() => {
-      setProcessingId(null);
       navigate('/booking-cancellation', { state: { booking } });
-    }, 300);
   };
 
   if (bookings.length === 0) {

@@ -1,5 +1,6 @@
 import { Route } from "../models/route.model.js";
 import { User } from "../models/user.model.js";
+import { ContactUs } from "../models/contactus.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import bcrypt from "bcrypt";
@@ -203,5 +204,46 @@ export const searchBus = asynchandller(async (req, res) => {
     success: true,
     message: "Fetch buses successfully",
     buses,
+  });
+});
+
+// contactUS
+export const createContactUs = asynchandller(async (req, res) => {
+  const { name, email, subject, message } = req.body;
+
+  // basic validation (matches frontend rules)
+  if ([name, email, subject, message].some((field) => !field?.trim())) {
+    return res.status(400).json({
+      success: false,
+      message: "All fields are required",
+    });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid email address",
+    });
+  }
+
+  if (message.trim().length < 10) {
+    return res.status(400).json({
+      success: false,
+      message: "Message must be at least 10 characters",
+    });
+  }
+
+  await ContactUs.create({
+    name: name.trim(),
+    email: email.toLowerCase().trim(),
+    subject: subject.trim(),
+    message: message.trim(),
+    // isRead defaults to false
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Message sent successfully",
   });
 });

@@ -73,7 +73,6 @@ const Register = () => {
         formData,
         { withCredentials: true }
       );
-      console.log(res);
 
       if (res) {
         const user = res.data.user;
@@ -86,7 +85,7 @@ const Register = () => {
         sessionStorage.setItem("role", role);
 
         toast.success("Registration successful 🎉");
-        navigate("/");
+        navigate("/login");
       } else {
         toast.error(res?.data?.message || "Registration failed");
       }

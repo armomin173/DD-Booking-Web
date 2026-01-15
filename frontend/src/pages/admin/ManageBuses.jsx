@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { BusContext } from "../../context/BusContext";
 import axios from "axios";
-import { RouteContex } from "../../context/RouteContex";
 
 const ManageBuses = () => {
   const [allBuses, setallBuses] = useState({ busInfo: [] });
@@ -23,7 +22,6 @@ const ManageBuses = () => {
           withCredentials: true,
         })
         .then((res) => {
-          console.log(res);
           setallBuses(res.data);
         })
         .catch((err) => {
@@ -50,7 +48,6 @@ const ManageBuses = () => {
     }));
   }, [allBuses]);
 
-  console.log(initialBuses);
 
 
 
@@ -67,10 +64,26 @@ const ManageBuses = () => {
 const [editMode, setEditMode] = useState(null); // 'edit' | 'reverse'
 
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
-  const { route } = useContext(RouteContex);
+  const [route, setroute] = useState({})
+
+
+  useEffect(() => {
+       const featchRoute = async ()=>{
+        await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,{withCredentials:true})
+        .then((res)=>{
+          if(res.data.success === true){
+            setroute(res.data)
+          }
+        })
+        .catch((err)=>{
+        console.log(err);
+        })
+       }
+       featchRoute()
+      }, [])
+      
   const apiRoutes = route?.routeInfo || [];
 
-  console.log((apiRoutes));
 
   const routes = apiRoutes.map((r) => {
 
@@ -181,8 +194,6 @@ const handleReverseRoute = (bus) => {
   }));
 };
 
-
-  console.log(editForm);
 const handleSave = async () => {
   if (!editingBus) return;
 

@@ -3,15 +3,13 @@ import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
-// import { AllSeatContext } from "../context/AllSeatContext";
-import toast, { Toaster } from "react-hot-toast"
+import toast, { Toaster } from "react-hot-toast";
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
-  // const { seatData, loadingSeats, setid } = useContext(AllSeatContext);
   const [heldSeats, setHeldSeats] = useState([]);
   const [searchParams] = useSearchParams();
   const seatTimersRef = useRef({});
@@ -19,21 +17,19 @@ const SeatSelection = () => {
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
 
-
-  console.log(state.busId);
-  
   useEffect(() => {
     const fetchSeats = async () => {
       try {
         const res = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,{withCredentials:true}
+          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,
+          { withCredentials: true }
         );
-        console.log(res.data.seats);
+
         setSeatData(
-          res.data.seats.map(seat => ({
+          res.data.seats.map((seat) => ({
             seatNo: seat.seatNo,
-            status: seat.status ,
-            seatId:seat._id
+            status: seat.status,
+            seatId: seat._id
           }))
         );
       } catch (err) {
@@ -58,7 +54,7 @@ const SeatSelection = () => {
       setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
 
       delete seatTimersRef.current[seatNo];
-    }, 60 * 2000);
+    }, 3 * 60 * 2000);
   };
 
   const stopReleaseTimer = (seatNo) => {
@@ -102,17 +98,10 @@ const SeatSelection = () => {
   };
 
   const [selectedSeats, setSelectedSeats] = useState([]);
-  const [passengers, setPassengers] = useState([
-    {
-      name: "",
-      age: 0,
-      gender: "",
-    },
-  ]);
+  const [passengers, setPassengers] = useState([]);
   const [errors, setErrors] = useState({});
   const [seatLoading, setSeatLoading] = useState([]);
   const [selectedSeatIds, setSelectedSeatIds] = useState([]);
-
 
   const startSeatLoading = (seatNo) => {
     setSeatLoading((prev) => [...new Set([...prev, seatNo])]);
@@ -123,7 +112,22 @@ const SeatSelection = () => {
   };
 
   const isSeatLoading = (seatNo) => seatLoading.includes(seatNo);
+  useEffect(() => {
+    setPassengers((prev) => {
+      const updated = [...prev];
 
+      // add missing passenger objects
+      while (updated.length < selectedSeats.length) {
+        updated.push({ name: "", age: "", gender: "" });
+      }
+
+      // remove extra passenger objects
+      return updated.slice(0, selectedSeats.length);
+    });
+  }, [selectedSeats]);
+
+
+  
   const handleSeatClick = async (seatNo) => {
     const status = getSeatStatus(seatNo);
     const seatId = getSeatIdBySeatNo(seatNo);
@@ -178,7 +182,6 @@ const SeatSelection = () => {
     return seatData.find((s) => s.seatNo === seatNo)?.seatId;
   };
 
-
   const handleProceedToPayment = async () => {
     if (!role) {
       navigate("/login");
@@ -192,22 +195,22 @@ const SeatSelection = () => {
       price: state.price,
       seats: selectedSeatIds,
       passengers,
-      ticketdate:date
+      ticketdate: date
     };
     const res = await axios.post(
       `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
       payload,
       { withCredentials: true }
-    )
-    console.log(res);
-    
-    if(res.data.success === true){
+    );
+
+    if (res.data.success === true) {
       const bookingData = {
         bus: busData,
+        ticket: res.data.ticket,
         selectedSeats: selectedSeats.sort((a, b) => a - b),
-        passengers: selectedSeats.map((seat,inx) => ({
-          ...passengers[seat],
-          seatNumber: inx +1 ,
+        passengers: passengers.map((p, inx) => ({
+          ...p,
+          seatNumber: selectedSeats[inx],
         })),
         totalAmount: selectedSeats.length * busData.price,
       };
@@ -217,10 +220,10 @@ const SeatSelection = () => {
         gender: "",
       });
       navigate("/payment", { state: { bookingData } });
-    }else{
+    } else {
       toast("Something Is Wrong Please TryAgain!")
     }
-   
+
   };
   const getSeatStatus = (seatNo) => {
     const seat = seatData.find((s) => s.seatNo === seatNo);
@@ -253,10 +256,10 @@ const SeatSelection = () => {
       status === "booked"
         ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
         : status === "hold"
-          ? "bg-primary text-white cursor-not-allowed"
-          : isSelected
-            ? "bg-primary text-primary-foreground shadow-button"
-            : "bg-card border-2 border-border hover:border-primary cursor-pointer";
+        ? "bg-primary text-white cursor-not-allowed"
+        : isSelected
+        ? "bg-primary text-primary-foreground shadow-button"
+        : "bg-card border-2 border-border hover:border-primary cursor-pointer";
 
     const Icon = type === "sleeper" ? BedDouble : Armchair;
     return (
@@ -440,15 +443,12 @@ const SeatSelection = () => {
     try {
       const busId = state?.busId;
       const seat = getSeatByNo(seatNo);
-      console.log(seatNo);
-      console.log(busId);
 
       const res = await axios.put(
         `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
         {},
         { withCredentials: true }
       );
-      console.log(res);
 
       return res.data; // success response
     } catch (error) {
@@ -506,7 +506,7 @@ const SeatSelection = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Toaster/>
+      <Toaster />
       <h1 className="text-2xl font-bold text-foreground mb-2">Select Seats</h1>
       <p className="text-muted-foreground mb-6">
         {busData.operator} • {busData.from} → {busData.to} • {busData.date}
@@ -620,10 +620,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-name`]
                                 ? "border-destructive"
                                 : "border-border"
-                              }`}
+                            }`}
                             placeholder="Full Name"
                           />
                           {errors[`${seat}-name`] && (
@@ -648,10 +649,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-age`]
                                 ? "border-destructive"
                                 : "border-border"
-                              }`}
+                            }`}
                             placeholder="Age"
                           />
                           {errors[`${seat}-age`] && (
@@ -673,10 +675,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-gender`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-gender`]
                                 ? "border-destructive"
                                 : "border-border"
-                              }`}
+                            }`}
                           >
                             <option value="">Select</option>
                             <option value="male">Male</option>

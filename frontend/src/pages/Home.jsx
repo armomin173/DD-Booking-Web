@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } from 'lucide-react';
 import { UserContext } from '../context/UserContext';
@@ -18,11 +18,24 @@ const Home = () => {
   const [errors, setErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
   const {bus,setbus} = useContext(BusContext)
+  const [popularCities, setpopularCities] = useState([])
 
-  const popularCities = [
-    'Surat','Bharuch','Vadodara','Ahmedabad'
-  ];
-
+ 
+   useEffect(()=>{
+    fetchTIcket()
+  },[])
+ 
+  const fetchTIcket = async () => {
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/stops`,
+        { withCredentials: true }
+      );
+      setpopularCities(response.data.allstops)
+    } catch (error) {
+      console.error(error);
+    }
+  };
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -49,12 +62,9 @@ const Home = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-console.log(formData.travelDate);
-
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-     console.log(formData.source);
      
     setIsSearching(true);
     // Simulate API call delay

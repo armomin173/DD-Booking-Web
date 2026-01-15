@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import toast, { Toaster } from "react-hot-toast";
 import {
   ArrowLeft,
   Bus,
@@ -14,10 +15,10 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  X
-} from 'lucide-react';
+  X,
+} from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
-
+import axios from "axios";
 
 const Payment = () => {
   const navigate = useNavigate();
@@ -27,27 +28,30 @@ const Payment = () => {
 
   const bookingData = location.state?.bookingData || {
     bus: {
-      busNumber: 'QB-1234',
-      type: 'Seating',
-      from: 'Mumbai',
-      to: 'Pune',
-      departure: '06:00 AM',
-      arrival: '10:00 AM',
+      busNumber: "QB-1234",
+      type: "Seating",
+      from: "Mumbai",
+      to: "Pune",
+      departure: "06:00 AM",
+      arrival: "10:00 AM",
       date: new Date().toLocaleDateString(),
-      price: 450
+      price: 450,
     },
     selectedSeats: [1, 2],
     passengers: [
-      { name: 'John Doe', age: 28, gender: 'Male', seatNumber: 1 },
-      { name: 'Jane Doe', age: 26, gender: 'Female', seatNumber: 2 }
+      { name: "John Doe", age: 28, gender: "Male", seatNumber: 1 },
+      { name: "Jane Doe", age: 26, gender: "Female", seatNumber: 2 },
     ],
-    totalAmount: 900
+    totalAmount: 900,
   };
 
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [paymentResult, setPaymentResult] = useState(null); // 'success' | 'failure' | null
+  const [updatedTicket, setupdatedTicket] = useState([])
+  const expiryTimerRef = useRef(null);
+  const isPaymentCompletedRef = useRef(false);
 
   const baseFare = bookingData.totalAmount;
   const taxes = Math.round(baseFare * 0.05);
@@ -55,10 +59,30 @@ const Payment = () => {
   const totalPayable = baseFare + taxes + convenienceFee;
 
   const paymentMethods = [
-    { id: 'upi', name: 'UPI', icon: Smartphone, description: 'Google Pay, PhonePe, Paytm' },
-    { id: 'debit', name: 'Debit Card', icon: CreditCard, description: 'Visa, Mastercard, RuPay' },
-    { id: 'credit', name: 'Credit Card', icon: CreditCard, description: 'Visa, Mastercard, Amex' },
-    { id: 'netbanking', name: 'Net Banking', icon: Building2, description: 'All major banks supported' }
+    {
+      id: "upi",
+      name: "UPI",
+      icon: Smartphone,
+      description: "Google Pay, PhonePe, Paytm",
+    },
+    {
+      id: "debit",
+      name: "Debit Card",
+      icon: CreditCard,
+      description: "Visa, Mastercard, RuPay",
+    },
+    {
+      id: "credit",
+      name: "Credit Card",
+      icon: CreditCard,
+      description: "Visa, Mastercard, Amex",
+    },
+    {
+      id: "netbanking",
+      name: "Net Banking",
+      icon: Building2,
+      description: "All major banks supported",
+    },
   ];
 
   const handlePaymentClick = () => {
@@ -66,34 +90,76 @@ const Payment = () => {
     setShowConfirmModal(true);
   };
 
-  const handleConfirmPayment = () => {
-    setShowConfirmModal(false);
-    setIsProcessing(true);
+  useEffect(() => {
+  if (!bookingData?.ticket?._id) return;
+
+  expiryTimerRef.current = setTimeout(async () => {
+    if (isPaymentCompletedRef.current) return;
+
+    try {
+      await axios.delete(
+        `${import.meta.env.VITE_BASE_URI}/api/ticket/delete/${bookingData.ticket._id}`,
+        { withCredentials: true }
+      );
+
+      toast.error("Payment time expired. Ticket cancelled.");
+
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Auto delete failed", error);
+    }
+  }, 2 * 60 * 1000); // 2 minutes
+
+  return () => clearTimeout(expiryTimerRef.current);
+}, []);
 
 
-    setTimeout(() => {
-      const isSuccess = Math.random() > 0.2;
-      setIsProcessing(false);
-      setPaymentResult(isSuccess ? 'success' : 'failure');
-    }, 2000);
-  };
+ const handleConfirmPayment = async () => {
+  setShowConfirmModal(false);
+  setIsProcessing(true);
+
+  try {
+    const res = await axios.put(
+      `${import.meta.env.VITE_BASE_URI}/api/ticket/update/payment/${bookingData.ticket._id}`,
+      {},
+      { withCredentials: true }
+    );
+
+    if (res.data.success) {
+      isPaymentCompletedRef.current = true;
+      clearTimeout(expiryTimerRef.current);
+
+      setupdatedTicket(res.data.updatedTicket);
+      setPaymentResult("success");
+    } else {
+      setPaymentResult("failure");
+    }
+  } catch (error) {
+    toast.error("Payment failed",error.message);
+    setPaymentResult("failure");
+  } finally {
+    setIsProcessing(false);
+  }
+};
 
   const handleSuccessRedirect = () => {
     const confirmationData = {
-      pnr: `PNR${Date.now().toString().slice(-8)}`,
-      status: 'Booked',
-      bookingDate: new Date().toLocaleString(),
+      pnr: `PNR${updatedTicket.pnr}`,
+      status: "Booked",
+      bookingDate: updatedTicket.ticketdate,
       bus: bookingData.bus,
-      passengers: bookingData.passengers,
-      totalAmount: totalPayable,
-      paymentStatus: 'Paid'
+      passengers: updatedTicket.passengers,
+      totalAmount: updatedTicket.totalamount,
+      paymentStatus: "Paid",
     };
-    navigate('/booking-confirmation', { state: { booking: confirmationData } });
+    navigate("/booking-confirmation", { state: { booking: bookingData.ticket._id } });
   };
+ 
+  
 
   const handleRetryPayment = () => {
     setPaymentResult(null);
-    setSelectedPaymentMethod('');
+    setSelectedPaymentMethod("");
   };
 
   const handleBackToSeats = () => {
@@ -103,6 +169,7 @@ const Payment = () => {
   return (
     <div className="min-h-screen bg-muted/30">
       {/* Header */}
+      <Toaster />
       <div className="bg-card border-b border-border">
         <div className="container mx-auto px-4 py-4">
           <button
@@ -116,7 +183,9 @@ const Payment = () => {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground mb-6">Complete Payment</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-6">
+          Complete Payment
+        </h1>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Left Section - Trip & Passenger Details */}
@@ -135,8 +204,12 @@ const Payment = () => {
                       <Bus className="h-4 w-4 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Bus Number</p>
-                      <p className="font-medium text-foreground">{bookingData.bus.busNumber}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Bus Number
+                      </p>
+                      <p className="font-medium text-foreground">
+                        {bookingData.bus.busNumber}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -145,7 +218,9 @@ const Payment = () => {
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Bus Type</p>
-                      <p className="font-medium text-foreground">{bookingData.bus.type}</p>
+                      <p className="font-medium text-foreground">
+                        {bookingData.bus.type}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -157,7 +232,9 @@ const Payment = () => {
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Route</p>
-                      <p className="font-medium text-foreground">{bookingData.bus.from} → {bookingData.bus.to}</p>
+                      <p className="font-medium text-foreground">
+                        {bookingData.bus.from} → {bookingData.bus.to}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -165,8 +242,12 @@ const Payment = () => {
                       <Calendar className="h-4 w-4 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Travel Date</p>
-                      <p className="font-medium text-foreground">{bookingData.bus.date}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Travel Date
+                      </p>
+                      <p className="font-medium text-foreground">
+                        {bookingData.bus.date}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -175,7 +256,10 @@ const Payment = () => {
               <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
                 <Clock className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-foreground">
-                  Departure: <span className="font-medium">{bookingData.bus.departure}</span>
+                  Departure:{" "}
+                  <span className="font-medium">
+                    {bookingData.bus.departure}
+                  </span>
                 </span>
               </div>
             </div>
@@ -190,8 +274,11 @@ const Payment = () => {
               <div className="mb-4">
                 <p className="text-sm text-muted-foreground">Selected Seats</p>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {bookingData.selectedSeats.map(seat => (
-                    <span key={seat} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">
+                  {bookingData.selectedSeats.map((seat) => (
+                    <span
+                      key={seat}
+                      className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium"
+                    >
                       Seat {seat}
                     </span>
                   ))}
@@ -200,17 +287,26 @@ const Payment = () => {
 
               <div className="space-y-3">
                 {bookingData.passengers.map((passenger, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                         <User className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{passenger.name}</p>
-                        <p className="text-xs text-muted-foreground">{passenger.age} yrs • {passenger.gender}</p>
+                        <p className="font-medium text-foreground">
+                          {passenger.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {passenger.age} yrs • {passenger.gender}
+                        </p>
                       </div>
                     </div>
-                    <span className="text-sm text-muted-foreground">Seat {passenger.seatNumber}</span>
+                    <span className="text-sm text-muted-foreground">
+                      Seat {passenger.seatNumber}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -232,19 +328,29 @@ const Payment = () => {
                     <button
                       key={method.id}
                       onClick={() => setSelectedPaymentMethod(method.id)}
-                      className={`p-4 rounded-xl border-2 text-left transition-all ${isSelected
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:border-primary/50'
-                        }`}
+                      className={`p-4 rounded-xl border-2 text-left transition-all ${
+                        isSelected
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/50"
+                      }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                          }`}>
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                            isSelected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
                           <Icon className="h-5 w-5" />
                         </div>
                         <div>
-                          <p className="font-medium text-foreground">{method.name}</p>
-                          <p className="text-xs text-muted-foreground">{method.description}</p>
+                          <p className="font-medium text-foreground">
+                            {method.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {method.description}
+                          </p>
                         </div>
                       </div>
                     </button>
@@ -257,15 +363,21 @@ const Payment = () => {
           {/* Right Section - Amount Summary */}
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl shadow-card p-6 sticky top-8">
-              <h2 className="text-lg font-semibold text-foreground mb-4">Amount Summary</h2>
+              <h2 className="text-lg font-semibold text-foreground mb-4">
+                Amount Summary
+              </h2>
 
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Base Fare ({bookingData.selectedSeats.length} seats)</span>
+                  <span className="text-muted-foreground">
+                    Base Fare ({bookingData.selectedSeats.length} seats)
+                  </span>
                   <span className="text-foreground">₹{baseFare}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Taxes & GST (5%)</span>
+                  <span className="text-muted-foreground">
+                    Taxes & GST (5%)
+                  </span>
                   <span className="text-foreground">₹{taxes}</span>
                 </div>
                 <div className="flex justify-between text-sm">
@@ -276,8 +388,12 @@ const Payment = () => {
 
               <div className="border-t border-border pt-4 mb-6">
                 <div className="flex justify-between">
-                  <span className="text-foreground font-semibold">Total Payable</span>
-                  <span className="text-xl font-bold text-primary">₹{totalPayable}</span>
+                  <span className="text-foreground font-semibold">
+                    Total Payable
+                  </span>
+                  <span className="text-xl font-bold text-primary">
+                    ₹{totalPayable}
+                  </span>
                 </div>
               </div>
 
@@ -313,17 +429,29 @@ const Payment = () => {
                 <AlertTriangle className="h-6 w-6 text-amber-600" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-foreground">Confirm Payment</h3>
-                <p className="text-sm text-muted-foreground">Please verify before proceeding</p>
+                <h3 className="text-lg font-semibold text-foreground">
+                  Confirm Payment
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Please verify before proceeding
+                </p>
               </div>
             </div>
 
             <div className="bg-muted/30 rounded-lg p-4 mb-6">
               <p className="text-center text-foreground">
-                Proceed to pay <span className="text-xl font-bold text-primary">₹{totalPayable}</span>?
+                Proceed to pay{" "}
+                <span className="text-xl font-bold text-primary">
+                  ₹{totalPayable}
+                </span>
+                ?
               </p>
               <p className="text-center text-sm text-muted-foreground mt-2">
-                via {paymentMethods.find(m => m.id === selectedPaymentMethod)?.name}
+                via{" "}
+                {
+                  paymentMethods.find((m) => m.id === selectedPaymentMethod)
+                    ?.name
+                }
               </p>
             </div>
 
@@ -349,14 +477,17 @@ const Payment = () => {
       {paymentResult && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-card rounded-2xl shadow-xl max-w-md w-full p-6 text-center">
-            {paymentResult === 'success' ? (
+            {paymentResult === "success" ? (
               <>
                 <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                   <CheckCircle className="h-8 w-8 text-green-600" />
                 </div>
-                <h3 className="text-xl font-semibold text-foreground mb-2">Payment Successful!</h3>
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  Payment Successful!
+                </h3>
                 <p className="text-muted-foreground mb-6">
-                  Your booking has been confirmed. You will receive a confirmation shortly.
+                  Your booking has been confirmed. You will receive a
+                  confirmation shortly.
                 </p>
                 <button
                   onClick={handleSuccessRedirect}
@@ -370,9 +501,12 @@ const Payment = () => {
                 <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
                   <XCircle className="h-8 w-8 text-red-600" />
                 </div>
-                <h3 className="text-xl font-semibold text-foreground mb-2">Payment Failed</h3>
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  Payment Failed
+                </h3>
                 <p className="text-muted-foreground mb-6">
-                  We couldn't process your payment. Please try again or use a different payment method.
+                  We couldn't process your payment. Please try again or use a
+                  different payment method.
                 </p>
                 <div className="flex gap-3">
                   <button
