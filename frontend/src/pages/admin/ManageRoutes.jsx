@@ -1,22 +1,39 @@
-import { useContext, useState } from 'react';
-import {  useNavigate } from 'react-router-dom';
-import { Route, Pencil, Trash2, Check, X, MapPin } from 'lucide-react';
-import { RouteContex } from '../../context/RouteContex';
+import { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Route, Pencil, Trash2, Check, X, MapPin } from "lucide-react";
+
+import axios from "axios";
 
 const ManageRoutes = () => {
   const navigate = useNavigate();
-  const {route} = useContext(RouteContex)
+  const [route, setroute] = useState({});
 
-  console.log(route.routeInfo)
-  
- const routes = route?.routeInfo?.map((res) => ({
-  id: res.id,
-  name: res.route,
-  stops: res.stops,
-  totalDistance: res.distance,
-  totalTime: res.time
-})) || [];
+  useEffect(() => {
+    const featchRoute = async () => {
+      await axios
+        .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
+          withCredentials: true,
+        })
+        .then((res) => {
+          if (res.data.success === true) {
+            setroute(res.data);
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    };
+    featchRoute();
+  }, []);
 
+  const routes =
+    route?.routeInfo?.map((res) => ({
+      id: res.id,
+      name: res.route,
+      stops: res.stops,
+      totalDistance: res.distance,
+      totalTime: res.time,
+    })) || [];
 
   // const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -25,10 +42,9 @@ const ManageRoutes = () => {
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleEditClick = (route) => {
-   
-    navigate(`/admin/add-route/`, { state: { editMode: true, routeData: route } });
-    console.log(route);
-    
+    navigate(`/admin/add-route/`, {
+      state: { editMode: true, routeData: route },
+    });
   };
 
   const handleDeleteClick = (route) => {
@@ -39,7 +55,7 @@ const ManageRoutes = () => {
   const handleConfirmDelete = async () => {
     setIsDeleting(true);
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    
+
     setRoutes((prev) => prev.filter((r) => r.id !== routeToDelete.id));
     setIsDeleting(false);
     setShowDeleteModal(false);
@@ -61,14 +77,18 @@ const ManageRoutes = () => {
           <Route className="w-7 h-7 text-sky-600" />
           Manage Routes
         </h1>
-        <p className="text-slate-600 mt-1">View, edit, and manage all routes in the system.</p>
+        <p className="text-slate-600 mt-1">
+          View, edit, and manage all routes in the system.
+        </p>
       </div>
 
       {/* Success Message */}
       {showSuccess && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">Route removed successfully!</p>
+          <p className="text-emerald-700 font-medium">
+            Route removed successfully!
+          </p>
         </div>
       )}
 
@@ -81,7 +101,9 @@ const ManageRoutes = () => {
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-lg font-semibold text-slate-800">{route.name}</h3>
+                <h3 className="text-lg font-semibold text-slate-800">
+                  {route.name}
+                </h3>
                 <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
                   <MapPin className="w-4 h-4" />
                   {route.stops.length} stops
@@ -105,11 +127,15 @@ const ManageRoutes = () => {
             <div className="flex gap-6 mb-4 text-sm">
               <div>
                 <span className="text-slate-500">Distance:</span>
-                <span className="ml-1 font-semibold text-slate-700">{route.totalDistance} km</span>
+                <span className="ml-1 font-semibold text-slate-700">
+                  {route.totalDistance} km
+                </span>
               </div>
               <div>
                 <span className="text-slate-500">Duration:</span>
-                <span className="ml-1 font-semibold text-slate-700">{route.totalTime} hrs</span>
+                <span className="ml-1 font-semibold text-slate-700">
+                  {route.totalTime} hrs
+                </span>
               </div>
             </div>
 
@@ -149,7 +175,9 @@ const ManageRoutes = () => {
               <div className="p-3 bg-rose-100 rounded-full">
                 <Trash2 className="w-6 h-6 text-rose-600" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-800">Remove Route</h3>
+              <h3 className="text-lg font-semibold text-slate-800">
+                Remove Route
+              </h3>
             </div>
 
             <p className="text-slate-600 mb-2">
@@ -161,7 +189,8 @@ const ManageRoutes = () => {
 
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-6">
               <p className="text-sm text-amber-700">
-                <strong>Warning:</strong> Removing this route may affect existing buses assigned to it. This action cannot be undone.
+                <strong>Warning:</strong> Removing this route may affect
+                existing buses assigned to it. This action cannot be undone.
               </p>
             </div>
 

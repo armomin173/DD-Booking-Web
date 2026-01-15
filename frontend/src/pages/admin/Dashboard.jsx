@@ -30,7 +30,7 @@ const Dashboard = () => {
     { label: 'Total Bookings', value: dashboard.totalBookiings, icon: ClipboardList, color: 'bg-violet-500' },
     { label: 'Active Bookings', value: dashboard.activeBooking, icon: CheckCircle, color: 'bg-amber-500' },
     { label: 'Cancelled Bookings', value: dashboard.cancelledBooking, icon: XCircle, color: 'bg-rose-500' },
-    { label: 'Total Revenue', value: `₹${dashboard.totalrevenue}`, icon: IndianRupee, color: 'bg-teal-500' },
+    { label: 'Total Revenue', value: `₹${Math.ceil(dashboard.totalrevenue)}`, icon: IndianRupee, color: 'bg-teal-500' },
   ];
 
   return (

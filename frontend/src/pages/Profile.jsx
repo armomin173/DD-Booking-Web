@@ -15,7 +15,6 @@ const Profile = () => {
 
   const role = userData ? "User" : adminData ? "Admin" : "Guest";
 
-  console.log(profile);
 
   return (
     <div className="container mx-auto px-4 py-8">

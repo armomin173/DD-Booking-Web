@@ -3,15 +3,13 @@ import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
-// import { AllSeatContext } from "../context/AllSeatContext";
-import toast, { Toaster } from "react-hot-toast"
+import toast, { Toaster } from "react-hot-toast";
 
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
-  // const { seatData, loadingSeats, setid } = useContext(AllSeatContext);
   const [heldSeats, setHeldSeats] = useState([]);
   const [searchParams] = useSearchParams();
   const seatTimersRef = useRef({});
@@ -19,18 +17,16 @@ const SeatSelection = () => {
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
 
-
-  console.log(state.busId);
-
   useEffect(() => {
     const fetchSeats = async () => {
       try {
         const res = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`, { withCredentials: true }
+          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,
+          { withCredentials: true }
         );
-        console.log(res.data.seats);
+
         setSeatData(
-          res.data.seats.map(seat => ({
+          res.data.seats.map((seat) => ({
             seatNo: seat.seatNo,
             status: seat.status,
             seatId: seat._id
@@ -58,7 +54,7 @@ const SeatSelection = () => {
       setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
 
       delete seatTimersRef.current[seatNo];
-    }, 60 * 2000);
+    }, 3 * 60 * 2000);
   };
 
   const stopReleaseTimer = (seatNo) => {
@@ -107,7 +103,6 @@ const SeatSelection = () => {
   const [seatLoading, setSeatLoading] = useState([]);
   const [selectedSeatIds, setSelectedSeatIds] = useState([]);
 
-
   const startSeatLoading = (seatNo) => {
     setSeatLoading((prev) => [...new Set([...prev, seatNo])]);
   };
@@ -131,7 +126,7 @@ const SeatSelection = () => {
     });
   }, [selectedSeats]);
 
-  console.log(passengers);
+
   
   const handleSeatClick = async (seatNo) => {
     const status = getSeatStatus(seatNo);
@@ -187,7 +182,6 @@ const SeatSelection = () => {
     return seatData.find((s) => s.seatNo === seatNo)?.seatId;
   };
 
-
   const handleProceedToPayment = async () => {
     if (!role) {
       navigate("/login");
@@ -207,12 +201,12 @@ const SeatSelection = () => {
       `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
       payload,
       { withCredentials: true }
-    )
-    console.log(res);
+    );
 
     if (res.data.success === true) {
       const bookingData = {
         bus: busData,
+        ticket: res.data.ticket,
         selectedSeats: selectedSeats.sort((a, b) => a - b),
         passengers: passengers.map((p, inx) => ({
           ...p,
@@ -262,10 +256,10 @@ const SeatSelection = () => {
       status === "booked"
         ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
         : status === "hold"
-          ? "bg-primary text-white cursor-not-allowed"
-          : isSelected
-            ? "bg-primary text-primary-foreground shadow-button"
-            : "bg-card border-2 border-border hover:border-primary cursor-pointer";
+        ? "bg-primary text-white cursor-not-allowed"
+        : isSelected
+        ? "bg-primary text-primary-foreground shadow-button"
+        : "bg-card border-2 border-border hover:border-primary cursor-pointer";
 
     const Icon = type === "sleeper" ? BedDouble : Armchair;
     return (
@@ -449,15 +443,12 @@ const SeatSelection = () => {
     try {
       const busId = state?.busId;
       const seat = getSeatByNo(seatNo);
-      console.log(seatNo);
-      console.log(busId);
 
       const res = await axios.put(
         `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
         {},
         { withCredentials: true }
       );
-      console.log(res);
 
       return res.data; // success response
     } catch (error) {
@@ -629,10 +620,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`]
-                              ? "border-destructive"
-                              : "border-border"
-                              }`}
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-name`]
+                                ? "border-destructive"
+                                : "border-border"
+                            }`}
                             placeholder="Full Name"
                           />
                           {errors[`${seat}-name`] && (
@@ -657,10 +649,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`]
-                              ? "border-destructive"
-                              : "border-border"
-                              }`}
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-age`]
+                                ? "border-destructive"
+                                : "border-border"
+                            }`}
                             placeholder="Age"
                           />
                           {errors[`${seat}-age`] && (
@@ -682,10 +675,11 @@ const SeatSelection = () => {
                                 e.target.value
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-gender`]
-                              ? "border-destructive"
-                              : "border-border"
-                              }`}
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                              errors[`${seat}-gender`]
+                                ? "border-destructive"
+                                : "border-border"
+                            }`}
                           >
                             <option value="">Select</option>
                             <option value="male">Male</option>

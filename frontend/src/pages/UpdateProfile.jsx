@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 // import { useSelector } from 'react-redux';
 import { User, Mail, Phone, Save, X, KeyRound } from 'lucide-react';
 import {  AuthAdminContext } from '../context/AuthAdminContext';
+import axios from 'axios';
+import toast,{ Toaster } from 'react-hot-toast';
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
@@ -50,10 +52,10 @@ const initialProfile = {
       newErrors.email = 'Please enter a valid email address';
     }
 
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required';
-    } else if (!/^[0-9]{10}$/.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'Please enter a valid 10-digit phone number';
+  if (!formData.phone) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = "Invalid phone number";
     }
 
     setErrors(newErrors);
@@ -74,22 +76,34 @@ const initialProfile = {
   };
 
   const handleSave = async () => {
+  
   if (!validateForm()) return;
 
   setIsSaving(true);
 
-  
+  try {
+    const res = await axios.put(`${import.meta.env.VITE_BASE_URI}/api/user/`,formData,{withCredentials:true})
+    
+    if(res.data.success === true){
+      const updatedProfile = {
+        ...profileData.data,
+        ...formData,
+      };
+      sessionStorage.setItem(profileData.role, JSON.stringify(updatedProfile));
+      setIsSaving(false);
+      setShowSuccess(true);
+      if(profileData.role == "admin"){
+        navigate("/admin")
+      }else{
+        navigate("/")
+      }
+    }else{
+      toast.error(`${res.data.message}`)
+    }
+  } catch (error) {
+    toast.error(`${error.message}`)
+  }
 
-  const updatedProfile = {
-    ...profileData.data,
-    ...formData,
-  };
-
-  // Save based on role
-  sessionStorage.setItem(profileData.role, JSON.stringify(updatedProfile));
-
-  setIsSaving(false);
-  setShowSuccess(true);
 };
 
 
@@ -99,6 +113,7 @@ const initialProfile = {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Toaster/>
       <div className="w-full max-w-md">
         {/* Success Message */}
         {showSuccess && (
@@ -122,7 +137,7 @@ const initialProfile = {
               <span className="text-3xl font-bold text-primary-foreground">{getInitial()}</span>
             </div>
             <h1 className="text-xl font-bold text-primary-foreground">Update Profile</h1>
-            <p className="text-primary-foreground/80 text-sm mt-1">Edit your personal information</p>
+            <p className="text-white text-sm mt-1">Edit your personal information</p>
           </div>
 
           {/* Form */}

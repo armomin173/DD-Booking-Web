@@ -1,7 +1,7 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Bus, Check } from "lucide-react";
 import axios from "axios";
-import { RouteContex } from "../../context/RouteContex";
+
 
 // Convert 24-hour time (HH:mm) → 12-hour format with AM/PM
 const convertTo12Hour = (time24) => {
@@ -41,12 +41,29 @@ const AddBus = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const { route } = useContext(RouteContex);
+  const [route, setroute] = useState({})
   const [id, setId] = useState();
+
+  useEffect(() => {
+       const featchRoute = async ()=>{
+        await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,{withCredentials:true})
+        .then((res)=>{
+          if(res.data.success === true){
+            setroute(res.data)
+          }
+        })
+        .catch((err)=>{
+        console.log(err);
+        })
+       }
+       featchRoute()
+      }, [])
+      
 
   const apiRoutes = route?.routeInfo || [];
 
-  console.log(apiRoutes);
+
+
 
   const routes = apiRoutes.map((r) => {
     return {
@@ -127,7 +144,6 @@ const AddBus = () => {
 
     setIsSubmitting(true);
     setShowSuccess(false);
-    console.log("hello");
 
     try {
       await axios.post(

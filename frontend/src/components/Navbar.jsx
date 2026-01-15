@@ -24,8 +24,6 @@ const Navbar = () => {
         { withCredentials: true }
       )
       .then((res) => {
-        console.log(res);
-
         setUser(null);
         setRole(null);
         setAdmin(null);
