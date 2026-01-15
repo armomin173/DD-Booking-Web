@@ -18,7 +18,7 @@ const Footer = () => {
           <div className="flex items-center gap-6 text-sm text-slate-700">
             <span>© {currentYear} QuickBus. All rights reserved.</span>
             <a
-              href="mailto:contact@quickbus.com"
+              href="/contact"
               className="hover:text-blue-700 transition-colors font-medium"
             >
               Contact Us
