@@ -9,7 +9,7 @@ import { AuthAdminContext } from "../../context/AuthAdminContext";
 const Register = () => {
   const navigate = useNavigate();
 
-  const {admin, setAdmin, setRole, loading, setLoading } = useContext(AuthAdminContext);
+  const { loading, setLoading } = useContext(AuthAdminContext);
   
   
   
@@ -74,16 +74,7 @@ const Register = () => {
         { withCredentials: true }
       );
       
-      if(res) {
-        const admin = res.data.user;
-        const role = res.data.role || "admin";
-
-        setAdmin(admin);
-        setRole(role);
-
-        sessionStorage.setItem("admin", JSON.stringify(admin));
-        sessionStorage.setItem("role", role);
-
+      if(res.data.success === true) {
         toast.success("Registration successful 🎉");
         navigate("/login");
       } else {

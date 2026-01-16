@@ -9,7 +9,7 @@ import { useBeforeUnload } from "../hooks/useBeforeUnload";
 const Register = () => {
   const navigate = useNavigate();
 
-  const { setUser, setRole, loading, setLoading } = useContext(UserContext);
+  const { loading, setLoading } = useContext(UserContext);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -74,15 +74,7 @@ const Register = () => {
         { withCredentials: true }
       );
 
-      if (res) {
-        const user = res.data.user;
-        const role = res.data.role || "user";
-
-        setUser(user);
-        setRole(role);
-
-        sessionStorage.setItem("user", JSON.stringify(user));
-        sessionStorage.setItem("role", role);
+      if (res.data.success === true) {
 
         toast.success("Registration successful 🎉");
         navigate("/login");

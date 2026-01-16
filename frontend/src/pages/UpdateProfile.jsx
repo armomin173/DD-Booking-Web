@@ -93,9 +93,9 @@ const initialProfile = {
       setIsSaving(false);
       setShowSuccess(true);
       if(profileData.role == "admin"){
-        navigate("/admin")
+        navigate("/profile")
       }else{
-        navigate("/")
+        navigate("/profile")
       }
     }else{
       toast.error(`${res.data.message}`)
