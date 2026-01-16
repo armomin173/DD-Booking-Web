@@ -2,6 +2,15 @@ import { useContext, useEffect, useState } from "react";
 import { Bus, Check } from "lucide-react";
 import axios from "axios";
 
+const DAYS_OF_WEEK = [
+  { index: 0, short: "Sun" },
+  { index: 1, short: "Mon" },
+  { index: 2, short: "Tue" },
+  { index: 3, short: "Wed" },
+  { index: 4, short: "Thu" },
+  { index: 5, short: "Fri" },
+  { index: 6, short: "Sat" },
+];
 
 // Convert 24-hour time (HH:mm) → 12-hour format with AM/PM
 const convertTo12Hour = (time24) => {
@@ -31,13 +40,20 @@ const AddBus = () => {
     busNumber: "",
     totalSeats: "",
     busType: "",
-    departureTime: "",
     basePrice: "",
-    route: "",
+
+    // 🔽 NEW (frontend-only for now)
+    ogRoute: "",
+    revRoute: "",
+    ogDepartureTime: "",
+    revDepartureTime: "",
+    operatingDays: [],
+
     amenities: [],
   });
 
-  const [timeInputValue, setTimeInputValue] = useState("");
+  const [ogTimeInput, setOgTimeInput] = useState("");
+  const [revTimeInput, setRevTimeInput] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -45,20 +61,20 @@ const AddBus = () => {
   const [id, setId] = useState();
 
   useEffect(() => {
-       const featchRoute = async ()=>{
-        await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,{withCredentials:true})
-        .then((res)=>{
-          if(res.data.success === true){
+    const featchRoute = async () => {
+      await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, { withCredentials: true })
+        .then((res) => {
+          if (res.data.success === true) {
             setroute(res.data)
           }
         })
-        .catch((err)=>{
-        console.log(err);
+        .catch((err) => {
+          console.log(err);
         })
-       }
-       featchRoute()
-      }, [])
-      
+    }
+    featchRoute()
+  }, [])
+
 
   const apiRoutes = route?.routeInfo || [];
 
@@ -73,6 +89,14 @@ const AddBus = () => {
   });
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
+  const handleDayToggle = (dayIndex) => {
+    setFormData((prev) => ({
+      ...prev,
+      operatingDays: prev.operatingDays.includes(dayIndex)
+        ? prev.operatingDays.filter((d) => d !== dayIndex)
+        : [...prev.operatingDays, dayIndex].sort((a, b) => a - b),
+    }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -105,16 +129,43 @@ const AddBus = () => {
         "Bus number must follow CCNNCCNNNN format (e.g., GJ01AB1234)";
     }
 
+    if (!formData.operatingDays || formData.operatingDays.length === 0) {
+      newErrors.operatingDays = "Select at least one operating day";
+    }
     if (!formData.totalSeats || formData.totalSeats <= 0)
       newErrors.totalSeats = "Valid seat count is required";
 
-    if (!formData.departureTime)
-      newErrors.departureTime = "Departure time is required";
+    if (!formData.ogDepartureTime)
+      newErrors.ogDepartureTime = "OG departure time is required";
 
-    if (!formData.basePrice || formData.basePrice <= 0)
-      newErrors.basePrice = "Valid base price is required";
+    if (!formData.revDepartureTime)
+      newErrors.revDepartureTime = "REV departure time is required";
 
-    if (!formData.route) newErrors.route = "Please select a route";
+    if (!formData.basePrice) {
+      newErrors.basePrice = "Base price is required";
+    } else if (Number(formData.basePrice) <= 0) {
+      newErrors.basePrice = "Base price must be greater than 0";
+    } else if (Number(formData.basePrice) > 50) {
+      newErrors.basePrice = "Base price seems too high";
+    }
+
+    if (!formData.ogRoute)
+      newErrors.ogRoute = "Original route is required";
+
+    if (!formData.revRoute)
+      newErrors.revRoute = "Reverse route is required";
+
+    if (formData.ogRoute && formData.revRoute && formData.ogRoute === formData.revRoute) {
+      newErrors.revRoute = "OG and REV routes must be different";
+    };
+
+    if (
+      formData.ogDepartureTime &&
+      formData.revDepartureTime &&
+      formData.ogDepartureTime === formData.revDepartureTime
+    ) {
+      newErrors.revDepartureTime = "OG and REV times cannot be the same";
+    }
 
     const seats = Number(formData.totalSeats);
     if (formData.busType === "") {
@@ -132,7 +183,13 @@ const AddBus = () => {
         newErrors.totalSeats = "Seating seats must be a multiple of 5";
       }
     }
+    if (seats < 10) {
+      newErrors.totalSeats = "Minimum 10 seats required";
+    }
 
+    if (seats > 60) {
+      newErrors.totalSeats = "Maximum 60 seats allowed";
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -177,7 +234,7 @@ const AddBus = () => {
 
       alert(
         error.response?.data?.message ||
-          "Failed to create bus. Please try again."
+        "Failed to create bus. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -185,20 +242,23 @@ const AddBus = () => {
     }
   };
 
-  const handleTimeChange = (e) => {
-    const time24 = e.target.value; // "19:00"
-    setTimeInputValue(time24);
-
-    const time12 = convertTo12Hour(time24); // "7:00 PM"
+  const handleOgTimeChange = (e) => {
+    setOgTimeInput(e.target.value);
     setFormData((prev) => ({
       ...prev,
-      departureTime: time12,
+      ogDepartureTime: convertTo12Hour(e.target.value),
+      departureTime: convertTo12Hour(e.target.value), // 🔑 keep backend working
     }));
-
-    if (errors.departureTime) {
-      setErrors((prev) => ({ ...prev, departureTime: "" }));
-    }
   };
+
+  const handleRevTimeChange = (e) => {
+    setRevTimeInput(e.target.value);
+    setFormData((prev) => ({
+      ...prev,
+      revDepartureTime: convertTo12Hour(e.target.value),
+    }));
+  };
+
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -239,9 +299,8 @@ const AddBus = () => {
             value={formData.busName}
             onChange={handleChange}
             placeholder="Enter bus name"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           />
           {errors.busName && (
             <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>
@@ -259,11 +318,10 @@ const AddBus = () => {
             value={formData.busNumber}
             onChange={handleChange}
             placeholder="e.g., TX-1234"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busNumber
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           {errors.busNumber && (
             <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>
@@ -283,11 +341,10 @@ const AddBus = () => {
               onChange={handleChange}
               placeholder="e.g., 40"
               min="1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.totalSeats
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
                   ? "border-rose-300 bg-rose-50"
                   : "border-slate-300"
-              }`}
+                }`}
             />
             {errors.totalSeats && (
               <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>
@@ -316,72 +373,62 @@ const AddBus = () => {
         {/* Departure Time & Base Price */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Departure Time
-            </label>
-            <input
-              type="time"
-              value={timeInputValue}
-              onChange={handleTimeChange}
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.departureTime
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
-              }`}
-            />
-            {errors.departureTime && (
-              <p className="mt-1 text-sm text-rose-600">
-                {errors.departureTime}
-              </p>
-            )}
+            <label className="block text-sm font-medium text-slate-700 mb-2">OG Departure Time</label>
+            <input type="time" value={ogTimeInput} onChange={handleOgTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.ogDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
+            {formData.ogDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.ogDepartureTime}</p>}
+            {errors.ogDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.ogDepartureTime}</p>}
           </div>
           <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">REV Departure Time</label>
+            <input type="time" value={revTimeInput} onChange={handleRevTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.revDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
+            {formData.revDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.revDepartureTime}</p>}
+            {errors.revDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.revDepartureTime}</p>}
+          </div>
+        </div>
+ <div>
+          <label className="block text-sm font-medium text-slate-700 mb-3">Operating Days</label>
+          <div className="flex flex-wrap gap-2">
+            {DAYS_OF_WEEK.map((day) => (<button key={day.index} type="button" onClick={() => handleDayToggle(day.index)} className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${formData.operatingDays.includes(day.index) ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'}`}>{day.short}</button>))}
+          </div>
+          {errors.operatingDays && <p className="mt-2 text-sm text-rose-600">{errors.operatingDays}</p>}
+        </div>
+        {/* OG & REV Routes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
-              Base Price (per KM)
+              Original Route (OG)
             </label>
-            <input
-              type="number"
-              name="basePrice"
-              value={formData.basePrice}
+            <select
+              name="ogRoute"
+              value={formData.ogRoute}
               onChange={handleChange}
-              placeholder="e.g., 2.5"
-              min="0"
-              step="0.1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.basePrice
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
-              }`}
-            />
-            {errors.basePrice && (
-              <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
-            )}
+              className="w-full px-4 py-2.5 border border-slate-300 rounded-lg"
+            >
+              <option value="">Select OG route</option>
+              {routes.map((r) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Reverse Route (REV)
+            </label>
+            <select
+              name="revRoute"
+              value={formData.revRoute}
+              onChange={handleChange}
+              className="w-full px-4 py-2.5 border border-slate-300 rounded-lg"
+            >
+              <option value="">Select REV route</option>
+              {routes.map((r) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Route Selection */}
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Route
-          </label>
-          <select
-            name="route"
-            value={formData.route}
-            onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.route ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
-          >
-            {routes.map((route, index) => (
-              <option key={route.id || index} value={route.id}>
-                {route.name}
-              </option>
-            ))}
-          </select>
-          {errors.route && (
-            <p className="mt-1 text-sm text-rose-600">{errors.route}</p>
-          )}
-        </div>
 
         {/* Amenities */}
         <div>
@@ -392,11 +439,10 @@ const AddBus = () => {
             {amenitiesList.map((amenity) => (
               <label
                 key={amenity}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
-                  formData.amenities.includes(amenity)
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
                     ? "bg-sky-50 border-sky-300 text-sky-700"
                     : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                  }`}
               >
                 <input
                   type="checkbox"
