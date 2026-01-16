@@ -24,7 +24,7 @@ const Home = () => {
   const [popularCities, setpopularCities] = useState([]);
   const [minDate, setminDate] = useState("");
   const [maxDate, setmaxDate] = useState("");
-
+   
   useEffect(() => {
     const today = new Date();
     const max = new Date();
@@ -99,8 +99,9 @@ const Home = () => {
     navigate(`/buses?${searchParams.toString()}`);
   };
 
-  const today = new Date().toISOString().split("T")[0];
 
+
+   
   return (
     <div className="flex flex-col">
       {/* Hero Section */}

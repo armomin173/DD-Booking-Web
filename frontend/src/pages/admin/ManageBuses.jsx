@@ -12,9 +12,8 @@ import {
 import axios from "axios";
 
 const ManageBuses = () => {
-  const [allBuses, setallBuses] = useState({ busInfo: [] });
-  console.log(allBuses);
-  
+  const [allBuses, setallBuses] = useState([]);
+
   useEffect(() => {
     const featchadmindata = async () => {
       await axios
@@ -22,7 +21,7 @@ const ManageBuses = () => {
           withCredentials: true,
         })
         .then((res) => {
-          setallBuses(res.data);
+          setallBuses(res.data.busInfo.filter((bus)=>!bus.ogbus));
         })
         .catch((err) => {
           console.log(err.message);
@@ -34,7 +33,7 @@ const ManageBuses = () => {
   const initialBuses = useMemo(() => {
     if (!Array.isArray(allBuses.busInfo)) return [];
 
-    return allBuses.busInfo.map((bus, inx) => ({
+    return allBuses.map((bus, inx) => ({
       id: bus.id,
       busName: bus.name,
       busNumber: bus.busnumber,

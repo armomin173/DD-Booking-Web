@@ -27,13 +27,9 @@ const ManageRoutes = () => {
   }, []);
 
   const routes =
-    route?.routeInfo?.map((res) => ({
-      id: res.id,
-      name: res.route,
-      stops: res.stops,
-      totalDistance: res.distance,
-      totalTime: res.time,
-    })) || [];
+    route?.routeInfo?.filter((res) => (
+      !res.ogroute
+    )) || [];
 
   // const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -102,11 +98,11 @@ const ManageRoutes = () => {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg font-semibold text-slate-800">
-                  {route.name}
+                  {route.route}
                 </h3>
                 <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
                   <MapPin className="w-4 h-4" />
-                  {route.stops.length} stops
+                  {route.numberofstops} stops
                 </p>
               </div>
             </div>
@@ -128,13 +124,13 @@ const ManageRoutes = () => {
               <div>
                 <span className="text-slate-500">Distance:</span>
                 <span className="ml-1 font-semibold text-slate-700">
-                  {route.totalDistance} km
+                  {route.distance} km
                 </span>
               </div>
               <div>
                 <span className="text-slate-500">Duration:</span>
                 <span className="ml-1 font-semibold text-slate-700">
-                  {route.totalTime} hrs
+                  {route.time} hrs
                 </span>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import {  useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
@@ -24,12 +24,11 @@ const SeatSelection = () => {
           `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,
           { withCredentials: true }
         );
-
         setSeatData(
           res.data.seats.map((seat) => ({
             seatNo: seat.seatNo,
             status: seat.status,
-            seatId: seat._id
+            seatId: seat._id,
           }))
         );
       } catch (err) {
@@ -126,8 +125,6 @@ const SeatSelection = () => {
     });
   }, [selectedSeats]);
 
-
-  
   const handleSeatClick = async (seatNo) => {
     const status = getSeatStatus(seatNo);
     const seatId = getSeatIdBySeatNo(seatNo);
@@ -145,14 +142,12 @@ const SeatSelection = () => {
       setHeldSeats((prev) => prev.filter((s) => s !== seatNo));
       setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
 
-      // ✅ REMOVE seatId
       setSelectedSeatIds((prev) => prev.filter((id) => id !== seatId));
 
       stopSeatLoading(seatNo);
       return;
     }
 
-    // ✅ AVAILABLE → HOLD
     startSeatLoading(seatNo);
 
     const result = await holdSeatApi(seatNo);
@@ -165,7 +160,6 @@ const SeatSelection = () => {
     setHeldSeats((prev) => [...prev, seatNo]);
     setSelectedSeats((prev) => [...prev, seatNo]);
 
-    // ✅ ADD seatId
     setSelectedSeatIds((prev) => [...prev, seatId]);
 
     startReleaseTimer(seatNo);
@@ -176,10 +170,55 @@ const SeatSelection = () => {
     const updated = [...passengers];
     updated[index][field] = value;
     setPassengers(updated);
+
+    const seat = selectedSeats[index];
+  setErrors((prev) => {
+    const newErrors = { ...prev };
+    delete newErrors[`${seat}-${field}`];
+    return newErrors;
+  });
   };
 
   const getSeatIdBySeatNo = (seatNo) => {
     return seatData.find((s) => s.seatNo === seatNo)?.seatId;
+  };
+
+  const validatePassengers = () => {
+    const newErrors = {};
+
+    if (selectedSeats.length === 0) {
+      newErrors.general = "Please select at least one seat";
+      setErrors(newErrors);
+      return false;
+    }
+
+    selectedSeats.forEach((seat, index) => {
+      const passenger = passengers[index];
+
+      // NAME
+      if (!passenger?.name?.trim()) {
+        newErrors[`${seat}-name`] = "Name is required";
+      }
+
+      // AGE (strict validation)
+      const age = Number(passenger?.age);
+
+      if (
+        !Number.isInteger(age) || // blocks decimals & NaN
+        age < 1 || // blocks negative & zero
+        age > 120 // upper limit
+      ) {
+        newErrors[`${seat}-age`] = "Age must be a number between 1 and 120";
+      }
+
+      // GENDER
+      if (!passenger?.gender) {
+        newErrors[`${seat}-gender`] = "Gender is required";
+      }
+    });
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleProceedToPayment = async () => {
@@ -188,6 +227,8 @@ const SeatSelection = () => {
       return;
     }
 
+    if (!validatePassengers()) return;
+
     const payload = {
       busid: state.busId,
       from: state.from,
@@ -195,32 +236,30 @@ const SeatSelection = () => {
       price: state.price * selectedSeatIds.length,
       seats: selectedSeatIds,
       passengers,
-      ticketdate: date
+      ticketdate: date,
     };
     try {
-      
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
         payload,
         { withCredentials: true }
       );
-  
+
       if (res.data.success === true) {
         const bookingData = {
           bus: busData,
           ticket: res.data.ticket,
-          selectedSeats: selectedSeats.sort((a, b) => a - b),
+          selectedSeats: [...selectedSeats].sort((a, b) => a - b),
           passengers: passengers.map((p, inx) => ({
             ...p,
             seatNumber: selectedSeats[inx],
           })),
           totalAmount: selectedSeats.length * busData.price,
         };
-        setPassengers({
-          name: "",
-          age: 0,
-          gender: "",
-        });
+        setPassengers([]);
+        setSelectedSeats([]);
+        setSelectedSeatIds([]);
+
         navigate("/payment", { state: { bookingData } });
       } else {
         toast.error(res?.data?.message || "Registration failed");
@@ -232,16 +271,14 @@ const SeatSelection = () => {
         "Server error. Please try again.";
       toast.error(message);
     }
-
   };
   const getSeatStatus = (seatNo) => {
     const seat = seatData.find((s) => s.seatNo === seatNo);
 
     if (seat?.status === "booked") return "booked";
 
-    if (seat?.status === "hold") return "hold"; // ✅ SERVER HOLD
-
-    if (heldSeats.includes(seatNo)) return "selected"; // ✅ USER HOLD
+    if (seat?.status === "hold") return "hold";
+    if (heldSeats.includes(seatNo)) return "selected";
 
     return "available";
   };
@@ -621,6 +658,15 @@ const SeatSelection = () => {
                             type="number"
                             min="1"
                             max="120"
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === "-" ||
+                                e.key === "." ||
+                                e.key === "e"
+                              ) {
+                                e.preventDefault();
+                              }
+                            }}
                             value={passengers[index]?.age || ""}
                             onChange={(e) =>
                               handlePassengerChange(
@@ -720,7 +766,7 @@ const SeatSelection = () => {
                 <span className="text-muted-foreground">Selected Seats</span>
                 <span className="text-foreground font-medium">
                   {selectedSeats.length > 0
-                    ? selectedSeats.sort((a, b) => a - b).join(", ")
+                    ? [...selectedSeats].sort((a, b) => a - b).join(", ")
                     : "None"}
                 </span>
               </div>
