@@ -1413,3 +1413,130 @@ Restrictions:
 
 Add “Contact Requests” as a new item in the Admin Sidebar navigation that routes to the Admin Contact Requests page.
 
+<----------------------ADD BUS edit PAGE------------------------------>
+
+Modify the Add Bus page to support the updated bus scheduling and routing model.
+
+Use frontend-only dummy data where required for UI rendering.
+This dummy data must be structured so it can be replaced later.
+
+New Requirements:
+
+Operating Days:
+- Add a section labeled “Operating Days”.
+- Display compact toggle chips:
+  Sun, Mon, Tue, Wed, Thu, Fri, Sat.
+- Internally represent selected days as indices 0–6.
+- Allow multiple selections.
+- Validation rule:
+  - At least one day must be selected.
+  - Show inline error if none selected.
+
+Routes:
+- Replace the single route dropdown with two required dropdowns:
+  - Original Route (OG)
+  - Reverse Route (REV)
+- Populate route dropdowns using dummy route data.
+- Both routes are mandatory.
+
+Departure Times:
+- Replace the single time input with:
+  - OG Departure Time (required)
+  - REV Departure Time (required)
+- Use time input UI.
+- Convert values internally to 12-hour format with AM/PM.
+
+Form Behavior:
+- Validate all new fields.
+- Show inline validation messages.
+- Use frontend state only.
+- Keep existing fields (name, number, type, seats, price, amenities) unchanged.
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT create backend logic.
+- Keep UI consistent with existing Add Bus design.
+
+<----------------------MANAGE / UPDATE BUS PAGE------------------------------>
+
+
+Modify the Manage Buses page to support the updated bus model.
+
+Use frontend-only dummy bus data to render the UI.
+The data structure must be replaceable later.
+
+General Changes:
+- Display these additional fields when editing a bus:
+  - Operating Days (toggle chips)
+  - Original Route (OG)
+  - Reverse Route (REV)
+  - OG Departure Time
+  - REV Departure Time
+
+Edit Bus Mode:
+- Disabled fields:
+  - Bus Name
+  - Bus Number
+  - Total Seats
+  - Bus Type
+- Editable fields:
+  - Operating Days
+  - OG Route
+  - REV Route
+  - OG Departure Time
+  - REV Departure Time
+
+Reverse Route Mode:
+- Reuse the same edit form.
+- Editable fields ONLY:
+  - Reverse Route (REV)
+  - REV Departure Time
+- All other fields must be disabled.
+- Pre-fill form using dummy bus data.
+- Clearly indicate “Reverse Route Mode” in the UI.
+
+Form Behavior:
+- Save updates frontend state only.
+- Cancel returns to bus list.
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT duplicate forms.
+
+
+<---------------------- modifed BUS LIST PAGE ------------------------------>
+
+Modify the Bus List page UI to reflect the updated bus data model.
+
+Use frontend-only dummy bus data to render the list.
+The data structure must be replaceable later.
+
+Card Content Changes:
+Each bus card must display:
+- Operating Days (short format, e.g. “Mon, Wed, Fri”)
+- Route information (as provided in dummy data)
+- Departure Time (as provided in dummy data)
+- Existing details remain unchanged:
+  - Bus name
+  - Bus type
+  - Price
+  - Amenities (if already shown)
+
+Important Rules:
+- Do NOT calculate OG or REV on the frontend.
+- Do NOT filter by day.
+- Assume dummy data already represents the correct route and time.
+- This page is display-only.
+
+UI Rules:
+- Keep cards clean and readable.
+- Do not overcrowd the layout.
+- Use labels where necessary (e.g. “Operating Days”).
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT add decision-making logic.
+
