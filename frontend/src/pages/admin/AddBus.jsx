@@ -319,8 +319,8 @@ const AddBus = () => {
             onChange={handleChange}
             placeholder="e.g., TX-1234"
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
               }`}
           />
           {errors.busNumber && (
@@ -342,8 +342,8 @@ const AddBus = () => {
               placeholder="e.g., 40"
               min="1"
               className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
                 }`}
             />
             {errors.totalSeats && (
@@ -371,21 +371,12 @@ const AddBus = () => {
         </div>
 
         {/* Departure Time & Base Price */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">OG Departure Time</label>
-            <input type="time" value={ogTimeInput} onChange={handleOgTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.ogDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
-            {formData.ogDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.ogDepartureTime}</p>}
-            {errors.ogDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.ogDepartureTime}</p>}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">REV Departure Time</label>
-            <input type="time" value={revTimeInput} onChange={handleRevTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.revDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
-            {formData.revDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.revDepartureTime}</p>}
-            {errors.revDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.revDepartureTime}</p>}
-          </div>
+                <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">Base Price (per KM)</label>
+          <input type="number" name="basePrice" value={formData.basePrice} onChange={handleChange} placeholder="e.g., 2.5" min="0" step="0.1" className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.basePrice ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
+          {errors.basePrice && <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>}
         </div>
- <div>
+        <div>
           <label className="block text-sm font-medium text-slate-700 mb-3">Operating Days</label>
           <div className="flex flex-wrap gap-2">
             {DAYS_OF_WEEK.map((day) => (<button key={day.index} type="button" onClick={() => handleDayToggle(day.index)} className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${formData.operatingDays.includes(day.index) ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'}`}>{day.short}</button>))}
@@ -429,6 +420,20 @@ const AddBus = () => {
           </div>
         </div>
 
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">OG Departure Time</label>
+            <input type="time" value={ogTimeInput} onChange={handleOgTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.ogDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
+            {formData.ogDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.ogDepartureTime}</p>}
+            {errors.ogDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.ogDepartureTime}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">REV Departure Time</label>
+            <input type="time" value={revTimeInput} onChange={handleRevTimeChange} className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.revDepartureTime ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`} />
+            {formData.revDepartureTime && <p className="mt-1 text-xs text-slate-500">Formatted: {formData.revDepartureTime}</p>}
+            {errors.revDepartureTime && <p className="mt-1 text-sm text-rose-600">{errors.revDepartureTime}</p>}
+          </div>
+        </div>
 
         {/* Amenities */}
         <div>
@@ -440,8 +445,8 @@ const AddBus = () => {
               <label
                 key={amenity}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
-                    ? "bg-sky-50 border-sky-300 text-sky-700"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                  ? "bg-sky-50 border-sky-300 text-sky-700"
+                  : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
                   }`}
               >
                 <input
