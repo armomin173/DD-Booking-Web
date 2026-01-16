@@ -3,19 +3,11 @@ import App from "./App.jsx";
 import "./index.css";
 import UserProvider from "./context/UserContext.jsx";
 import AuthAdminProvider from "./context/AuthAdminContext.jsx";
-import BusProvider from "./context/BusContext.jsx";
-import AdminProvider from "./context/AdminContext.jsx";
-
-
 
 createRoot(document.getElementById("root")).render(
   <AuthAdminProvider>
-    <AdminProvider>
       <UserProvider>
-        <BusProvider>
             <App />
-        </BusProvider>
       </UserProvider>
-    </AdminProvider>
   </AuthAdminProvider>
 );

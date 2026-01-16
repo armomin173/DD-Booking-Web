@@ -1,32 +1,28 @@
-import { useState, useEffect, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-// import { useSelector } from 'react-redux';
-import { User, Mail, Phone, Save, X, KeyRound } from 'lucide-react';
-import {  AuthAdminContext } from '../context/AuthAdminContext';
-import axios from 'axios';
-import toast,{ Toaster } from 'react-hot-toast';
+import { useState, useEffect, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { User, Mail, Phone, Save, X, KeyRound } from "lucide-react";
+import { AuthAdminContext } from "../context/AuthAdminContext";
+import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
-  // const { user } = useSelector((state) => state.auth);
   const storedAdmin = sessionStorage.getItem("admin");
-const storedUser = sessionStorage.getItem("user");
+  const storedUser = sessionStorage.getItem("user");
 
-const profileData = storedAdmin
-  ? { role: "admin", data: JSON.parse(storedAdmin) }
-  : storedUser
-  ? { role: "user", data: JSON.parse(storedUser) }
-  : null;
+  const profileData = storedAdmin
+    ? { role: "admin", data: JSON.parse(storedAdmin) }
+    : storedUser
+    ? { role: "user", data: JSON.parse(storedUser) }
+    : null;
 
-  const {admin} = useContext( AuthAdminContext)
+  const { admin } = useContext(AuthAdminContext);
 
-  // Dummy profile data (replace with backend data later)
-const initialProfile = {
-  name: profileData?.data?.name || "",
-  email: profileData?.data?.email || "",
-  phone: profileData?.data?.phone || "",
-};
-
+  const initialProfile = {
+    name: profileData?.data?.name || "",
+    email: profileData?.data?.email || "",
+    phone: profileData?.data?.phone || "",
+  };
 
   const [formData, setFormData] = useState(initialProfile);
   const [errors, setErrors] = useState({});
@@ -41,18 +37,18 @@ const initialProfile = {
     const newErrors = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
+      newErrors.name = "Name is required";
     } else if (formData.name.trim().length < 2) {
-      newErrors.name = 'Name must be at least 2 characters';
+      newErrors.name = "Name must be at least 2 characters";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = "Please enter a valid email address";
     }
 
-  if (!formData.phone) {
+    if (!formData.phone) {
       newErrors.phone = "Phone number is required";
     } else if (!/^\d{10}$/.test(formData.phone)) {
       newErrors.phone = "Invalid phone number";
@@ -65,7 +61,7 @@ const initialProfile = {
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -76,44 +72,48 @@ const initialProfile = {
   };
 
   const handleSave = async () => {
-  
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  setIsSaving(true);
+    setIsSaving(true);
 
-  try {
-    const res = await axios.put(`${import.meta.env.VITE_BASE_URI}/api/user/`,formData,{withCredentials:true})
-    
-    if(res.data.success === true){
-      const updatedProfile = {
-        ...profileData.data,
-        ...formData,
-      };
-      sessionStorage.setItem(profileData.role, JSON.stringify(updatedProfile));
-      setIsSaving(false);
-      setShowSuccess(true);
-      if(profileData.role == "admin"){
-        navigate("/profile")
-      }else{
-        navigate("/profile")
+    try {
+      const res = await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/user/`,
+        formData,
+        { withCredentials: true }
+      );
+
+      if (res.data.success === true) {
+        const updatedProfile = {
+          ...profileData.data,
+          ...formData,
+        };
+        sessionStorage.setItem(
+          profileData.role,
+          JSON.stringify(updatedProfile)
+        );
+        setIsSaving(false);
+        setShowSuccess(true);
+        if (profileData.role == "admin") {
+          navigate("/profile");
+        } else {
+          navigate("/profile");
+        }
+      } else {
+        toast.error(`${res.data.message}`);
       }
-    }else{
-      toast.error(`${res.data.message}`)
+    } catch (error) {
+      toast.error(`${error.message}`);
     }
-  } catch (error) {
-    toast.error(`${error.message}`)
-  }
-
-};
-
+  };
 
   const getInitial = () => {
-    return formData.name?.charAt(0)?.toUpperCase() || 'U';
+    return formData.name?.charAt(0)?.toUpperCase() || "U";
   };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Toaster/>
+      <Toaster />
       <div className="w-full max-w-md">
         {/* Success Message */}
         {showSuccess && (
@@ -122,7 +122,9 @@ const initialProfile = {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Save className="h-8 w-8 text-green-600" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Profile Updated!</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Profile Updated!
+              </h3>
               <p className="text-muted-foreground text-sm">
                 Your profile has been updated successfully. Redirecting...
               </p>
@@ -134,10 +136,16 @@ const initialProfile = {
           {/* Header with Avatar */}
           <div className="bg-gradient-hero p-6 text-center">
             <div className="w-20 h-20 bg-primary-foreground/20 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-3xl font-bold text-primary-foreground">{getInitial()}</span>
+              <span className="text-3xl font-bold text-primary-foreground">
+                {getInitial()}
+              </span>
             </div>
-            <h1 className="text-xl font-bold text-primary-foreground">Update Profile</h1>
-            <p className="text-white text-sm mt-1">Edit your personal information</p>
+            <h1 className="text-xl font-bold text-primary-foreground">
+              Update Profile
+            </h1>
+            <p className="text-white text-sm mt-1">
+              Edit your personal information
+            </p>
           </div>
 
           {/* Form */}
@@ -151,13 +159,15 @@ const initialProfile = {
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
+                onChange={(e) => handleInputChange("name", e.target.value)}
                 className={`w-full px-4 py-3 rounded-lg border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
-                  errors.name ? 'border-destructive' : 'border-border'
+                  errors.name ? "border-destructive" : "border-border"
                 }`}
                 placeholder="Enter your full name"
               />
-              {errors.name && <p className="text-destructive text-sm">{errors.name}</p>}
+              {errors.name && (
+                <p className="text-destructive text-sm">{errors.name}</p>
+              )}
             </div>
 
             {/* Email Field */}
@@ -169,13 +179,15 @@ const initialProfile = {
               <input
                 type="email"
                 value={formData.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
+                onChange={(e) => handleInputChange("email", e.target.value)}
                 className={`w-full px-4 py-3 rounded-lg border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
-                  errors.email ? 'border-destructive' : 'border-border'
+                  errors.email ? "border-destructive" : "border-border"
                 }`}
                 placeholder="Enter your email"
               />
-              {errors.email && <p className="text-destructive text-sm">{errors.email}</p>}
+              {errors.email && (
+                <p className="text-destructive text-sm">{errors.email}</p>
+              )}
             </div>
 
             {/* Phone Field */}
@@ -187,20 +199,22 @@ const initialProfile = {
               <input
                 type="tel"
                 value={formData.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
+                onChange={(e) => handleInputChange("phone", e.target.value)}
                 className={`w-full px-4 py-3 rounded-lg border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all ${
-                  errors.phone ? 'border-destructive' : 'border-border'
+                  errors.phone ? "border-destructive" : "border-border"
                 }`}
                 placeholder="Enter your phone number"
               />
-              {errors.phone && <p className="text-destructive text-sm">{errors.phone}</p>}
+              {errors.phone && (
+                <p className="text-destructive text-sm">{errors.phone}</p>
+              )}
             </div>
 
             {/* Change Password Link */}
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => navigate('/forgot-password')}
+                onClick={() => navigate("/forgot-password")}
                 className="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-2 transition-colors"
               >
                 <KeyRound className="h-4 w-4" />

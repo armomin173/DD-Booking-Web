@@ -9,7 +9,6 @@ const UserProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // ✅ Restore auth on page reload
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     const storedRole = localStorage.getItem("role");
@@ -21,7 +20,6 @@ const UserProvider = ({ children }) => {
     }
   }, []);
 
-  // ✅ Sync user to localStorage
   useEffect(() => {
     if (user) {
       localStorage.setItem("user", JSON.stringify(user));
@@ -32,7 +30,7 @@ const UserProvider = ({ children }) => {
     }
   }, [user]);
 
-  // ✅ Sync role to localStorage
+
   useEffect(() => {
     if (role) {
       localStorage.setItem("role", role);

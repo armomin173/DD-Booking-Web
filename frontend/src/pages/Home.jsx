@@ -1,37 +1,53 @@
-import { useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, MapPin, Calendar, ArrowRight, Bus, Shield, Clock, Headphones } from 'lucide-react';
-import { UserContext } from '../context/UserContext';
-import axios from 'axios';
-import { BusContext } from '../context/BusContext';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Search,
+  MapPin,
+  Calendar,
+  ArrowRight,
+  Bus,
+  Shield,
+  Clock,
+  Headphones,
+} from "lucide-react";
+import axios from "axios";
 
 const Home = () => {
-  const {isAuthenticated,user,role} = useContext(UserContext);
-  
-
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    source: '',
-    destination: '',
-    travelDate: '',
+    source: "",
+    destination: "",
+    travelDate: "",
   });
   const [errors, setErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
-  const {bus,setbus} = useContext(BusContext)
-  const [popularCities, setpopularCities] = useState([])
+  const [popularCities, setpopularCities] = useState([]);
+  const [minDate, setminDate] = useState("");
+  const [maxDate, setmaxDate] = useState("");
 
- 
-   useEffect(()=>{
-    fetchTIcket()
-  },[])
- 
+  useEffect(() => {
+    const today = new Date();
+    const max = new Date();
+
+    max.setDate(today.getDate() + 4);
+
+    const formatDate = (date) => date.toISOString().split("T")[0];
+
+    setminDate(formatDate(today));
+    setmaxDate(formatDate(max));
+  }, []);
+
+  useEffect(() => {
+    fetchTIcket();
+  }, []);
+
   const fetchTIcket = async () => {
     try {
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/stops`,
         { withCredentials: true }
       );
-      setpopularCities(response.data.allstops)
+      setpopularCities(response.data.allstops);
     } catch (error) {
       console.error(error);
     }
@@ -40,24 +56,28 @@ const Home = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const validateForm = () => {
     const newErrors = {};
     if (!formData.source.trim()) {
-      newErrors.source = 'Please enter a source city';
+      newErrors.source = "Please enter a source city";
     }
     if (!formData.destination.trim()) {
-      newErrors.destination = 'Please enter a destination city';
+      newErrors.destination = "Please enter a destination city";
     }
     if (!formData.travelDate) {
-      newErrors.travelDate = 'Please select a travel date';
+      newErrors.travelDate = "Please select a travel date";
     }
-    if (formData.source.trim() && formData.destination.trim() && 
-        formData.source.trim().toLowerCase() === formData.destination.trim().toLowerCase()) {
-      newErrors.destination = 'Destination must be different from source';
+    if (
+      formData.source.trim() &&
+      formData.destination.trim() &&
+      formData.source.trim().toLowerCase() ===
+        formData.destination.trim().toLowerCase()
+    ) {
+      newErrors.destination = "Destination must be different from source";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -65,18 +85,12 @@ const Home = () => {
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-     
+
     setIsSearching(true);
-    // Simulate API call delay
+
     await new Promise((resolve) => setTimeout(resolve, 800));
     setIsSearching(false);
-    // const res = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/user/search`,{from:formData.source,to:formData.destination},{withCredentials:true})
 
-    //  const res = await axios.post(
-    //       `${import.meta.env.VITE_BASE_URI}/api/user/search`,
-    //       { from:formData.source, to :formData.destination}
-    //     );
-  
     const searchParams = new URLSearchParams({
       source: formData.source,
       destination: formData.destination,
@@ -85,7 +99,7 @@ const Home = () => {
     navigate(`/buses?${searchParams.toString()}`);
   };
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split("T")[0];
 
   return (
     <div className="flex flex-col">
@@ -97,7 +111,8 @@ const Home = () => {
               Book Your Bus Journey
             </h1>
             <p className="text-lg md:text-xl text-black max-w-2xl mx-auto">
-              Travel comfortably with thousands of routes across the country. Fast, reliable, and affordable.
+              Travel comfortably with thousands of routes across the country.
+              Fast, reliable, and affordable.
             </p>
           </div>
 
@@ -108,7 +123,10 @@ const Home = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                   {/* Source */}
                   <div className="space-y-2">
-                    <label htmlFor="source" className="block text-sm font-medium text-gray-800">
+                    <label
+                      htmlFor="source"
+                      className="block text-sm font-medium text-gray-800"
+                    >
                       From
                     </label>
                     <div className="relative">
@@ -122,10 +140,10 @@ const Home = () => {
                         placeholder="Enter source city"
                         list="cities-source"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.source ? 'border-red-500' : 'border-gray-200'
+                          errors.source ? "border-red-500" : "border-gray-200"
                         } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
-                      <datalist id="cities-source"> 
+                      <datalist id="cities-source">
                         {popularCities.map((city) => (
                           <option key={city} value={city} />
                         ))}
@@ -138,7 +156,10 @@ const Home = () => {
 
                   {/* Destination */}
                   <div className="space-y-2">
-                    <label htmlFor="destination" className="block text-sm font-medium text-gray-800">
+                    <label
+                      htmlFor="destination"
+                      className="block text-sm font-medium text-gray-800"
+                    >
                       To
                     </label>
                     <div className="relative">
@@ -152,7 +173,9 @@ const Home = () => {
                         placeholder="Enter destination city"
                         list="cities-destination"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.destination ? 'border-red-500' : 'border-gray-200'
+                          errors.destination
+                            ? "border-red-500"
+                            : "border-gray-200"
                         } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
                       <datalist id="cities-destination">
@@ -162,13 +185,18 @@ const Home = () => {
                       </datalist>
                     </div>
                     {errors.destination && (
-                      <p className="text-sm text-red-500">{errors.destination}</p>
+                      <p className="text-sm text-red-500">
+                        {errors.destination}
+                      </p>
                     )}
                   </div>
 
                   {/* Travel Date */}
                   <div className="space-y-2">
-                    <label htmlFor="travelDate" className="block text-sm font-medium text-gray-800">
+                    <label
+                      htmlFor="travelDate"
+                      className="block text-sm font-medium text-gray-800"
+                    >
                       Travel Date
                     </label>
                     <div className="relative">
@@ -179,14 +207,19 @@ const Home = () => {
                         name="travelDate"
                         value={formData.travelDate}
                         onChange={handleInputChange}
-                        min={today}
+                        min={minDate}
+                        max={maxDate}
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.travelDate ? 'border-red-500' : 'border-gray-200'
+                          errors.travelDate
+                            ? "border-red-500"
+                            : "border-gray-200"
                         } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
                     </div>
                     {errors.travelDate && (
-                      <p className="text-sm text-red-500">{errors.travelDate}</p>
+                      <p className="text-sm text-red-500">
+                        {errors.travelDate}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -229,7 +262,9 @@ const Home = () => {
               <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Bus className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-gray-800 mb-2">Wide Network</h3>
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">
+                Wide Network
+              </h3>
               <p className="text-gray-500 text-sm">
                 Access thousands of routes connecting major cities nationwide.
               </p>
@@ -238,7 +273,9 @@ const Home = () => {
               <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Shield className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-gray-800 mb-2">Safe & Secure</h3>
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">
+                Safe & Secure
+              </h3>
               <p className="text-gray-500 text-sm">
                 Verified operators and secure payment options for peace of mind.
               </p>
@@ -247,7 +284,9 @@ const Home = () => {
               <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Clock className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-gray-800 mb-2">Instant Booking</h3>
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">
+                Instant Booking
+              </h3>
               <p className="text-gray-500 text-sm">
                 Book your tickets in minutes with instant confirmation.
               </p>
@@ -256,7 +295,9 @@ const Home = () => {
               <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Headphones className="h-7 w-7 text-primary" />
               </div>
-              <h3 className="font-semibold text-lg text-gray-800 mb-2">24/7 Support</h3>
+              <h3 className="font-semibold text-lg text-gray-800 mb-2">
+                24/7 Support
+              </h3>
               <p className="text-gray-500 text-sm">
                 Round-the-clock customer support for all your travel needs.
               </p>
