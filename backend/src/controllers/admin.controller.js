@@ -528,6 +528,7 @@ export const updateBus = asynchandller(async (req, res) => {
     ogDeparturetime,
     revDeparturetime,
     days,
+    type,
   } = req.body;
 
   if (!id) {
@@ -545,6 +546,7 @@ export const updateBus = asynchandller(async (req, res) => {
       revRouteId,
       ogDeparturetime,
       revDeparturetime,
+      type,
     ].some((field) => field == "")
   ) {
     return res.status(400).json({
@@ -619,6 +621,7 @@ export const updateBus = asynchandller(async (req, res) => {
     { new: true }
   );
 
+  console.log(bus, "bus");
   await Bus.findOneAndUpdate(
     { ogbus: bus.id },
     {
@@ -689,7 +692,9 @@ export const deleteBus = asynchandller(async (req, res) => {
   }
 
   await Bus.findByIdAndDelete(id, { new: true });
-  await Bus.deleteOne({ ogbus: bus.id });
+  const revbus = await Bus.findOneAndDelete({ ogbus: bus.id });
+  await Seat.deleteMany({ bus: bus.id });
+  await Seat.deleteMany({ bus: revbus.id });
   return res.status(200).json({
     success: true,
     message: "Bus Deleted successfully",

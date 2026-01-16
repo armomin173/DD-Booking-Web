@@ -107,8 +107,8 @@ export const updateUser = asynchandller(async (req, res) => {
 
 //search bus
 export const searchBus = asynchandller(async (req, res) => {
-  const { from, to } = req.body;
-  if ([from, to].some((field) => field == "")) {
+  const { from, to, day,traveldate } = req.body;
+  if ([from, to, day, traveldate].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
       message: "Plz fill all fields",
@@ -175,13 +175,15 @@ export const searchBus = asynchandller(async (req, res) => {
       }
     });
 
-    const allbuses = await Bus.find({ routeId: route.id });
+    const allbuses = await Bus.find({ routeId: route.id});
 
-    for (const bus of allbuses) {
+    for (const bus of allbuses.filter((bus)=>bus.days.includes(day))) {
       const usertime = getArrivalTime(bus.departureTime, fromtime, totime);
 
       const availableseat = await Seat.countDocuments({
         bus: bus.id,
+        traveldate,
+        isCreated:true,
         status: "available",
       });
 

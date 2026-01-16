@@ -18,7 +18,7 @@ const ticketrouter = Router();
 ticketrouter
   .route("/:busid/:seatid")
   .put(verifyAuth, verifyRole(["user"]), seatUpdate);
-ticketrouter.route("/:busid").get(verifyAuth, verifyRole(["user"]), getallSeat);
+ticketrouter.route("/seat").post(verifyAuth, verifyRole(["user"]), getallSeat);
 ticketrouter.route("/").post(verifyAuth, verifyRole(["user"]), createTicket);
 ticketrouter
   .route("/admin/get")

@@ -16,32 +16,51 @@ const generateUniqueNumber = () => {
 
 // seat selection part
 export const getallSeat = asynchandller(async (req, res) => {
-  const { busid } = req.params;
+  const { busid, traveldate } = req.body;
 
-  if (!busid) {
+  if ([busid, traveldate].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Busid must be required",
+      message: "Plz fill all fields",
+    });
+  }
+  const bus = await Bus.findById(busid);
+  if (!bus) {
+    return res.status(400).json({
+      success: false,
+      message: "Bus not found",
     });
   }
 
-  const allseats = await Seat.find({ bus: busid });
-  if (allseats.length == 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Seats not found",
-    });
-  }
+  let seats;
 
-  const seats = await Promise.all(
-    allseats.map(async(seat)=>{
-      if(seat.status=='hold' && new Date() > seat.selectedtime){
-        const updatedseat = await Seat.findByIdAndUpdate(seat.id,{$set:{status:'available'}},{new:true})
-        return updatedseat
-      }
-      else return seat
-    })
-  )
+  const allseats = await Seat.find({ bus: busid, isCreated: true, traveldate });
+  if (allseats.length > 0) {
+    seats = await Promise.all(
+      allseats.map(async (seat) => {
+        if (seat.status == "hold" && new Date() > seat.selectedtime) {
+          const updatedseat = await Seat.findByIdAndUpdate(
+            seat.id,
+            { $set: { status: "available" } },
+            { new: true }
+          );
+          return updatedseat;
+        } else return seat;
+      })
+    );
+  } else if (allseats.length == 0) {
+    seats = [];
+    for (let i = 1; i <= bus.totalSeats; i++) {
+      const newseat = await Seat.create({
+        bus: bus.id,
+        seatNo: i,
+        traveldate,
+        status: "available",
+        isCreated: true,
+      });
+      seats.push(newseat);
+    }
+  }
 
   return res.status(200).json({
     success: true,
@@ -241,8 +260,12 @@ export const ticketgetByid = asynchandller(async (req, res) => {
 
   let fromtime = 0;
   let totime = 0;
-  const fromIndex = route.stops.findIndex((stop) => stop.name === ticketdetail.from);
-  const toIndex = route.stops.findIndex((stop) => stop.name === ticketdetail.to);
+  const fromIndex = route.stops.findIndex(
+    (stop) => stop.name === ticketdetail.from
+  );
+  const toIndex = route.stops.findIndex(
+    (stop) => stop.name === ticketdetail.to
+  );
 
   route.stops.forEach((s, index) => {
     if (index <= fromIndex) fromtime += s.pretime;
@@ -262,10 +285,10 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     Minutes %= 1440;
     let Hours = Math.floor(Minutes / 60);
     let Mins = Minutes % 60;
-    
+
     const Period = Hours >= 12 ? "PM" : "AM";
     Hours = Hours % 12 || 12;
-    
+
     return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
   };
 
@@ -336,17 +359,15 @@ export const ticketCancel = asynchandller(async (req, res) => {
       message: "Ticket not found",
     });
   }
-
-  const bus = await Bus.findById(ticket.bus).select("id departureTime");
-
+  
   function normalizeDate(date) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate()+1);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
   }
 
   const now = new Date();
   const today = normalizeDate(now);
   const ticketDate = normalizeDate(new Date(ticket.ticketdate));
-  const diffMinutes = (ticketDate - today) / (1000*60)
+  const diffMinutes = (ticketDate - today) / (1000 * 60);
   if (diffMinutes >= 120) {
     ticket.status = "cancelled";
     await ticket.save();
