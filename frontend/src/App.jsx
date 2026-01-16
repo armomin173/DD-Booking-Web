@@ -1,41 +1,36 @@
-// import { Provider } from 'react-redux';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-// import { useSelector } from 'react-redux';
-// import store from './store';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Layouts
-import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
-import AdminLayout from './layouts/AdminLayout';
+import MainLayout from "./layouts/MainLayout";
+import AuthLayout from "./layouts/AuthLayout";
+import AdminLayout from "./layouts/AdminLayout";
 
 // user Pages
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import BusList from './pages/BusList';
-import MyBookings from './pages/MyBookings';
-import Profile from './pages/Profile';
-import BookingConfirmation from './pages/BookingConfirmation';
-import BookingCancellation from './pages/BookingCancellation';
-import SeatSelection from './pages/SeatSelection';
-import Payment from './pages/Payment';
-import UpdateProfile from './pages/UpdateProfile';
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import BusList from "./pages/BusList";
+import MyBookings from "./pages/MyBookings";
+import Profile from "./pages/Profile";
+import BookingConfirmation from "./pages/BookingConfirmation";
+import BookingCancellation from "./pages/BookingCancellation";
+import SeatSelection from "./pages/SeatSelection";
+import Payment from "./pages/Payment";
+import UpdateProfile from "./pages/UpdateProfile";
 
 //admin pages
-import AdminRegister from './pages/admin/Register'
-import AdminDashboard from './pages/admin/Dashboard';
-import AddBus from './pages/admin/AddBus';
-import ManageBuses from './pages/admin/ManageBuses';
-import AddRoute from './pages/admin/AddRoute';
-import ManageRoutes from './pages/admin/ManageRoutes';
-import ViewBookings from './pages/admin/ViewBookings';
-import ContactRequests from './pages/admin/ContactRequests';
+import AdminRegister from "./pages/admin/Register";
+import AdminDashboard from "./pages/admin/Dashboard";
+import AddBus from "./pages/admin/AddBus";
+import ManageBuses from "./pages/admin/ManageBuses";
+import AddRoute from "./pages/admin/AddRoute";
+import ManageRoutes from "./pages/admin/ManageRoutes";
+import ViewBookings from "./pages/admin/ViewBookings";
+import ContactRequests from "./pages/admin/ContactRequests";
 
 // Public Pages
-import ContactUs from './pages/ContactUs';
-
-
+import ContactUs from "./pages/ContactUs";
 
 const ProtectedRoute = ({ children }) => {
   const user = sessionStorage.getItem("user");
@@ -48,18 +43,16 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-
-
 // Admin Route Component
 const AdminRoute = ({ children }) => {
-  const admin = sessionStorage.getItem('admin')
-  const role = sessionStorage.getItem('role')
+  const admin = sessionStorage.getItem("admin");
+  const role = sessionStorage.getItem("role");
 
   if (!admin) {
     return <Navigate to="/login" replace />;
   }
 
-  if (role !== 'admin') {
+  if (role !== "admin") {
     return <Navigate to="/" replace />;
   }
 
@@ -75,9 +68,7 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/buses" element={<BusList />} />
-                   <Route path="/contact" element={<ContactUs />} />
-
-
+          <Route path="/contact" element={<ContactUs />} />
           <Route
             path="/my-bookings"
             element={
@@ -103,7 +94,7 @@ const AppRoutes = () => {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* admin */}
-          <Route path='/admin-register' element={<AdminRegister />} />
+          <Route path="/admin-register" element={<AdminRegister />} />
         </Route>
 
         {/* Admin Layout Routes */}
@@ -144,10 +135,6 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => (
-
-  <AppRoutes />
-
-);
+const App = () => <AppRoutes />;
 
 export default App;

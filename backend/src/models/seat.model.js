@@ -9,6 +9,13 @@ const seatSchema = new mongoose.Schema(
     seatNo: {
       type: Number,
     },
+    traveldate:{
+      type:String
+    },
+    isCreated:{
+      type:Boolean,
+      default:false
+    },
     selectedtime:{
       type:Date
     },

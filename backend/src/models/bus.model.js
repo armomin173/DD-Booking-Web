@@ -6,7 +6,10 @@ const busSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Route",
     },
-
+    ogbus: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Bus",
+    },
     name: {
       type: String,
     },
@@ -33,7 +36,9 @@ const busSchema = new mongoose.Schema(
     arrivalTime: {
       type: String,
     },
-
+    days: {
+      type: Array,
+    },
     basePricePerKm: {
       type: Number,
       min: 0,

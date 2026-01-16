@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, useRef } from "react";
+import {  useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
@@ -197,31 +197,40 @@ const SeatSelection = () => {
       passengers,
       ticketdate: date
     };
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
-      payload,
-      { withCredentials: true }
-    );
-
-    if (res.data.success === true) {
-      const bookingData = {
-        bus: busData,
-        ticket: res.data.ticket,
-        selectedSeats: selectedSeats.sort((a, b) => a - b),
-        passengers: passengers.map((p, inx) => ({
-          ...p,
-          seatNumber: selectedSeats[inx],
-        })),
-        totalAmount: selectedSeats.length * busData.price,
-      };
-      setPassengers({
-        name: "",
-        age: 0,
-        gender: "",
-      });
-      navigate("/payment", { state: { bookingData } });
-    } else {
-      toast("Something Is Wrong Please TryAgain!")
+    try {
+      
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/ticket/`,
+        payload,
+        { withCredentials: true }
+      );
+  
+      if (res.data.success === true) {
+        const bookingData = {
+          bus: busData,
+          ticket: res.data.ticket,
+          selectedSeats: selectedSeats.sort((a, b) => a - b),
+          passengers: passengers.map((p, inx) => ({
+            ...p,
+            seatNumber: selectedSeats[inx],
+          })),
+          totalAmount: selectedSeats.length * busData.price,
+        };
+        setPassengers({
+          name: "",
+          age: 0,
+          gender: "",
+        });
+        navigate("/payment", { state: { bookingData } });
+      } else {
+        toast.error(res?.data?.message || "Registration failed");
+      }
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Server error. Please try again.";
+      toast.error(message);
     }
 
   };
@@ -474,35 +483,6 @@ const SeatSelection = () => {
       return false;
     }
   };
-
-  //   const handleUnload = () => {
-  //     selectedSeats.forEach((seatNo) => {
-  //       releaseSeatApi(seatNo);
-  //     });
-  //   };
-
-  //   window.addEventListener("beforeunload", handleUnload);
-
-  //   return () => {
-  //     window.removeEventListener("beforeunload", handleUnload);
-  //   };
-  // }, [selectedSeats]);
-
-  // useEffect(() => {
-  //   const handleVisibilityChange = () => {
-  //     if (document.visibilityState === "hidden") {
-  //       selectedSeats.forEach((seatNo) => {
-  //         releaseSeatApi(seatNo);
-  //       });
-  //     }
-  //   };
-
-  //   document.addEventListener("visibilitychange", handleVisibilityChange);
-
-  //   return () => {
-  //     document.removeEventListener("visibilitychange", handleVisibilityChange);
-  //   };
-  // }, [selectedSeats]);
 
   return (
     <div className="container mx-auto px-4 py-8">

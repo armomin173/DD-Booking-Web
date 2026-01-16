@@ -9,7 +9,6 @@ import {
   BatteryCharging,
   Trash2,RefreshCw
 } from "lucide-react";
-import { BusContext } from "../../context/BusContext";
 import axios from "axios";
 
 const ManageBuses = () => {

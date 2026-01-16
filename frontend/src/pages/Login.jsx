@@ -59,8 +59,8 @@ const Login = () => {
       { withCredentials: true }
     );
 
-    // ✅ SUCCESS RESPONSE
-    if (res.data.success) {
+
+    if (res.data.success === true) {
       setUser(res.data.user);
       setRole(res.data.user.role || "user");
 
@@ -73,15 +73,11 @@ const Login = () => {
         sessionStorage.setItem("role", "user");
         navigate("/");
       }
-
       toast.success(res.data.message || "Login successful 🎉");
     } else {
-      // ❌ Backend returned success=false (200 status)
       toast.error(res.data.message || "Invalid email or password");
     }
-
   } catch (error) {
-    // ❌ REAL backend error (4xx / 5xx)
     const backendMessage =
       error.response?.data?.message || 
       error.response?.data?.error ||

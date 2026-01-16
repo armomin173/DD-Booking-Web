@@ -22,7 +22,6 @@ const MyBookings = () => {
     }
   }
 
-  // Mock bookings data
   // const bookings = [
   //   {  
   //     id: 1,

@@ -1,10 +1,9 @@
 import { Bus, Route, ClipboardList, CheckCircle, XCircle, IndianRupee } from 'lucide-react';
-import { useContext, useEffect, useState } from 'react';
-import { AdminContext } from '../../context/AdminContext';
+import {  useEffect, useState } from 'react';
 import axios from 'axios';
 
 const Dashboard = () => {
-  const {AdminData} = useContext(AdminContext)
+
 
   const [dashboard,setDashboard] = useState({})
   const [recentBookings,setRecentBookings] = useState([])

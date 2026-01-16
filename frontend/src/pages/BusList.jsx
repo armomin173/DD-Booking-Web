@@ -1,7 +1,6 @@
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Bus, Clock, MapPin, Star, Users, Wifi, Wind, Zap } from "lucide-react";
-import {  useContext, useEffect, useState } from "react";
-import { BusContext } from "../context/BusContext";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 
@@ -9,9 +8,7 @@ const BusList = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = localStorage.getItem('role')
-  const {bus,setbus} = useContext(BusContext)
-  
-  // const [bus, setBus] = useState([]);
+  const [bus, setbus] = useState([]);
 
 
   const source = searchParams.get("source") || "";
