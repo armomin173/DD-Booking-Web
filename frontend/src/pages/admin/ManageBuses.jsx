@@ -13,7 +13,8 @@ import axios from "axios";
 
 const ManageBuses = () => {
   const [allBuses, setallBuses] = useState({ busInfo: [] });
-
+  console.log(allBuses);
+  
   useEffect(() => {
     const featchadmindata = async () => {
       await axios
