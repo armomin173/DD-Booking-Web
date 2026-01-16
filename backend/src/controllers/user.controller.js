@@ -107,8 +107,8 @@ export const updateUser = asynchandller(async (req, res) => {
 
 //search bus
 export const searchBus = asynchandller(async (req, res) => {
-  const { from, to, day,traveldate } = req.body;
-  if ([from, to, day, traveldate].some((field) => field == "")) {
+  const { from, to, traveldate } = req.body;
+  if ([from, to, traveldate].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
       message: "Plz fill all fields",
@@ -161,6 +161,15 @@ export const searchBus = asynchandller(async (req, res) => {
   };
 
   let buses = [];
+  const getIndianDay = () => {
+    const date = new Date(traveldate + "T00:00:00");
+
+    const day =  date.toLocaleDateString("en-IN", {
+      weekday: "long",
+      timeZone: "Asia/Kolkata",
+    });
+    return day == "Sunday" ? 0 : day=='Monday' ? 1 : day=='Tuesday' ? 2 : day=='Wednesday' ? 3 : day=='Thursday' ? 4 : day=='Friday' ? 5 : 6
+  };
 
   for (const { route, fromIndex, toIndex } of matches) {
     let fromtime = 0;
@@ -175,15 +184,15 @@ export const searchBus = asynchandller(async (req, res) => {
       }
     });
 
-    const allbuses = await Bus.find({ routeId: route.id});
+    const allbuses = await Bus.find({ routeId: route.id });
 
-    for (const bus of allbuses.filter((bus)=>bus.days.includes(day))) {
+    for (const bus of allbuses.filter((bus) => bus.days.includes(getIndianDay()))) {
       const usertime = getArrivalTime(bus.departureTime, fromtime, totime);
 
       const availableseat = await Seat.countDocuments({
         bus: bus.id,
         traveldate,
-        isCreated:true,
+        isCreated: true,
         status: "available",
       });
 
