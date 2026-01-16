@@ -643,29 +643,41 @@ export const updateBus = asynchandller(async (req, res) => {
 
 export const getallBus = asynchandller(async (req, res) => {
   const buses = await Bus.find({});
-  const busInfo = await Promise.all(
+  const busInfos = await Promise.all(
     buses.map(async (eachBus) => {
       const route = await Route.findById(eachBus.routeId);
 
-      return {
-        id: eachBus.id,
-        ogbus: eachBus.ogbus,
-        name: eachBus.name,
-        busnumber: eachBus.busNumber,
-        departuretime: eachBus.departureTime,
-        type: eachBus.type,
-        route:
-          route && route.stops?.length
-            ? `${route.stops[0].name} -> ${
-                route.stops[route.stops.length - 1].name
-              }`
-            : "Route not assigned",
-        totalseats: eachBus.totalSeats,
-        baseprice: eachBus.basePricePerKm,
-        days: eachBus.days,
-      };
+      if(!eachBus.ogbus){
+        const revbus = await Bus.findOne({ogbus:eachBus.id})
+        
+        return {
+          id: eachBus.id,
+          name: eachBus.name,
+          busnumber: eachBus.busNumber,
+          departuretime: eachBus.departureTime,
+          revdeparturetime:revbus.departureTime,
+          type: eachBus.type,
+          route:
+            route && route.stops?.length
+              ? `${route.stops[0].name} -> ${
+                  route.stops[route.stops.length - 1].name
+                }`
+              : "Route not assigned",
+          revroute:
+            route && route.stops?.length
+              ? `${route.stops[route.stops.length - 1].name} -> ${
+                  route.stops[0].name
+                }`
+              : "Route not assigned",
+          totalseats: eachBus.totalSeats,
+          baseprice: eachBus.basePricePerKm,
+          days: eachBus.days,
+        };
+      }
     })
   );
+
+  const busInfo = busInfos.filter((bus)=>bus)
 
   return res.status(200).json({
     success: true,
