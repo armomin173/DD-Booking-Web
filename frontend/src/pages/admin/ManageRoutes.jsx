@@ -3,13 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { Route, Pencil, Trash2, Check, X, MapPin } from "lucide-react";
 
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
 
 const ManageRoutes = () => {
   const navigate = useNavigate();
   const [route, setroute] = useState({});
+  const [isreload, setIsreload] = useState(false);
 
-  useEffect(() => {
-    const featchRoute = async () => {
+  useEffect(async () => {
+    try {
       await axios
         .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
           withCredentials: true,
@@ -18,18 +20,13 @@ const ManageRoutes = () => {
           if (res.data.success === true) {
             setroute(res.data);
           }
-        })
-        .catch((err) => {
-          console.log(err);
         });
-    };
-    featchRoute();
-  }, []);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [isreload]);
 
-  const routes =
-    route?.routeInfo?.filter((res) => (
-      !res.ogroute
-    )) || [];
+  const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
 
   // const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -49,15 +46,26 @@ const ManageRoutes = () => {
   };
 
   const handleConfirmDelete = async () => {
-    setIsDeleting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      setIsDeleting(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    setRoutes((prev) => prev.filter((r) => r.id !== routeToDelete.id));
-    setIsDeleting(false);
-    setShowDeleteModal(false);
-    setRouteToDelete(null);
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+      const res = await axios.delete(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeToDelete.id}`,
+        { withCredentials: true }
+      );
+      if(res.data.success)toast.success(res.data.message);
+      else toast.error(res.data.message);
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setIsreload(!isreload)
+      setIsDeleting(false);
+      setShowDeleteModal(false);
+      setRouteToDelete(null);
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }
   };
 
   const handleCancelDelete = () => {
@@ -67,6 +75,7 @@ const ManageRoutes = () => {
 
   return (
     <div className="space-y-6">
+      <Toaster />
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">

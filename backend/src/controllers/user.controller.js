@@ -199,6 +199,7 @@ export const searchBus = asynchandller(async (req, res) => {
       buses.push({
         busId: bus.id,
         busname: bus.name,
+        busnumber:bus.busNumber,
         type: bus.type,
         from,
         to,
@@ -207,6 +208,7 @@ export const searchBus = asynchandller(async (req, res) => {
         price: Math.ceil(todistance * bus.basePricePerKm),
         fromtime: usertime.userdeparturetime,
         totime: usertime.userarrivaltime,
+        days:bus.days,
         availableseat : availableseat !==0 ? availableseat : bus.totalSeats,
       });
     }

@@ -621,7 +621,6 @@ export const updateBus = asynchandller(async (req, res) => {
     { new: true }
   );
 
-  console.log(bus, "bus");
   await Bus.findOneAndUpdate(
     { ogbus: bus.id },
     {
@@ -653,6 +652,8 @@ export const getallBus = asynchandller(async (req, res) => {
         return {
           id: eachBus.id,
           name: eachBus.name,
+          routeId:eachBus.routeId,
+          revrouteId:revbus.routeId,
           busnumber: eachBus.busNumber,
           departuretime: eachBus.departureTime,
           revdeparturetime:revbus.departureTime,

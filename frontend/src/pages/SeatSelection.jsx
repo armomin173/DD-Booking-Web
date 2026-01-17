@@ -20,8 +20,11 @@ const SeatSelection = () => {
   useEffect(() => {
     const fetchSeats = async () => {
       try {
-        const res = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/ticket/${state.busId}`,
+        const res = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/ticket/seat`,{
+            busid:state.busId,
+            traveldate:date
+          },
           { withCredentials: true }
         );
         setSeatData(
@@ -63,37 +66,17 @@ const SeatSelection = () => {
     }
   };
 
-  const addFiveMinutes = (time) => {
-    const [timePart, meridian] = time.split(" "); // "11:15", "PM"
-    let [hours, minutes] = timePart.split(":").map(Number);
-
-    if (meridian === "PM" && hours !== 12) hours += 12;
-    if (meridian === "AM" && hours === 12) hours = 0;
-
-    const date = new Date();
-    date.setHours(hours);
-    date.setMinutes(minutes + 5);
-
-    let newHours = date.getHours();
-    const newMinutes = date.getMinutes().toString().padStart(2, "0");
-    const newMeridian = newHours >= 12 ? "PM" : "AM";
-
-    newHours = newHours % 12 || 12;
-
-    return `${newHours}:${newMinutes} ${newMeridian}`;
-  };
-
   const busData = location.state?.bus || {
     id: state.busId,
     operator: state.busname,
-    busNumber: "QB-1234",
+    busNumber: state.busnumber,
     type: state.type, // 'Seating' or 'Sleeper'
     from: state.from,
     to: state.to,
-    departure: addFiveMinutes(state.fromtime),
-    arrival: addFiveMinutes(state.totime),
-    date: new Date().toLocaleDateString(),
-    price: Math.floor(state.price),
+    departure: state.fromtime,
+    arrival: state.totime,
+    date: date,
+    price: state.price,
   };
 
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -543,7 +526,7 @@ const SeatSelection = () => {
             {/* Bus Type Badge */}
             <div className="flex items-center justify-between mb-4">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
-                {busData.type === "Sleeper" ? (
+                {busData.type === "sleeper" ? (
                   <BedDouble className="h-4 w-4" />
                 ) : (
                   <Armchair className="h-4 w-4" />
@@ -559,7 +542,7 @@ const SeatSelection = () => {
             <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b border-border">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded bg-card border-2 border-border flex items-center justify-center">
-                  {busData.type === "Sleeper" ? (
+                  {busData.type === "sleeper" ? (
                     <BedDouble className="h-3 w-3" />
                   ) : (
                     <Armchair className="h-3 w-3" />
@@ -569,7 +552,7 @@ const SeatSelection = () => {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center">
-                  {busData.type === "Sleeper" ? (
+                  {busData.type === "sleeper" ? (
                     <BedDouble className="h-3 w-3" />
                   ) : (
                     <Armchair className="h-3 w-3" />
@@ -579,7 +562,7 @@ const SeatSelection = () => {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded bg-muted opacity-50 flex items-center justify-center">
-                  {busData.type === "Sleeper" ? (
+                  {busData.type === "sleeper" ? (
                     <BedDouble className="h-3 w-3" />
                   ) : (
                     <Armchair className="h-3 w-3" />
@@ -599,7 +582,7 @@ const SeatSelection = () => {
             {/* Seat Layout */}
             <div className="flex justify-center overflow-x-auto pb-4">
               <div className="inline-block min-w-max">
-                {busData.type === "Sleeper"
+                {busData.type === "sleeper"
                   ? renderSleeperLayout()
                   : renderSeatingLayout()}
               </div>
