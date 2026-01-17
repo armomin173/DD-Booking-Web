@@ -146,7 +146,7 @@ export const searchBus = asynchandller(async (req, res) => {
     let Minutes = hours * 60 + minutes + time * 60;
     Minutes %= 1440;
     let Hours = Math.floor(Minutes / 60);
-    let Mins = Minutes % 60;
+    let Mins = Math.floor(Minutes % 60);
 
     const Period = Hours >= 12 ? "PM" : "AM";
     Hours = Hours % 12 || 12;
@@ -202,11 +202,12 @@ export const searchBus = asynchandller(async (req, res) => {
         type: bus.type,
         from,
         to,
-        totaltime: `${totime}h`,
-        price: todistance * bus.basePricePerKm,
+        totaltime: `${Math.floor(totime)}h`,
+        totalseats:bus.totalSeats,
+        price: Math.ceil(todistance * bus.basePricePerKm),
         fromtime: usertime.userdeparturetime,
         totime: usertime.userarrivaltime,
-        availableseat,
+        availableseat : availableseat !==0 ? availableseat : bus.totalSeats,
       });
     }
   }
