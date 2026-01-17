@@ -1,22 +1,30 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bus, Menu, X, User, ChevronDown, LayoutDashboard, Ticket, Phone } from "lucide-react";
+import {
+  Bus,
+  Menu,
+  X,
+  User,
+  ChevronDown,
+  LayoutDashboard,
+  Ticket,
+  Phone,
+} from "lucide-react";
 import axios from "axios";
 import { UserContext } from "../context/UserContext";
-import {  AuthAdminContext } from "../context/AuthAdminContext";
+import { AuthAdminContext } from "../context/AuthAdminContext";
 // import { use } from "react";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
-  const {  user,setUser, setRole } = useContext(UserContext);
-  const { setAdmin } = useContext( AuthAdminContext)
-  const role = sessionStorage.getItem("role")
+  const { user, setUser, setRole } = useContext(UserContext);
+  const { admin,setAdmin } = useContext(AuthAdminContext);
+  const role = sessionStorage.getItem("role");
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-
     await axios
       .post(
         `${import.meta.env.VITE_BASE_URI}/api/logout`,
@@ -46,8 +54,13 @@ const Navbar = () => {
         navigate("/");
       });
   };
-  const userInitial = user?.name?.charAt(0).toUpperCase() || "U";
+  const userInitial = admin?.name 
+  ? admin.name.charAt(0).toUpperCase() 
+  : user?.name 
+    ? user.name.charAt(0).toUpperCase() 
+    : "U";
 
+     
   return (
     <nav className="bg-[#1b4498] shadow-nav sticky top-0 z-50">
       <div className="container mx-auto px-4">
@@ -63,17 +76,17 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
             {role !== "admin" && (
-  <Link
-    to="/contact"
-    className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
-  >
-    <Phone className="h-4 w-4" />
-    Contact Us
-  </Link>
-)}
-             {role ? (
+              <Link
+                to="/contact"
+                className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
+              >
+                <Phone className="h-4 w-4" />
+                Contact Us
+              </Link>
+            )}
+            {role ? (
               <>
-                {role === 'admin' ? (
+                {role === "admin" ? (
                   <Link
                     to="/admin"
                     className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
@@ -95,12 +108,16 @@ const Navbar = () => {
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                     className="flex items-center gap-2 text-primary-foreground/90 hover:text-primary-foreground transition-colors"
                   >
-                                        <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center">
                       <span className="text-blue-800 font-bold text-lg select-none">
                         {userInitial}
                       </span>
                     </div>
-                    <ChevronDown className={`h-4 w-4 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        profileDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    />
                   </button>
                   {profileDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-48 bg-card rounded-lg shadow-dropdown py-2 border border-border">
@@ -148,14 +165,14 @@ const Navbar = () => {
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-blue-200">
             {role !== "admin" && (
-  <Link
-    to="/contact"
-    className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
-  >
-    <Phone className="h-4 w-4" />
-    Contact Us
-  </Link>
-)}
+              <Link
+                to="/contact"
+                className="text-primary-foreground/90 hover:text-primary-foreground transition-colors font-medium flex items-center gap-2"
+              >
+                <Phone className="h-4 w-4" />
+                Contact Us
+              </Link>
+            )}
             {role ? (
               <div className="space-y-3">
                 <Link

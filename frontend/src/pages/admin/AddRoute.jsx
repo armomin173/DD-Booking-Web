@@ -121,6 +121,9 @@ const AddRoute = () => {
       if (!stop.name.trim()) {
         newErrors[`stop_${stop.id}_name`] = "Stop name is required";
       }
+      if(/^[A-Z][a-z]*(\s[A-Z][a-z]*)*$/.test(stop.name)){
+        newErrors[`stop_${stop.id}_name`] = "Stop name Firat Letter is Capital"
+      }
       if (index > 0) {
         if (stop.predistance === "" || parseFloat(stop.predistance) < 0) {
           newErrors[`stop_${stop.id}_distance`] = "Valid distance required";
