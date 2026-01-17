@@ -1,5 +1,5 @@
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import { Bus, Clock, MapPin, Star, Users, Wifi, Wind, Zap } from "lucide-react";
+import { Bus, Clock, MapPin, Star, Users, Wifi, Wind, Zap,Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -32,7 +32,7 @@ const BusList = () => {
 
         const res = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/user/search`,
-          { from, to }
+          { from, to, traveldate:date }
         );
 
         // store API response
@@ -45,70 +45,6 @@ const BusList = () => {
     };
     getBus();
   }, []);
-
-  // Mock bus data
-  // const buses = [
-  //   {
-  //     id: 1,
-  //     operator: "Express Travels",
-  //     busType: "AC Sleeper",
-  //     departure: "06:00 AM",
-  //     arrival: "02:00 PM",
-  //     duration: "8h 00m",
-  //     price: 45,
-  //     rating: 4.5,
-  //     seatsAvailable: 12,
-  //     amenities: ["wifi", "ac", "charging"],
-  //   },
-  //   {
-  //     id: 2,
-  //     operator: "Royal Cruiser",
-  //     busType: "Volvo Multi-Axle",
-  //     departure: "09:30 AM",
-  //     arrival: "05:30 PM",
-  //     duration: "8h 00m",
-  //     price: 55,
-  //     rating: 4.8,
-  //     seatsAvailable: 8,
-  //     amenities: ["wifi", "ac", "charging"],
-  //   },
-  //   {
-  //     id: 3,
-  //     operator: "City Link",
-  //     busType: "AC Seater",
-  //     departure: "11:00 AM",
-  //     arrival: "07:00 PM",
-  //     duration: "8h 00m",
-  //     price: 35,
-  //     rating: 4.2,
-  //     seatsAvailable: 20,
-  //     amenities: ["ac"],
-  //   },
-  //   {
-  //     id: 4,
-  //     operator: "Highway King",
-  //     busType: "Non-AC Seater",
-  //     departure: "02:00 PM",
-  //     arrival: "10:00 PM",
-  //     duration: "8h 00m",
-  //     price: 25,
-  //     rating: 3.9,
-  //     seatsAvailable: 25,
-  //     amenities: [],
-  //   },
-  //   {
-  //     id: 5,
-  //     operator: "Premium Lines",
-  //     busType: "AC Sleeper 2+1",
-  //     departure: "10:00 PM",
-  //     arrival: "06:00 AM",
-  //     duration: "8h 00m",
-  //     price: 65,
-  //     rating: 4.7,
-  //     seatsAvailable: 5,
-  //     amenities: ["wifi", "ac", "charging"],
-  //   },
-  // ];
 
   const getAmenityIcon = (amenity) => {
     switch (amenity) {
@@ -124,10 +60,7 @@ const BusList = () => {
   };
 
   const handleSeatNavigation = (busId, bus) => {
-    if (role) {
-      //  navigate(
-      //     `/seat-selection/${busId}?source=${source}&destination=${destination}&date=${date}`
-      //   );
+    if (role=='user') {
       navigate(
         `/seat-selection/${busId}?source=${encodeURIComponent(
           source
@@ -141,25 +74,25 @@ const BusList = () => {
     }
   };
 
-  const addFiveMinutes = (time) => {
-    const [timePart, meridian] = time.split(" "); // "11:15", "PM"
-    let [hours, minutes] = timePart.split(":").map(Number);
+  // const addFiveMinutes = (time) => {
+  //   const [timePart, meridian] = time.split(" "); // "11:15", "PM"
+  //   let [hours, minutes] = timePart.split(":").map(Number);
 
-    if (meridian === "PM" && hours !== 12) hours += 12;
-    if (meridian === "AM" && hours === 12) hours = 0;
+  //   if (meridian === "PM" && hours !== 12) hours += 12;
+  //   if (meridian === "AM" && hours === 12) hours = 0;
 
-    const date = new Date();
-    date.setHours(hours);
-    date.setMinutes(minutes + 5);
+  //   const date = new Date();
+  //   date.setHours(hours);
+  //   date.setMinutes(minutes + 5);
 
-    let newHours = date.getHours();
-    const newMinutes = date.getMinutes().toString().padStart(2, "0");
-    const newMeridian = newHours >= 12 ? "PM" : "AM";
+  //   let newHours = date.getHours();
+  //   const newMinutes = date.getMinutes().toString().padStart(2, "0");
+  //   const newMeridian = newHours >= 12 ? "PM" : "AM";
 
-    newHours = newHours % 12 || 12;
+  //   newHours = newHours % 12 || 12;
 
-    return `${newHours}:${newMinutes} ${newMeridian}`;
-  };
+  //   return `${newHours}:${newMinutes} ${newMeridian}`;
+  // };
 
   if (!source || !destination || !date) {
     return (
@@ -226,7 +159,6 @@ const BusList = () => {
         {/* Bus Cards */}
         <div className="space-y-4">
           {bus.map((bus) => {
-            const operatingDays = [1, 2, 3, 4, 5]; // TEMP hardcoded
             return (
               <div
                 key={bus.busId}
@@ -255,7 +187,7 @@ const BusList = () => {
                     <div className="flex items-center gap-6 lg:gap-8">
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">
-                          {addFiveMinutes(bus.fromtime)}
+                          {bus.fromtime}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {source}
@@ -272,7 +204,7 @@ const BusList = () => {
                       </div>
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">
-                          {addFiveMinutes(bus.totime)}
+                          {bus.totime}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {destination}
@@ -284,7 +216,7 @@ const BusList = () => {
                     <div className="flex items-center justify-between lg:flex-col lg:items-end gap-2">
                       <div className="text-right">
                         <p className="text-2xl font-bold text-foreground">
-                          ₹{Math.floor(bus.price)}
+                          ₹{bus.price}
                         </p>
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Users className="h-4 w-4" />
@@ -308,10 +240,10 @@ const BusList = () => {
                           Operating Days:
                         </span>
                         <span className="text-xs font-medium text-foreground">
-                          {formatOperatingDays(bus.operatingDays)}
+                          {formatOperatingDays(bus.days)}
                         </span>
                       </div>
-                      {bus.amenities.length > 0 && (
+                      {/* {bus.amenities.length > 0 && (
                         <div className="flex items-center gap-3">
                           <span className="text-xs text-muted-foreground">
                             Amenities:
@@ -328,7 +260,7 @@ const BusList = () => {
                             ))}
                           </div>
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
                   {/* <div className="mt-4 pt-4 border-t border-border">

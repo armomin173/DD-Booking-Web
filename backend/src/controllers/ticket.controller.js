@@ -284,7 +284,7 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     let Minutes = hours * 60 + minutes + time * 60;
     Minutes %= 1440;
     let Hours = Math.floor(Minutes / 60);
-    let Mins = Minutes % 60;
+    let Mins = Math.floor(Minutes % 60);
 
     const Period = Hours >= 12 ? "PM" : "AM";
     Hours = Hours % 12 || 12;
