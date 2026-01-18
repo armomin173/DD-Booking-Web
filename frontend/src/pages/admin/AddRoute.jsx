@@ -50,6 +50,11 @@ const AddRoute = () => {
     }
   }, [routeId]);
 
+  function capitalizeFirst(str) {
+    if (!str) return "";
+    return str.toLowerCase().charAt(0).toUpperCase() + str.slice(1);
+  }
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -70,6 +75,7 @@ const AddRoute = () => {
     setStops((prev) =>
       prev.map((stop) => (stop.id === id ? { ...stop, [field]: value } : stop))
     );
+
     if (errors[`stop_${id}_${field}`]) {
       setErrors((prev) => {
         const newErrors = { ...prev };
@@ -146,7 +152,7 @@ const AddRoute = () => {
     try {
       const payload = {
         stops: stops.map((stop) => ({
-          name: stop.name,
+          name: capitalizeFirst(stop.name),
           predistance: Number(stop.predistance) || 0,
           pretime: Number(stop.pretime) || 0,
         })),
