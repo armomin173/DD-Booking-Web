@@ -224,6 +224,7 @@ const AddBus = () => {
       );
       if (res.data.success === true) {
         setShowSuccess(true);
+        toast.success(res?.data?.message);
       } else {
         toast.error(res?.data?.message);
       }
