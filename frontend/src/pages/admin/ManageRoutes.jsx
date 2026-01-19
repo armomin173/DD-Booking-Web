@@ -10,7 +10,11 @@ const ManageRoutes = () => {
   const [route, setroute] = useState({});
   const [isreload, setIsreload] = useState(false);
 
-  useEffect(async () => {
+  useEffect(() => {
+    getRoutes()
+  }, [isreload]);
+
+  const getRoutes = async ()=>{
     try {
       await axios
         .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
@@ -24,7 +28,7 @@ const ManageRoutes = () => {
     } catch (error) {
       console.error(error);
     }
-  }, [isreload]);
+  }
 
   const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
 
