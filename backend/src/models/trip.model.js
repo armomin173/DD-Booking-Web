@@ -22,6 +22,7 @@ const tripSchema = new mongoose.Schema(
     date: {
       type: String,
     },
+    days: [Number],
   },
   {
     timestamps: true,

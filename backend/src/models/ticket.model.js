@@ -6,9 +6,9 @@ const ticketSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
-    bus: {
+    trip: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Bus",
+      ref: "Trip",
     },
     pnr: {
       type: String,
@@ -19,9 +19,7 @@ const ticketSchema = new mongoose.Schema(
     to: {
       type: String,
     },
-    seats: {
-      type: Array,
-    },
+    seats: [Number],
     passengers: [
       {
         name: {
