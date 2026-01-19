@@ -19,12 +19,9 @@ const ticketSchema = new mongoose.Schema(
     to: {
       type: String,
     },
-    seats: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Seat",
-      },
-    ],
+    seats: {
+      type: Array,
+    },
     passengers: [
       {
         name: {
@@ -44,7 +41,7 @@ const ticketSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["current", "cancelled", "expired"],
+      enum: ["booked", "cancelled"],
     },
     totalamount: {
       type: Number,
@@ -54,7 +51,7 @@ const ticketSchema = new mongoose.Schema(
       enum: ["completed", "pending"],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const Ticket = mongoose.model("Ticket", ticketSchema);
