@@ -14,110 +14,129 @@ const generateUniqueNumber = () => {
   return time + random;
 };
 
+const getindividualtime = (departuretime, time) => {
+  const [timePart, period] = departuretime.split(" ");
+  let [hours, minutes] = timePart.split(":").map(Number);
+
+  if (period === "PM" && hours !== 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  let Minutes = hours * 60 + minutes + time * 60;
+  Minutes %= 1440;
+  let Hours = Math.floor(Minutes / 60);
+  let Mins = Math.floor(Minutes % 60);
+
+  const Period = Hours >= 12 ? "PM" : "AM";
+  Hours = Hours % 12 || 12;
+
+  return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
+};
+
+
 // seat selection part
-export const getallSeat = asynchandller(async (req, res) => {
-  const { busid, traveldate } = req.body;
+// export const getallSeat = asynchandller(async (req, res) => {
+//   const { busid, traveldate } = req.body;
 
-  if ([busid, traveldate].some((field) => field == "")) {
-    return res.status(400).json({
-      success: false,
-      message: "Plz fill all fields",
-    });
-  }
-  const bus = await Bus.findById(busid);
-  if (!bus) {
-    return res.status(400).json({
-      success: false,
-      message: "Bus not found",
-    });
-  }
+//   if ([busid, traveldate].some((field) => field == "")) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Plz fill all fields",
+//     });
+//   }
+//   const bus = await Bus.findById(busid);
+//   if (!bus) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Bus not found",
+//     });
+//   }
 
-  let seats;
+//   let seats;
 
-  const allseats = await Seat.find({ bus: busid, isCreated: true, traveldate });
-  if (allseats.length > 0) {
-    seats = await Promise.all(
-      allseats.map(async (seat) => {
-        if (seat.status == "hold" && new Date() > seat.selectedtime) {
-          const updatedseat = await Seat.findByIdAndUpdate(
-            seat.id,
-            { $set: { status: "available" } },
-            { new: true }
-          );
-          return updatedseat;
-        } else return seat;
-      })
-    );
-  } else if (allseats.length == 0) {
-    seats = [];
-    for (let i = 1; i <= bus.totalSeats; i++) {
-      const newseat = await Seat.create({
-        bus: bus.id,
-        seatNo: i,
-        traveldate,
-        status: "available",
-        isCreated: true,
-      });
-      seats.push(newseat);
-    }
-  }
+//   const allseats = await Seat.find({ bus: busid, isCreated: true, traveldate });
+//   if (allseats.length > 0) {
+//     seats = await Promise.all(
+//       allseats.map(async (seat) => {
+//         if (seat.status == "hold" && new Date() > seat.selectedtime) {
+//           const updatedseat = await Seat.findByIdAndUpdate(
+//             seat.id,
+//             { $set: { status: "available" } },
+//             { new: true }
+//           );
+//           return updatedseat;
+//         } else return seat;
+//       })
+//     );
+//   } else if (allseats.length == 0) {
+//     seats = [];
+//     for (let i = 1; i <= bus.totalSeats; i++) {
+//       const newseat = await Seat.create({
+//         bus: bus.id,
+//         seatNo: i,
+//         traveldate,
+//         status: "available",
+//         isCreated: true,
+//       });
+//       seats.push(newseat);
+//     }
+//   }
 
-  return res.status(200).json({
-    success: true,
-    message: "Fetch all seats successfully",
-    seats,
-  });
-});
+//   return res.status(200).json({
+//     success: true,
+//     message: "Fetch all seats successfully",
+//     seats,
+//   });
+// });
 
-export const seatUpdate = asynchandller(async (req, res) => {
-  const { busid, seatid } = req.params;
+// export const seatUpdate = asynchandller(async (req, res) => {
+//   const { busid, seatid } = req.params;
 
-  if ([busid, seatid].some((field) => field == "")) {
-    return res.status(200).json({
-      success: false,
-      message: "Busid and Seatid must be required",
-    });
-  }
+//   if ([busid, seatid].some((field) => field == "")) {
+//     return res.status(200).json({
+//       success: false,
+//       message: "Busid and Seatid must be required",
+//     });
+//   }
 
-  const bus = await Bus.findById(busid);
-  if (!bus) {
-    return res.status(400).json({
-      success: false,
-      message: "Bus not found",
-    });
-  }
+//   const bus = await Bus.findById(busid);
+//   if (!bus) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Bus not found",
+//     });
+//   }
 
-  const seat = await Seat.findOne({ $and: [{ _id: seatid }, { bus: bus.id }] });
-  if (!seat) {
-    return res.status(400).json({
-      success: false,
-      message: "Seat not found",
-    });
-  }
+//   const seat = await Seat.findOne({ $and: [{ _id: seatid }, { bus: bus.id }] });
+//   if (!seat) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Seat not found",
+//     });
+//   }
 
-  if (seat.status == "available") {
-    seat.status = "hold";
-    seat.selectedtime = new Date()
-    await seat.save();
-  } else if (seat.status == "hold") {
-    seat.status = "available";
-    await seat.save();
-  }
+//   if (seat.status == "available") {
+//     seat.status = "hold";
+//     seat.selectedtime = new Date()
+//     await seat.save();
+//   } else if (seat.status == "hold") {
+//     seat.status = "available";
+//     await seat.save();
+//   }
 
-  return res.status(200).json({
-    success: true,
-    message: "Seat status update successfully",
-    seat,
-  });
-});
+//   return res.status(200).json({
+//     success: true,
+//     message: "Seat status update successfully",
+//     seat,
+//   });
+// });
 
 // ticket part
 
 export const createTicket = asynchandller(async (req, res) => {
-  const { busid, from, to, price, seats, passengers, ticketdate } = req.body;
+  const { from, to, price, seats, passengers, ticketdate } = req.body;
   const userid = req.user.id;
 
-  if ([busid, from, to, price, ticketdate].some((field) => field) == "") {
+  if ([from, to, price, ticketdate].some((field) => field) == "") {
     return res.status(400).json({
       success: false,
       message: "Plz fill all fields",
@@ -140,16 +159,7 @@ export const createTicket = asynchandller(async (req, res) => {
     });
   }
 
-  const bus = await Bus.findById(busid);
-  if (!bus) {
-    return res.status(400).json({
-      success: false,
-      message: "Bus not found",
-    });
-  }
-
   const ticket = await Ticket.create({
-    bus: bus.id,
     user: userid,
     from: from,
     to: to,
@@ -273,24 +283,6 @@ export const ticketgetByid = asynchandller(async (req, res) => {
       totime += s.pretime;
     }
   });
-
-  const getindividualtime = (departuretime, time) => {
-    const [timePart, period] = departuretime.split(" ");
-    let [hours, minutes] = timePart.split(":").map(Number);
-
-    if (period === "PM" && hours !== 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0;
-
-    let Minutes = hours * 60 + minutes + time * 60;
-    Minutes %= 1440;
-    let Hours = Math.floor(Minutes / 60);
-    let Mins = Math.floor(Minutes % 60);
-
-    const Period = Hours >= 12 ? "PM" : "AM";
-    Hours = Hours % 12 || 12;
-
-    return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
-  };
 
   const getArrivalTime = (departuretime) => {
     const userdeparturetime = getindividualtime(departuretime, fromtime);
