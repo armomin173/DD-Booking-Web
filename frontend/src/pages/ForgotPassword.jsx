@@ -1,68 +1,65 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
-import toast,{Toaster} from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [password, setpassword] = useState("");
-  const [confirmPassword, setconfirmPassword] = useState("")
+  const [confirmPassword, setconfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const role = sessionStorage.getItem("role");
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  // Validation
-  if (!email.trim()) return setError("Email is required");
-  if (!/\S+@\S+\.\S+/.test(email))
-    return setError("Please enter a valid email");
-  if (!password.trim()) return setError("Password is required");
-  if (password.length < 6)
-    return setError("Password must be at least 6 characters");
-  if (password !== confirmPassword)
-    return setError("Passwords do not match");
+    // Validation
+    if (!email.trim()) return setError("Email is required");
+    if (!/\S+@\S+\.\S+/.test(email))
+      return setError("Please enter a valid email");
+    if (!password.trim()) return setError("Password is required");
+    if (password.length < 6)
+      return setError("Password must be at least 6 characters");
+    if (password !== confirmPassword) return setError("Passwords do not match");
 
-  setLoading(true);
-  setError("");
+    setLoading(true);
+    setError("");
 
-  try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/forgetPassword`,
-      { email, password },{withCredentials:true}
-    );
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/forgetPassword`,
+        { email, password },
+        { withCredentials: true },
+      );
 
-    if (res.data.success) {
-      toast.success(res.data.message || "Password updated successfully");
-      setSubmitted(true);
-    } else {
-      toast.error(res.data.message || "Something went wrong");
+      if (res.data.success) {
+        toast.success(res.data.message || "Password updated successfully");
+        setSubmitted(true);
+      } else {
+        toast.error(res.data.message || "Something went wrong");
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || "Server error, try again later",
+      );
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    toast.error(
-      err.response?.data?.message || "Server error, try again later"
-    );
-  } finally {
-    setLoading(false);
-  }
-};
-
+  };
 
   if (submitted) {
     return (
       <div className="w-full max-w-md mx-auto">
-       
         <div className="bg-white rounded-2xl shadow-auth p-8 text-center border border-blue-100">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="h-8 w-8 text-green-600" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-2">
-            Now Login
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 mb-2">Now Login</h1>
           <p className="text-slate-500 mb-6">
-           Password Update SuceesFully <strong>{email}</strong>
+            Password Update SuceesFully <strong>{email}</strong>
           </p>
           <Link
             to="/login"
@@ -78,13 +75,12 @@ const ForgotPassword = () => {
 
   return (
     <div className="w-full max-w-md mx-auto">
-       <Toaster/>
+      <Toaster />
       <div className="bg-white rounded-2xl shadow-auth p-8 border border-blue-100">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-slate-800 mb-2">
             Forgot Password?
           </h1>
-          
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -163,7 +159,7 @@ const ForgotPassword = () => {
             </div>
             {error && <p className="text-sm text-red-500">{error}</p>}
           </div>
-          
+
           <button
             type="submit"
             disabled={loading}
@@ -174,13 +170,23 @@ const ForgotPassword = () => {
         </form>
 
         <div className="mt-6 text-center">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 text-blue-700 font-medium hover:text-blue-800 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Sign In
-          </Link>
+          {role ? (
+            <Link
+              to="/update-profile"
+              className="inline-flex items-center gap-2 text-blue-700 font-medium hover:text-blue-800 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Update Profile
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-blue-700 font-medium hover:text-blue-800 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Sign In
+            </Link>
+          )}
         </div>
       </div>
     </div>
