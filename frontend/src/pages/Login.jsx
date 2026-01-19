@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
@@ -9,7 +9,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const { setUser, setRole, loading, setLoading } = useContext(UserContext);
-
+  const location = useLocation();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -44,51 +44,52 @@ const Login = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  if (!validateForm()) return;
+    e.preventDefault();
+    if (!validateForm()) return;
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_BASE_URI}/api/login`,
-      {
-        email: formData.email,
-        password: formData.password,
-      },
-      { withCredentials: true }
-    );
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/login`,
+        {
+          email: formData.email,
+          password: formData.password,
+        },
+        { withCredentials: true },
+      );
 
-
-    if (res.data.success === true) {
-      setUser(res.data.user);
-      setRole(res.data.user.role || "user");
-
-      if (res.data.user.role === "admin") {
-        sessionStorage.setItem("admin", JSON.stringify(res.data.user));
-        sessionStorage.setItem("role", "admin");
-        navigate("/admin");
+      if (res.data.success === true) {
+        setUser(res.data.user);
+        setRole(res.data.user.role || "user");
+        if (res.data.user.role === "admin") {
+          sessionStorage.setItem("admin", JSON.stringify(res.data.user));
+          sessionStorage.setItem("role", "admin");
+          navigate("/admin");
+        } else if (location.state?.date) {
+          sessionStorage.setItem("user", JSON.stringify(res.data.user));
+          sessionStorage.setItem("role", "user");
+          navigate("/seat-selection", { state: location.state });
+        } else{
+          sessionStorage.setItem("user", JSON.stringify(res.data.user));
+          sessionStorage.setItem("role", "user");
+          navigate("/");
+          toast.success(res.data.message || "Login successful 🎉");
+        }
       } else {
-        sessionStorage.setItem("user", JSON.stringify(res.data.user));
-        sessionStorage.setItem("role", "user");
-        navigate("/");
+        toast.error(res.data.message || "Invalid email or password");
       }
-      toast.success(res.data.message || "Login successful 🎉");
-    } else {
-      toast.error(res.data.message || "Invalid email or password");
+    } catch (error) {
+      const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Something went wrong. Please try again.";
+
+      toast.error(backendMessage);
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    const backendMessage =
-      error.response?.data?.message || 
-      error.response?.data?.error ||
-      "Something went wrong. Please try again.";
-
-    toast.error(backendMessage);
-  } finally {
-    setLoading(false);
-  }
-};
-
+  };
 
   return (
     <div className="w-full max-w-md">

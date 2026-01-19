@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
-import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { User, AlertCircle, Armchair, BedDouble } from "lucide-react";
+import { useNavigate, useLocation} from "react-router-dom";
+import { User, AlertCircle, Armchair, BedDouble, Loader2 } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
@@ -11,9 +11,8 @@ const SeatSelection = () => {
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
   const [heldSeats, setHeldSeats] = useState([]);
-  const [searchParams] = useSearchParams();
   const seatTimersRef = useRef({});
-  const date = searchParams.get("date");
+  const date = location.state.date;
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
 
@@ -460,13 +459,14 @@ const SeatSelection = () => {
     );
   };
 
-  if (loadingSeats) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <p className="text-muted-foreground text-sm">Loading seats...</p>
-      </div>
-    );
-  }
+if (loadingSeats) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading seats...</p>
+    </div>
+  );
+}
 
   const holdSeatApi = async (seatNo) => {
     try {

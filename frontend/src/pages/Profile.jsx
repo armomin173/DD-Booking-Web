@@ -1,4 +1,4 @@
-import { User, Mail, Phone, Calendar, Edit2 } from "lucide-react";
+import { User, Mail, Phone, Calendar, Edit2, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
@@ -14,8 +14,15 @@ const Profile = () => {
     : null;
 
   const role = userData ? "User" : adminData ? "Admin" : "Guest";
-
-
+ 
+  if (!Profile) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading Profile...</p>
+    </div>
+  );
+}
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-2xl mx-auto">

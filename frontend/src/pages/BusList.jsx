@@ -1,5 +1,15 @@
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import { Bus, Clock, MapPin, Star, Users, Wifi, Wind, Zap,Calendar } from "lucide-react";
+import {
+  Bus,
+  Clock,
+  MapPin,
+  Star,
+  Users,
+  Wifi,
+  Wind,
+  Zap,
+  Calendar,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -32,10 +42,8 @@ const BusList = () => {
 
         const res = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/user/search`,
-          { from, to, traveldate:date }
+          { from, to, traveldate: date },
         );
-
-        // store API response
 
         setbus(res.data.buses);
       } catch (err) {
@@ -46,53 +54,15 @@ const BusList = () => {
     getBus();
   }, []);
 
-  const getAmenityIcon = (amenity) => {
-    switch (amenity) {
-      case "wifi":
-        return <Wifi className="h-4 w-4" />;
-      case "ac":
-        return <Wind className="h-4 w-4" />;
-      case "charging":
-        return <Zap className="h-4 w-4" />;
-      default:
-        return null;
-    }
-  };
-
   const handleSeatNavigation = (busId, bus) => {
-    if (role=='user') {
-      navigate(
-        `/seat-selection/${busId}?source=${encodeURIComponent(
-          source
-        )}&destination=${encodeURIComponent(
-          destination
-        )}&date=${encodeURIComponent(date)}`,
-        { state: bus }
-      );
+    if (role == "user") {
+      navigate(`/seat-selection/`, {
+        state: { busId, source, destination, date, bus },
+      });
     } else {
-      navigate("/login");
+      navigate("/login", { state: { busId, source, destination, date, bus } });
     }
   };
-
-  // const addFiveMinutes = (time) => {
-  //   const [timePart, meridian] = time.split(" "); // "11:15", "PM"
-  //   let [hours, minutes] = timePart.split(":").map(Number);
-
-  //   if (meridian === "PM" && hours !== 12) hours += 12;
-  //   if (meridian === "AM" && hours === 12) hours = 0;
-
-  //   const date = new Date();
-  //   date.setHours(hours);
-  //   date.setMinutes(minutes + 5);
-
-  //   let newHours = date.getHours();
-  //   const newMinutes = date.getMinutes().toString().padStart(2, "0");
-  //   const newMeridian = newHours >= 12 ? "PM" : "AM";
-
-  //   newHours = newHours % 12 || 12;
-
-  //   return `${newHours}:${newMinutes} ${newMeridian}`;
-  // };
 
   if (!source || !destination || !date) {
     return (

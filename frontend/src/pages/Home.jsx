@@ -46,8 +46,10 @@ const Home = () => {
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/stops`,
         { withCredentials: true }
-      );
-      setpopularCities(response.data.allstops);
+      );      
+      if(response.data.success === true){
+        setpopularCities(response.data.allstops);
+      }
     } catch (error) {
       console.error(error);
     }
@@ -99,9 +101,6 @@ const Home = () => {
     navigate(`/buses?${searchParams.toString()}`);
   };
 
-
-
-   
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
@@ -136,6 +135,7 @@ const Home = () => {
                         type="text"
                         id="source"
                         name="source"
+                        autoComplete="off"
                         value={formData.source}
                         onChange={handleInputChange}
                         placeholder="Enter source city"
@@ -172,6 +172,7 @@ const Home = () => {
                         value={formData.destination}
                         onChange={handleInputChange}
                         placeholder="Enter destination city"
+                        autoComplete="off"
                         list="cities-destination"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
                           errors.destination

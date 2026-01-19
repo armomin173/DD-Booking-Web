@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter } from 'lucide-react';
+import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter, Loader2 } from 'lucide-react';
 import { useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -13,8 +13,6 @@ const ContactRequests = () => {
     const fetchContactRequests = async () => {
       try {
         setLoading(true);
-        console.log("req");
-
         const res = await axios.get(
           `${import.meta.env.VITE_BASE_URI}/api/admin/util/contact-us`,
 
@@ -113,6 +111,15 @@ const ContactRequests = () => {
     .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
 
   const unreadCount = requests.filter(r => !r.isRead).length;
+
+  if (loading) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading contacts...</p>
+    </div>
+  );
+}
 
   return (
     <div>
