@@ -5,10 +5,9 @@ import { Route } from "../models/route.model.js";
 import { Bus } from "../models/bus.model.js";
 import { Ticket } from "../models/ticket.model.js";
 import { ContactUs } from "../models/contactus.model.js";
+import { Trip } from "../models/trip.model.js";
 
-
-
-export const getArrivalTime = (route,departureTime) => {
+export const getArrivalTime = (route, departureTime) => {
   const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
 
   const [timePart, period] = departureTime.split(" ");
@@ -30,8 +29,6 @@ export const getArrivalTime = (route,departureTime) => {
     .toString()
     .padStart(2, "0")} ${arrivalPeriod}`;
 };
-
-
 
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
@@ -428,7 +425,6 @@ export const createBus = asynchandller(async (req, res) => {
       message: "Bus already existed",
     });
 
-
   await Bus.create({
     name,
     busNumber: busnumber,
@@ -563,6 +559,8 @@ export const adminDashboard = asynchandller(async (req, res) => {
   const totalBookiings = await Ticket.countDocuments({});
   const activeBooking = await Ticket.countDocuments({ status: "current" });
   const cancelledBooking = await Ticket.countDocuments({ status: "cancelled" });
+  const totalCustomer = await User.countDocuments({ role: "user" });
+  const totalTrip = await Trip.countDocuments({});
 
   const completedTickets = await Ticket.find({ paymentstatus: "completed" });
   let totalrevenue = 0;
@@ -589,6 +587,8 @@ export const adminDashboard = asynchandller(async (req, res) => {
     totalRoutes,
     activeBooking,
     cancelledBooking,
+    totalCustomer,
+    totalTrip,
     totalrevenue,
     recentTickets,
   });
