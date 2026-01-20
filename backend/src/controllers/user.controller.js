@@ -7,6 +7,13 @@ import bcrypt from "bcrypt";
 import {Trip} from '../models/trip.model.js'
 import { Ticket } from "../models/ticket.model.js";
 
+function convertToHourMinute(decimalTime) {
+  const hour = Math.floor(decimalTime);
+  const minute = Math.floor((decimalTime - hour) * 60);
+
+  return { hour, minute };
+}
+
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
 
@@ -195,6 +202,7 @@ export const searchBus = asynchandller(async (req, res) => {
       const bookedseat = []
       tickets.forEach((ticket)=>bookedseat.push(...ticket.seats))
       const usertime = getArrivalTime(trip.departureTime, fromtime, totime);
+const timeObj = convertToHourMinute(Number(totime));
 
       buses.push({
         busId: bus.id,
@@ -204,7 +212,10 @@ export const searchBus = asynchandller(async (req, res) => {
         type: bus.type,
         from,
         to,
-        totaltime: `${Math.floor(totime)}h`,
+        totaltime: {
+    hour: timeObj.hour,
+    minute: timeObj.minute
+  },
         totalseats:bus.totalSeats,
         price: Math.ceil(todistance * bus.basePricePerKm),
         fromtime: usertime.userdeparturetime,

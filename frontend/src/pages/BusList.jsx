@@ -68,7 +68,8 @@ const BusList = () => {
       navigate("/login", { state: { busId, source, destination, date, bus } });
     }
   };
-
+  console.log(bus);
+  
   if (!source || !destination || !date) {
     return (
       <div className="container mx-auto px-4 py-16">
@@ -171,7 +172,7 @@ const BusList = () => {
                       <div className="flex flex-col items-center">
                         <div className="flex items-center gap-1 text-muted-foreground text-xs">
                           <Clock className="h-3 w-3" />
-                          {bus.totaltime} 00m
+                          {bus.totaltime.hour}h {bus.totaltime.minute}m
                         </div>
                         <div className="w-20 mt-1.5 h-px bg-border relative bg-black">
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-primary rounded-full bg-blue-600" />

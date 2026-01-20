@@ -95,7 +95,6 @@ const Home = () => {
     });
     navigate(`/buses?${searchParams.toString()}`);
   };
-
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
