@@ -211,9 +211,9 @@ export const getallticket = asynchandller(async (req, res) => {
 
   const allticket = await Promise.all(
     tickets.map(async (ticket) => {
-      const [user, trip, bus] = await Promise.all([
+      const trip = await Trip.findById(ticket.trip)
+      const [user, bus] = await Promise.all([
         User.findById(ticket.user).select("name email"),
-        Trip.findById(ticket.trip),
         Bus.findById(trip.busId).select("busNumber"),
       ]);
 
