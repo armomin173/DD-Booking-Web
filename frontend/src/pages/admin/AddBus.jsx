@@ -3,38 +3,6 @@ import { Bus, Check } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
-const DAYS_OF_WEEK = [
-  { index: 0, short: "Sun" },
-  { index: 1, short: "Mon" },
-  { index: 2, short: "Tue" },
-  { index: 3, short: "Wed" },
-  { index: 4, short: "Thu" },
-  { index: 5, short: "Fri" },
-  { index: 6, short: "Sat" },
-];
-
-// Convert 24-hour time (HH:mm) → 12-hour format with AM/PM
-const convertTo12Hour = (time24) => {
-  if (!time24) return "";
-  const [hours, minutes] = time24.split(":").map(Number);
-  const period = hours >= 12 ? "PM" : "AM";
-  let hours12 = hours % 12;
-  if (hours12 === 0) hours12 = 12;
-  return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
-};
-
-// Convert 12-hour time → 24-hour (used only if needed later)
-const convertTo24Hour = (time12) => {
-  if (!time12) return "";
-  const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return "";
-  let [, hours, minutes, period] = match;
-  hours = parseInt(hours, 10);
-  if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
-  if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
-  return `${hours.toString().padStart(2, "0")}:${minutes}`;
-};
-
 const AddBus = () => {
   const [formData, setFormData] = useState({
     busName: "",
@@ -53,49 +21,25 @@ const AddBus = () => {
     amenities: [],
   });
 
-  const [ogTimeInput, setOgTimeInput] = useState("");
-  const [revTimeInput, setRevTimeInput] = useState("");
+ 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [route, setroute] = useState({});
 
-  useEffect(() => {
-    const featchRoute = async () => {
-      await axios
-        .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
-          withCredentials: true,
-        })
-        .then((res) => {
-          if (res.data.success === true) {
-            setroute(res.data);
-          }
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    };
-    featchRoute();
-  }, []);
-
-  const apiRoutes = route?.routeInfo || [];
-
-  const routes = apiRoutes.map((r) => {
-    return {
-      id: r.id,
-      name: r.stops.join(" → "),
-    };
-  });
+  //   return {
+  //     id: r.id,
+  //     name: r.stops.join(" → "),
+  //   };
+  // });
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
-  const handleDayToggle = (dayIndex) => {
-    setFormData((prev) => ({
-      ...prev,
-      operatingDays: prev.operatingDays.includes(dayIndex)
-        ? prev.operatingDays.filter((d) => d !== dayIndex)
-        : [...prev.operatingDays, dayIndex].sort((a, b) => a - b),
-    }));
-  };
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     operatingDays: prev.operatingDays.includes(dayIndex)
+  //       ? prev.operatingDays.filter((d) => d !== dayIndex)
+  //       : [...prev.operatingDays, dayIndex].sort((a, b) => a - b),
+  //   }));
+  // };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -253,22 +197,21 @@ const AddBus = () => {
     }
   };
 
-  const handleOgTimeChange = (e) => {
-    setOgTimeInput(e.target.value);
-    setFormData((prev) => ({
-      ...prev,
-      ogDepartureTime: convertTo12Hour(e.target.value),
-      departureTime: convertTo12Hour(e.target.value), // 🔑 keep backend working
-    }));
-  };
+  //   setOgTimeInput(e.target.value);
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     ogDepartureTime: convertTo12Hour(e.target.value),
+  //     departureTime: convertTo12Hour(e.target.value), // 🔑 keep backend working
+  //   }));
+  // };
 
-  const handleRevTimeChange = (e) => {
-    setRevTimeInput(e.target.value);
-    setFormData((prev) => ({
-      ...prev,
-      revDepartureTime: convertTo12Hour(e.target.value),
-    }));
-  };
+  // const handleRevTimeChange = (e) => {
+  //   setRevTimeInput(e.target.value);
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     revDepartureTime: convertTo12Hour(e.target.value),
+  //   }));
+  // };
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -407,124 +350,6 @@ const AddBus = () => {
             <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
           )}
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-3">
-            Operating Days
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {DAYS_OF_WEEK.map((day) => (
-              <button
-                key={day.index}
-                type="button"
-                onClick={() => handleDayToggle(day.index)}
-                className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
-                  formData.operatingDays.includes(day.index)
-                    ? "bg-sky-600 border-sky-600 text-white"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
-              >
-                {day.short}
-              </button>
-            ))}
-          </div>
-          {errors.operatingDays && (
-            <p className="mt-2 text-sm text-rose-600">{errors.operatingDays}</p>
-          )}
-        </div>
-        {/* OG & REV Routes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Original Route (OG)
-            </label>
-            <select
-              name="ogRoute"
-              value={formData.ogRoute}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-lg"
-            >
-              <option value="">Select OG route</option>
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Reverse Route (REV)
-            </label>
-            <select
-              name="revRoute"
-              value={formData.revRoute}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-lg"
-            >
-              <option value="">Select REV route</option>
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              OG Departure Time
-            </label>
-            <input
-              type="time"
-              value={ogTimeInput}
-              onChange={handleOgTimeChange}
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-                errors.ogDepartureTime
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
-              }`}
-            />
-            {formData.ogDepartureTime && (
-              <p className="mt-1 text-xs text-slate-500">
-                Formatted: {formData.ogDepartureTime}
-              </p>
-            )}
-            {errors.ogDepartureTime && (
-              <p className="mt-1 text-sm text-rose-600">
-                {errors.ogDepartureTime}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              REV Departure Time
-            </label>
-            <input
-              type="time"
-              value={revTimeInput}
-              onChange={handleRevTimeChange}
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-                errors.revDepartureTime
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
-              }`}
-            />
-            {formData.revDepartureTime && (
-              <p className="mt-1 text-xs text-slate-500">
-                Formatted: {formData.revDepartureTime}
-              </p>
-            )}
-            {errors.revDepartureTime && (
-              <p className="mt-1 text-sm text-rose-600">
-                {errors.revDepartureTime}
-              </p>
-            )}
-          </div>
-        </div>
-
         {/* Amenities */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-3">

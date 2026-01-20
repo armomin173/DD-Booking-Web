@@ -22,8 +22,11 @@ import UpdateProfile from "./pages/UpdateProfile";
 //admin pages
 import AdminRegister from "./pages/admin/Register";
 import AdminDashboard from "./pages/admin/Dashboard";
+
+import AddTrip from "./pages/admin/AddTrip";
+import ManageTrips from "./pages/admin/ManageTrips";
 import AddBus from "./pages/admin/AddBus";
-import ManageBuses from "./pages/admin/ManageBuses";
+import ManageBuses from "./pages/admin/ManageBuses"
 import AddRoute from "./pages/admin/AddRoute";
 import ManageRoutes from "./pages/admin/ManageRoutes";
 import ViewBookings from "./pages/admin/ViewBookings";
@@ -105,8 +108,10 @@ const AppRoutes = () => {
             </AdminRoute>
           }
         >
-          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/add-bus" element={<AddBus />} />
+          <Route path="/admin/add-trip" element={<AddTrip />} />
+          <Route path="/admin/manage-trips" element={<ManageTrips />} />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/manage-buses" element={<ManageBuses />} />
           <Route path="/admin/add-route" element={<AddRoute />} />
           <Route path="/admin/manage-routes" element={<ManageRoutes />} />
