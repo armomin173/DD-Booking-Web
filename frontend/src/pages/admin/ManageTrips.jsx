@@ -395,9 +395,7 @@ const ManageTrips = () => {
 
                 {/* Arrival Time (Read-only) */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Arrival Time
-                  </label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Reaches At</label>
                   <input
                     type="text"
                     value={trip.arrivalTime}
@@ -505,10 +503,8 @@ const ManageTrips = () => {
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-emerald-600" />
                     <div>
-                      <p className="text-xs text-slate-500">Arrival</p>
-                      <p className="text-sm font-medium text-slate-700">
-                        {trip.arrivalTime}
-                      </p>
+                      <p className="text-xs text-slate-500">Reaches At</p>
+                      <p className="text-sm font-medium text-slate-700">{trip.arrivalTime}</p>
                     </div>
                   </div>
                 </div>
@@ -550,19 +546,19 @@ const ManageTrips = () => {
                     Edit
                   </button>
                   <button
-                    onClick={() => openConfirmModal("cancel", trip.tripId)}
-                    disabled={trip.status === "cancelled"}
-                    className="flex-1 py-2 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => openConfirmModal('delete', trip.tripId)}
+                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Ban className="w-4 h-4" />
-                    Cancel
+                    Delete
                   </button>
-                  <button
-                    onClick={() => openConfirmModal("delete", trip.tripId)}
-                    className="py-2 px-3 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center"
+                  {/* <button
+                    onClick={() => openConfirmModal('cancel', trip.tripId)}
+                    disabled={trip.status === 'cancelled'}
+                    className="py-2 px-3 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </button> */}
                 </div>
               </div>
             )}
