@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Route as RouteIcon, Pencil, X, Check, Trash2, Ban, Clock, Calendar } from 'lucide-react';
+import { Route as RouteIcon, Pencil, X, Check, Trash2, Ban, Clock, Calendar, Loader2 } from 'lucide-react';
 import toast,{Toaster} from 'react-hot-toast';
 import axios from 'axios';
 
@@ -29,12 +29,6 @@ const DAYS_OF_WEEK = [
 ];
 
 const ManageTrips = () => {
-//   const initialTrips = [
-//     { id: 1, tripname: 'Dallas → Houston - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Dallas → Houston', departureTime: '6:00 AM', arrivalTime: '10:30 AM', minimumRevenue: 5000, days: [1, 2, 3, 4, 5], status: 'active', createdAt: '2024-01-15' },
-//     { id: 2, tripname: 'Austin → San Antonio - Comfort Liner', busId: 2, busname: 'Comfort Liner', route: 'Austin → San Antonio', departureTime: '10:00 PM', arrivalTime: '11:30 PM', minimumRevenue: 3000, days: [0, 5, 6], status: 'active', createdAt: '2024-01-14' },
-//     { id: 3, tripname: 'Dallas → Austin - City Connect', busId: 3, busname: 'City Connect', route: 'Dallas → Austin', departureTime: '8:30 AM', arrivalTime: '12:00 PM', minimumRevenue: 4500, days: [1, 3, 5], status: 'active', createdAt: '2024-01-13' },
-//     { id: 4, tripname: 'Houston → Dallas - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Houston → Dallas', departureTime: '2:00 PM', arrivalTime: '6:30 PM', minimumRevenue: 5500, days: [1, 2, 3, 4, 5], status: 'cancelled', createdAt: '2024-01-12' },
-//   ];
 
   const [allbuses, setallBuses] = useState([])
   const [alltrips, setalltrips] = useState([])
@@ -84,12 +78,12 @@ const ManageTrips = () => {
 
   const formatOperatingDays = (days) => days.sort((a, b) => a - b).map((d) => DAYS_OF_WEEK[d]?.short).join(', ');
   
-  const uniqueRoutes = [...new Set(alltrips.map(t => t.route))];
+  const uniqueRoutes = [...new Set(alltrips.map(t => t.tripname))];
 
   // Filter trips
   const filteredTrips = alltrips.filter(trip => {
     if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
-    if (filterRoute && trip.route !== filterRoute) return false;
+    if (filterRoute && trip.tripname !== filterRoute) return false;
     if (filterBus && trip.busId !== parseInt(filterBus)) return false;
     return true;
   }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -98,7 +92,7 @@ const ManageTrips = () => {
     console.log(trip.tripId);
     
     setEditingTrip(trip.tripId);
-      
+
     setEditForm({
       busId: trip.busId,
       departureTime: trip.departureTime,
@@ -188,6 +182,14 @@ const ManageTrips = () => {
     setTimeout(() => setShowSuccess(false), 3000);
   };
 
+    if (alltrips.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Loading Trips...</p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <Toaster/>

@@ -1,26 +1,36 @@
-import { useEffect, useState } from 'react';
-import { ClipboardList, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import {
+  ClipboardList,
+  Search,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+} from "lucide-react";
+import axios from "axios";
 
 const ViewBookings = () => {
+  const [allBookings, setAllBookings] = useState([]);
 
-  const [allBookings,setAllBookings] = useState([])
+  useEffect(() => {
+    fetchBookings();
+  }, []);
 
-  useEffect(()=>{
-    fetchBookings()
-  },[])
-
-  const fetchBookings = async()=>{
+  const fetchBookings = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/ticket/admin/get`,{withCredentials:true})
-      setAllBookings(response.data.allticket)
+      const response = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/ticket/admin/get`,
+        { withCredentials: true },
+      );
+      setAllBookings(response.data.allticket);
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
-  const [searchPnr, setSearchPnr] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('date_desc');
+  };
+  const [searchPnr, setSearchPnr] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("date_desc");
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedBooking, setExpandedBooking] = useState(null);
 
@@ -28,27 +38,44 @@ const ViewBookings = () => {
 
   // Filter and sort bookings
   let filteredBookings = allBookings.filter((booking) => {
-    const matchesPnr = booking.pnr.toLowerCase().includes(searchPnr.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
+    const matchesPnr = booking.pnr
+      .toLowerCase()
+      .includes(searchPnr.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" || booking.status === statusFilter;
     return matchesPnr && matchesStatus;
   });
 
   // Sort
   filteredBookings.sort((a, b) => {
-    if (sortBy === 'date_desc') return new Date(b.bookedAt) - new Date(a.bookedAt);
-    if (sortBy === 'date_asc') return new Date(a.bookedAt) - new Date(b.bookedAt);
-    if (sortBy === 'status') return a.status.localeCompare(b.status);
+    if (sortBy === "date_desc")
+      return new Date(b.bookedAt) - new Date(a.bookedAt);
+    if (sortBy === "date_asc")
+      return new Date(a.bookedAt) - new Date(b.bookedAt);
+    if (sortBy === "status") return a.status.localeCompare(b.status);
     return 0;
   });
 
   // Pagination
   const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedBookings = filteredBookings.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedBookings = filteredBookings.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
 
   const toggleExpand = (id) => {
     setExpandedBooking(expandedBooking === id ? null : id);
   };
+
+  if (allBookings.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Loading Buses...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -58,7 +85,9 @@ const ViewBookings = () => {
           <ClipboardList className="w-7 h-7 text-sky-600" />
           View All Bookings
         </h1>
-        <p className="text-slate-600 mt-1">Browse and search all bookings across the platform.</p>
+        <p className="text-slate-600 mt-1">
+          Browse and search all bookings across the platform.
+        </p>
       </div>
 
       {/* Filters */}
@@ -70,7 +99,10 @@ const ViewBookings = () => {
             <input
               type="text"
               value={searchPnr}
-              onChange={(e) => { setSearchPnr(e.target.value); setCurrentPage(1); }}
+              onChange={(e) => {
+                setSearchPnr(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search by PNR..."
               className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
             />
@@ -79,7 +111,10 @@ const ViewBookings = () => {
           {/* Status Filter */}
           <select
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             className="px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
           >
             <option value="all">All Status</option>
@@ -115,15 +150,17 @@ const ViewBookings = () => {
                   {/* PNR */}
                   <div>
                     <p className="text-xs text-slate-500">PNR</p>
-                    <p className="text-sm font-semibold text-slate-800">{booking.pnr}</p>
+                    <p className="text-sm font-semibold text-slate-800">
+                      {booking.pnr}
+                    </p>
                   </div>
 
                   {/* Status */}
                   <span
                     className={`inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium ${
-                      booking.status === 'Booked'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-rose-100 text-rose-700'
+                      booking.status === "Booked"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-rose-100 text-rose-700"
                     }`}
                   >
                     {booking.status}
@@ -132,19 +169,25 @@ const ViewBookings = () => {
                   {/* User */}
                   <div>
                     <p className="text-xs text-slate-500">User</p>
-                    <p className="text-sm font-medium text-slate-700">{booking.user}</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {booking.user}
+                    </p>
                   </div>
 
                   {/* Route */}
                   <div>
                     <p className="text-xs text-slate-500">Route</p>
-                    <p className="text-sm font-medium text-slate-700">{booking.route}</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {booking.route}
+                    </p>
                   </div>
 
                   {/* Travel Date */}
                   <div>
                     <p className="text-xs text-slate-500">Travel Date</p>
-                    <p className="text-sm font-medium text-slate-700">{booking.traveldate}</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {booking.traveldate}
+                    </p>
                   </div>
                 </div>
 
@@ -152,7 +195,9 @@ const ViewBookings = () => {
                   {/* Amount */}
                   <div className="text-right">
                     <p className="text-xs text-slate-500">Amount</p>
-                    <p className="text-sm font-bold text-slate-800">₹{booking.amount}</p>
+                    <p className="text-sm font-bold text-slate-800">
+                      ₹{booking.amount}
+                    </p>
                   </div>
 
                   {/* Expand Button */}
@@ -176,19 +221,27 @@ const ViewBookings = () => {
                 <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   <div>
                     <p className="text-slate-500">Bus Number</p>
-                    <p className="font-medium text-slate-700">{booking.busnumber}</p>
+                    <p className="font-medium text-slate-700">
+                      {booking.busnumber}
+                    </p>
                   </div>
                   <div>
                     <p className="text-slate-500">Seats Booked</p>
-                    <p className="font-medium text-slate-700">{booking.seats}</p>
+                    <p className="font-medium text-slate-700">
+                      {booking.seats}
+                    </p>
                   </div>
                   <div>
                     <p className="text-slate-500">Booked On</p>
-                    <p className="font-medium text-slate-700">{booking.bookedon}</p>
+                    <p className="font-medium text-slate-700">
+                      {booking.bookedon}
+                    </p>
                   </div>
                   <div>
                     <p className="text-slate-500">User Email</p>
-                    <p className="font-medium text-slate-700">{booking.email}</p>
+                    <p className="font-medium text-slate-700">
+                      {booking.email}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -208,7 +261,9 @@ const ViewBookings = () => {
       {totalPages > 1 && (
         <div className="flex items-center justify-between bg-white rounded-xl shadow-sm border border-slate-100 p-4">
           <p className="text-sm text-slate-600">
-            Showing {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredBookings.length)} of {filteredBookings.length} bookings
+            Showing {startIndex + 1}-
+            {Math.min(startIndex + itemsPerPage, filteredBookings.length)} of{" "}
+            {filteredBookings.length} bookings
           </p>
           <div className="flex items-center gap-2">
             <button

@@ -87,17 +87,14 @@ const ManageBuses = () => {
   };
 
   const handleEdit = async (bus) => {
+    console.log(bus);
+    
     setEditingBus(bus.id);
     setEditMode("edit");
     setEditForm({
       id: bus.id,
       name: bus.name,
       type: bus.type,
-      routeId: bus.routeId,
-      revrouteId: bus.revrouteId,
-      ogDeparturetime: bus.departuretime,
-      revDeparturetime: bus.revdeparturetime,
-      days: [...bus.days],
       baseprice: bus.baseprice,
     });
     const response = await axios.get(
@@ -183,14 +180,8 @@ const ManageBuses = () => {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-800">
-                      {isReverseMode ? "Reverse Route Mode" : "Edit Bus"}
+                      Edit Bus
                     </h3>
-                    {isReverseMode && (
-                      <p className="text-sm text-amber-600 flex items-center gap-1 mt-1">
-                        <RefreshCw className="w-4 h-4" />
-                        Only REV route and REV time can be changed
-                      </p>
-                    )}
                   </div>
                   <button
                     onClick={handleCancel}
