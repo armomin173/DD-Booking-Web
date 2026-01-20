@@ -1540,3 +1540,217 @@ Restrictions:
 - Do NOT mention backend or APIs.
 - Do NOT add decision-making logic.
 
+<---------------------- Add Trip page ------------------------------>
+Generate the Add Trip page frontend for the “QuickBus” admin panel.
+
+This page must strictly follow the SAME UI patterns, layout style, and coding approach used in existing admin pages (Add Bus, Manage Bus, Manage Route).
+
+IMPORTANT UI RULES:
+- Do NOT use any external UI component libraries.
+- Do NOT use Select, Dialog, AlertDialog, or any @/components/ui imports.
+- Use only:
+  - Native HTML elements (<div>, <button>, <input>, <select>)
+  - Tailwind CSS
+  - Local React state
+- Use the SAME form layout style used in other admin pages.
+- Use the SAME button styles and validation style used elsewhere.
+
+Purpose:
+- Admin-only page.
+- Allows admin to create a new Trip.
+- Backend integration is NOT required.
+- Use frontend-only dummy data that can be replaced later.
+
+Layout & Navigation:
+- Include Navbar, Footer, and Admin Sidebar.
+- Page title: “Add Trip”.
+- Use the same admin form layout as Add Bus page.
+
+Form Fields (ALL REQUIRED):
+
+Route Selection:
+- Label: “Select Route”
+- Native <select> dropdown.
+- Populate using dummy route data.
+- Required field.
+
+Bus Selection:
+- Label: “Select Bus”
+- Native <select> dropdown.
+- Populate using dummy bus data.
+- Required field.
+
+Departure Time:
+- Label: “Departure Time”
+- <input type="time">
+- Convert internally to 12-hour format with AM/PM.
+- Required field.
+
+Operating Days:
+- Label: “Operating Days”
+- Display compact toggle chips:
+  Sun Mon Tue Wed Thu Fri Sat
+- Internally store selected days as indices 0–6.
+- Allow multiple selections.
+- Validation:
+  - At least ONE day must be selected.
+  - Show inline error if none selected.
+
+Minimum Revenue:
+- Label: “Minimum Revenue”
+- Numeric input field.
+- Only allow positive numbers.
+- Required field.
+- Represents minimum revenue threshold for profit comparison.
+
+Validation & Behavior:
+- All fields are mandatory.
+- Show inline validation messages.
+- Disable submit button until form is valid.
+- On successful submit:
+  - Show success message.
+  - Redirect to the Manage Trips page (UI-only behavior).
+
+Data Handling:
+- Use dummy route data and dummy bus data for dropdowns.
+- Store created trip in frontend state only.
+- Trip object structure must match:
+
+{
+  tripname,
+  busname,
+  departureTime,
+  arrivalTime,
+  minimumRevenue,
+  days
+}
+
+Styling & Code:
+- Use Tailwind CSS only.
+- Use semantic JSX.
+- Keep code clean and readable.
+- Avoid over-componentization.
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT create submission endpoints.
+- Do NOT use UI libraries.
+- Do NOT add date field.
+- Do NOT add OG / REV logic.
+
+
+<---------------------- Manage Trips page ------------------------------>
+Generate the Manage Trips page frontend for the “QuickBus” admin panel.
+
+This page must strictly follow the SAME UI patterns, layout style, and coding approach used in existing admin pages (Manage Bus, Manage Route, Contact Requests).
+
+IMPORTANT UI RULES:
+- Do NOT use any external UI component libraries.
+- Do NOT use Select, Dialog, AlertDialog, or any @/components/ui imports.
+- Use only:
+  - Native HTML elements (<div>, <button>, <input>, <select>)
+  - Tailwind CSS
+  - Local React state
+- Use the SAME confirmation modal pattern already used in other admin pages.
+- Edit forms must open as inline expandable sections inside the card.
+- Only ONE trip card may be expanded at a time.
+
+Purpose:
+- Admin-only page.
+- Allows admin to view, edit, cancel, and delete trips.
+- Backend integration is NOT required.
+- Use frontend-only dummy data structured exactly like backend responses.
+
+Layout & Navigation:
+- Include Navbar, Footer, and Admin Sidebar.
+- Page title: “Manage Trips”.
+- Use the same layout style as other admin management pages.
+
+Listing Style:
+- Display trips using a card-based list.
+
+Trip Card Content:
+Each card must display:
+- Trip Name
+- Bus Name
+- Departure Time
+- Arrival Time (display-only)
+- Operating Days (chips format: Sun Mon Sat)
+- Minimum Revenue
+
+Operating Days Display:
+- Convert indices 0–6 to labels:
+  Sun Mon Tue Wed Thu Fri Sat
+- Display as compact chips.
+
+Actions on Each Card:
+- Edit Trip
+- Cancel Trip
+- Delete Trip
+
+Edit Trip Behavior:
+- Clicking Edit expands the same card inline.
+- Auto-collapse any other open card.
+
+Editable fields:
+- Bus (native <select>, dummy bus data)
+- Departure Time
+- Operating Days (toggle chips)
+- Minimum Revenue
+
+Read-only fields:
+- Trip Name
+- Route (implicit inside trip name)
+- Arrival Time (display-only)
+
+Save Behavior:
+- Save updates to frontend state only.
+- Show success message.
+- Collapse card after saving.
+
+Cancel Trip Behavior:
+- Use the SAME custom confirmation modal used elsewhere.
+- On confirm:
+  - Mark trip as cancelled in frontend state.
+  - Show cancelled badge or faded card style.
+
+Delete Trip Behavior:
+- Use the SAME custom confirmation modal used elsewhere.
+- On confirm:
+  - Remove trip from frontend state.
+
+Sorting & Filtering:
+- Default sorting: latest trips first.
+- Provide filters:
+  - By Day
+  - By Route
+  - By Bus
+
+Data Handling:
+- Use dummy trip data structured exactly like:
+
+{
+  tripname,
+  busname,
+  departureTime,
+  arrivalTime,
+  minimumRevenue,
+  days
+}
+
+- Store all updates in frontend state only.
+- Data must be replaceable later.
+
+Styling & Code:
+- Use Tailwind CSS only.
+- Use semantic JSX.
+- Keep code clean and consistent with other admin pages.
+- Avoid over-componentization.
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT use UI libraries.
+- Do NOT create new modal systems.
+- Do NOT add business logic beyond UI validation and state updates.
