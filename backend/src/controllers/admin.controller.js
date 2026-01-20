@@ -386,14 +386,14 @@ export const createBus = asynchandller(async (req, res) => {
     });
   }
 
-  if (type === "seating" && totalseats >= 60) {
+  if (type === "seating" && totalseats > 61) {
     return res.status(400).json({
       success: false,
       message: "Seating buses can have a maximum of 60 seats.",
     });
   }
 
-  if (type === "sleeper" && totalseats >= 48) {
+  if (type === "sleeper" && totalseats > 49) {
     return res.status(400).json({
       success: false,
       message: "Sleeper buses can have a maximum of 48 seats.",
@@ -428,28 +428,6 @@ export const createBus = asynchandller(async (req, res) => {
       message: "Bus already existed",
     });
 
-  // const getArrivalTime = (departuretime) => {
-  //   const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
-
-  //   const [timePart, period] = departuretime.split(" ");
-  //   let [hours, minutes] = timePart.split(":").map(Number);
-
-  //   if (period === "PM" && hours !== 12) hours += 12;
-  //   if (period === "AM" && hours === 12) hours = 0;
-
-  //   let departureMinutes = hours * 60 + minutes;
-  //   let arrivalMinutes = departureMinutes + totalhours * 60;
-  //   arrivalMinutes %= 1440;
-  //   let arrivalHours = Math.floor(arrivalMinutes / 60);
-  //   let arrivalMins = arrivalMinutes % 60;
-
-  //   const arrivalPeriod = arrivalHours >= 12 ? "PM" : "AM";
-  //   arrivalHours = arrivalHours % 12 || 12;
-
-  //   return `${arrivalHours}:${arrivalMins
-  //     .toString()
-  //     .padStart(2, "0")} ${arrivalPeriod}`;
-  // };
 
   await Bus.create({
     name,

@@ -32,6 +32,20 @@ export const createTrip = asynchandller(async (req, res) => {
       message: "Please select a day",
     });
   }
+
+  const alreadyAssinged = await Trip.findOne({ busId: bus.id });
+
+  if (alreadyAssinged) {
+    days.forEach((day) => {
+      if (alreadyAssinged.days.includes(day)) {
+        return res.status(400).json({
+          success: false,
+          message: "Bus is already assinged on selected days",
+        });
+      }
+    });
+  }
+
   const arrivalTime = getArrivalTime(route, departureTime);
 
   const trip = await Trip.create({
@@ -112,7 +126,19 @@ export const updateTrip = asynchandller(async (req, res) => {
       message: "Bus not found",
     });
   }
-  console.log(Math.floor(getArrivalTime(route, departureTime)));
+
+  const alreadyAssinged = await Trip.findOne({ busId: bus.id });
+
+  if (alreadyAssinged.id!==trip.id) {
+    days.forEach((day) => {
+      if (alreadyAssinged.days.includes(day)) {
+        return res.status(400).json({
+          success: false,
+          message: "Bus is already assinged on selected days",
+        });
+      }
+    });
+  }
   const updatedTrip = await Trip.findByIdAndUpdate(
     tripId,
     {
