@@ -141,14 +141,19 @@ const AddTrip = () => {
      console.log(res);
      
       if(res.data.success === true) {
-        setIsSubmitting(false);
         setShowSuccess(true);
         navigate("/admin/manage-trips");
       }else{
         toast.error(`${res?.data?.message}` || 'Something Was Wrong!')
       }
     } catch (error) {
-      toast.error(`${error?.message}`);
+      toast.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong",
+        );
+    }finally {
+       setIsSubmitting(false);
     }
   };
 

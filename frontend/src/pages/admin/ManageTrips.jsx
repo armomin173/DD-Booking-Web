@@ -46,12 +46,12 @@ const DAYS_OF_WEEK = [
 const ManageTrips = () => {
   const [allbuses, setallBuses] = useState([]);
   const [alltrips, setalltrips] = useState([]);
-  const [count,setCount] = useState(0)
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     getBus();
   }, [count]);
-   useEffect(() => {
+  useEffect(() => {
     getBus();
   }, []);
 
@@ -106,7 +106,7 @@ const ManageTrips = () => {
 
   const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
   console.log(filterBus);
-  
+
   // Filter trips
   const filteredTrips = alltrips
     .filter((trip) => {
@@ -183,7 +183,7 @@ const ManageTrips = () => {
         setSuccessMessage("Trip updated successfully!");
         toast.success(res?.data?.message || "Trip updated successfully");
         setEditingTrip(null);
-        setCount(count+1)
+        setCount(count + 1);
       } else {
         toast.error(res?.data?.message || "Failed to update trip");
       }
@@ -194,8 +194,8 @@ const ManageTrips = () => {
           "Something went wrong",
       );
     } finally {
-        setIsSubmitting(false); 
-        setEditingTrip(null); 
+      setIsSubmitting(false);
+      setEditingTrip(null);
       setIsSubmitting(false);
     }
   };
@@ -213,22 +213,28 @@ const ManageTrips = () => {
   };
 
   const handleConfirmAction = async () => {
-    if (confirmAction === "cancel") {
-      setTrips((prev) =>
-        prev.map((trip) =>
-          trip.tripId === confirmTripId
-            ? { ...trip, status: "cancelled" }
-            : trip,
-        ),
-      );
-      setSuccessMessage("Trip cancelled successfully!");
-    } else if (confirmAction === "delete") {
-      setTrips((prev) => prev.filter((trip) => trip.tripId !== confirmTripId));
-      setSuccessMessage("Trip deleted successfully!");
-    }
-    closeConfirmModal();
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+    await axios
+      .delete(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/delete/${confirmTripId}`,
+        { withCredentials: true },
+      )
+      .then((res) => {
+        if (res.data.success === true) {
+          toast.success(`${res.data.message}`);
+        } else {
+          toast.error(`${res.data.message}`);
+        }
+      })
+      .catch((error) => {
+        toast.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong",
+        );
+      })
+      .finally(() => {
+        setShowConfirmModal(false);
+      });
   };
 
   if (alltrips.length === 0) {
@@ -395,7 +401,9 @@ const ManageTrips = () => {
 
                 {/* Arrival Time (Read-only) */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Reaches At</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Reaches At
+                  </label>
                   <input
                     type="text"
                     value={trip.arrivalTime}
@@ -504,7 +512,9 @@ const ManageTrips = () => {
                     <Clock className="w-4 h-4 text-emerald-600" />
                     <div>
                       <p className="text-xs text-slate-500">Reaches At</p>
-                      <p className="text-sm font-medium text-slate-700">{trip.arrivalTime}</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {trip.arrivalTime}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -546,7 +556,7 @@ const ManageTrips = () => {
                     Edit
                   </button>
                   <button
-                    onClick={() => openConfirmModal('delete', trip.tripId)}
+                    onClick={() => openConfirmModal("delete", trip.tripId)}
                     className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Ban className="w-4 h-4" />
