@@ -1,5 +1,4 @@
 import { User } from "../models/user.model.js";
-import { Seat } from "../models/seat.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import { Ticket } from "../models/ticket.model.js";
@@ -88,77 +87,60 @@ const getindividualtime = (departuretime, time) => {
 //   });
 // });
 
-// export const seatUpdate = asynchandller(async (req, res) => {
-//   const { busid, seatid } = req.params;
-
-//   if ([busid, seatid].some((field) => field == "")) {
-//     return res.status(200).json({
-//       success: false,
-//       message: "Busid and Seatid must be required",
-//     });
-//   }
-
-//   const bus = await Bus.findById(busid);
-//   if (!bus) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Bus not found",
-//     });
-//   }
-
-//   const seat = await Seat.findOne({ $and: [{ _id: seatid }, { bus: bus.id }] });
-//   if (!seat) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Seat not found",
-//     });
-//   }
-
-//   if (seat.status == "available") {
-//     seat.status = "hold";
-//     seat.selectedtime = new Date()
-//     await seat.save();
-//   } else if (seat.status == "hold") {
-//     seat.status = "available";
-//     await seat.save();
-//   }
-
-//   return res.status(200).json({
-//     success: true,
-//     message: "Seat status update successfully",
-//     seat,
-//   });
-// });
-
-
-export const getallSeat = asynchandller(async(req,res)=>{
-  const {id} = req.params
-  if(!id){
+export const getallSeat = asynchandller(async (req, res) => {
+  const { tripId, from, to, traveldate } = req.body;
+  if (!tripId) {
     return res.status(400).json({
-      success:false,
-      message:'Id not found'
-    })
+      success: false,
+      message: "TripId not found",
+    });
+  }
+  if ([from, to, traveldate].some((field) => field == "")) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz fill all fields",
+    });
   }
 
-  const trip = await Trip.findById(id)
-  if(!trip){
+  const trip = await Trip.findById(tripId);
+  if (!trip) {
     return res.status(400).json({
-      success:false,
-      message:"Trip not found "
-    })
+      success: false,
+      message: "Trip not found",
+    });
   }
 
-  const tickets = await Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed'})
-  const bookedseat = []
+  const route = await Route.findById(trip.routeId);
+  const giveindex = (from, to) => {
+    const fromIndex = route.stops.findIndex((stop) => stop.name === from);
+    const toIndex = route.stops.findIndex((stop) => stop.name === to);
+    return { fromIndex, toIndex };
+  };
 
-  tickets.forEach((ticket)=>ticket.seats.forEach((seat)=>bookedseat.push(seat)))
+  const tickets = await Ticket.find({
+    trip: trip.id,
+    status: "booked",
+    paymentstatus: "completed",
+    ticketdate: traveldate,
+  });
+  const bookedseat = tickets.reduce((acc, ticket) => {
+    const tindexes = giveindex(ticket.from, ticket.to);
+    const nindexes = giveindex(from, to);
+    const isOverlapping =
+      tindexes.fromIndex < nindexes.toIndex &&
+      tindexes.toIndex > nindexes.fromIndex;
 
+    if (isOverlapping) {
+      acc.push(...ticket.seats);
+    }
+    return acc;
+  }, []);
   return res.status(200).json({
-    success:true,
-    message:'Booked seat fetch successfully',
-    bookedseat
-  })
-})
+    success: true,
+    message: "Booked seat fetch successfully",
+    bookedseat,
+  });
+});
 
 // ticket part
 export const createTicket = asynchandller(async (req, res) => {
@@ -194,17 +176,17 @@ export const createTicket = asynchandller(async (req, res) => {
     });
   }
 
-  const trip = await Trip.findById(tripId)
-  if(!trip){
+  const trip = await Trip.findById(tripId);
+  if (!trip) {
     return res.status(400).json({
-      success:false,
-      message:'Trip not found'
-    })
+      success: false,
+      message: "Trip not found",
+    });
   }
 
   const ticket = await Ticket.create({
     user: userid,
-    trip:tripId,
+    trip: tripId,
     from: from,
     to: to,
     totalamount: price,
@@ -212,7 +194,7 @@ export const createTicket = asynchandller(async (req, res) => {
     passengers,
     ticketdate,
     pnr: generateUniqueNumber(),
-    status:"booked",
+    status: "booked",
     paymentstatus: "pending",
   });
 
@@ -229,18 +211,18 @@ export const getallticket = asynchandller(async (req, res) => {
 
   const allticket = await Promise.all(
     tickets.map(async (ticket) => {
-      const [user,trip,bus]=await Promise.all([
+      const [user, trip, bus] = await Promise.all([
         User.findById(ticket.user).select("name email"),
         Trip.findById(ticket.trip),
-        Bus.findById(trip.busId).select("busNumber")
-      ])
+        Bus.findById(trip.busId).select("busNumber"),
+      ]);
 
       const createdAt = new Date(ticket.createdAt);
       const time = createdAt.toLocaleDateString("en-CA");
 
       return {
         ticketid: ticket.id,
-        tripId:trip.id,
+        tripId: trip.id,
         pnr: ticket.pnr,
         status: ticket.status,
         user: user.name,
@@ -270,14 +252,11 @@ export const getTickets = asynchandller(async (req, res) => {
 
   const allticket = await Promise.all(
     tickets.map(async (ticket) => {
-      const [trip,bus] = await Promise.all([
-        Trip.findById(ticket.trip),
-        Bus.findById(trip.busId)
-      ])
-
+      const trip = await Trip.findById(ticket.trip)
+      const bus = await Bus.findById(trip.busId)
       return {
         ticketid: ticket.id,
-        tripId:trip.id,
+        tripId: trip.id,
         pnr: ticket.pnr,
         status: ticket.status,
         amount: ticket.totalamount,
@@ -317,11 +296,11 @@ export const ticketgetByid = asynchandller(async (req, res) => {
     });
   }
 
-  const [trip,bus,route] = await Promise.all([
-    Trip.findById(ticketdetail.trip),
+  const trip = await Trip.findById(ticketdetail.trip)
+  const [bus, route] = await Promise.all([
     Bus.findById(trip.busId),
-    Route.findById(trip.routeId)
-  ])
+    Route.findById(trip.routeId),
+  ]);
 
   let fromtime = 0;
   let totime = 0;
@@ -366,7 +345,7 @@ export const ticketgetByid = asynchandller(async (req, res) => {
 
   const ticket = {
     id: ticketdetail.id,
-    tripId:trip.id,
+    tripId: trip.id,
     pnr: ticketdetail.pnr,
     status: ticketdetail.status,
     busnumber: bus.busNumber,
@@ -418,11 +397,6 @@ export const ticketCancel = asynchandller(async (req, res) => {
   if (diffMinutes >= 120) {
     ticket.status = "cancelled";
     await ticket.save();
-    const seats = ticket.seats;
-    await Seat.updateMany(
-      { _id: { $in: seats } },
-      { $set: { status: "available" } },
-    );
     return res.status(200).json({
       success: true,
       message: "Ticket cancelled successfully",
@@ -458,11 +432,6 @@ export const ticketUpdate = asynchandller(async (req, res) => {
     });
   }
 
-  await Seat.updateMany(
-    { _id: { $in: updatedTicket.seats } },
-    { $set: { status: "booked" } },
-  );
-
   return res.status(200).json({
     success: true,
     message: "payment completed",
@@ -485,11 +454,6 @@ export const ticketDelete = asynchandller(async (req, res) => {
       message: "Ticket not found",
     });
   }
-  await Seat.updateMany(
-    { _id: { $in: ticket.seats } },
-    { $set: { status: "available" } },
-  );
-
   await Ticket.findByIdAndDelete(id);
   return res.status(200).json({
     success: true,
