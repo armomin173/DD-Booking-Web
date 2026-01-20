@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Route as RouteIcon, Pencil, X, Check, Trash2, Ban, Clock, Calendar } from 'lucide-react';
+import toast,{Toaster} from 'react-hot-toast';
+import axios from 'axios';
 
 const convertTo12Hour = (time24) => {
   if (!time24) return '';
@@ -39,6 +41,28 @@ const ManageTrips = () => {
     { id: 2, name: 'Comfort Liner', number: 'TX-1002' },
     { id: 3, name: 'City Connect', number: 'TX-1003' },
   ];
+  // const [Bus, setBus] = useState()
+  // useEffect(() => {
+  //     getBus()
+  // }, [])
+  
+  //  const getBus = async () => {
+  //   try {
+  //     const res = await axios.get(
+  //       `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+  //       { withCredentials: true },
+  //     );
+  //     setBus(res.data.busInfo);
+  //   } catch (error) {
+  //     toast.error(`${error.message}`);
+  //   }
+  // };
+
+  // const buses = Bus.map((bus) => ({
+  //   id: bus.id,
+  //   name: bus.name,
+  //   number: bus.busnumber,
+  // }));
 
   const [trips, setTrips] = useState(initialTrips);
   const [editingTrip, setEditingTrip] = useState(null);
@@ -163,6 +187,7 @@ const ManageTrips = () => {
 
   return (
     <div className="space-y-6">
+      <Toaster/>
       <div>
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <RouteIcon className="w-7 h-7 text-sky-600" />
