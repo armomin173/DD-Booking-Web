@@ -23,18 +23,13 @@ const Home = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [popularCities, setpopularCities] = useState([]);
   const [minDate, setminDate] = useState("");
-  const [maxDate, setmaxDate] = useState("");
    
   useEffect(() => {
     const today = new Date();
-    const max = new Date();
-
-    max.setDate(today.getDate() + 4);
 
     const formatDate = (date) => date.toISOString().split("T")[0];
 
     setminDate(formatDate(today));
-    setmaxDate(formatDate(max));
   }, []);
 
   useEffect(() => {
@@ -210,7 +205,7 @@ const Home = () => {
                         value={formData.travelDate}
                         onChange={handleInputChange}
                         min={minDate}
-                        max={maxDate}
+                        placeholder="Select a date"
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
                           errors.travelDate
                             ? "border-red-500"

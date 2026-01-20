@@ -20,6 +20,11 @@ const Dashboard = () => {
     fetchDashboard();
   }, []);
 
+  const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
   const fetchDashboard = async () => {
     try {
       const response = await axios.get(
@@ -174,7 +179,7 @@ const Dashboard = () => {
                           : "bg-rose-100 text-rose-700"
                       }`}
                     >
-                      {booking.status}
+                      {capitalizeFirstLetter(booking.status)}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-600">

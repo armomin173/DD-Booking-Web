@@ -26,6 +26,11 @@ const BusList = () => {
       .join(", ");
   };
 
+  const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = localStorage.getItem("role");
@@ -144,7 +149,7 @@ const BusList = () => {
                             {bus.busname}
                           </h3>
                           <p className="text-sm text-muted-foreground">
-                            {bus.type}
+                            {capitalizeFirstLetter(bus.type)}
                           </p>
                         </div>
                         <div className="flex items-center gap-1 bg-[#dcfce7] text-green-700 px-2 py-1 rounded-md text-sm font-medium">
@@ -160,7 +165,7 @@ const BusList = () => {
                           {bus.fromtime}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {source}
+                          {capitalizeFirstLetter(source)}
                         </p>
                       </div>
                       <div className="flex flex-col items-center">
@@ -177,7 +182,7 @@ const BusList = () => {
                           {bus.totime}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {destination}
+                          {capitalizeFirstLetter(destination)}
                         </p>
                       </div>
                     </div>
