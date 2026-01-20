@@ -12,7 +12,6 @@ import {
   getBusByid,
   getRouteByid,
   register,
-  reverseRoute,
   updateBus,
   updateRoute,
   getAllContactRequests,
@@ -48,9 +47,9 @@ adminrouter
 adminrouter
   .route("/route/update")
   .put(verifyAuth, verifyRole(["admin"]), updateRoute);
-adminrouter
-  .route("/route/reverse")
-  .put(verifyAuth, verifyRole(["admin"]), reverseRoute);
+// adminrouter
+//   .route("/route/reverse")
+//   .put(verifyAuth, verifyRole(["admin"]), reverseRoute);
 adminrouter
   .route("/route/:id")
   .delete(verifyAuth, verifyRole(["admin"]), deleteRoute);

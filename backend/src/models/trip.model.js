@@ -19,9 +19,6 @@ const tripSchema = new mongoose.Schema(
     minimumRevenue: {
       type: Number,
     },
-    date: {
-      type: String,
-    },
     days: [Number],
   },
   {

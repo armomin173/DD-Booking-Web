@@ -5,6 +5,8 @@ import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import bcrypt from "bcrypt";
 import { Seat } from "../models/seat.model.js";
+import {Trip} from '../models/trip.model.js'
+import { Ticket } from "../models/ticket.model.js";
 
 export const register = asynchandller(async (req, res) => {
   const { name, email, phone, password } = req.body;
@@ -184,20 +186,20 @@ export const searchBus = asynchandller(async (req, res) => {
       }
     });
 
-    const allbuses = await Bus.find({ routeId: route.id });
+    const alltrips = await Trip.find({routeId:route.id,date:traveldate})
 
-    for (const bus of allbuses.filter((bus) => bus.days.includes(getIndianDay()))) {
-      const usertime = getArrivalTime(bus.departureTime, fromtime, totime);
-
-      const availableseat = await Seat.countDocuments({
-        bus: bus.id,
-        traveldate,
-        isCreated: true,
-        status: "available",
-      });
+    for (const trip of alltrips.filter((trip) => trip.days.includes(getIndianDay()))) {
+      const [bus,tickets] = await Promise.all([
+        Bus.findById(trip.busId),
+        Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed'})
+      ])
+      const bookedseat = []
+      tickets.forEach((ticket)=>{ticket.seats.forEach((seat)=>bookedseat.push(seat))})
+      const usertime = getArrivalTime(trip.departureTime, fromtime, totime);
 
       buses.push({
         busId: bus.id,
+        tripId:trip.id,
         busname: bus.name,
         busnumber:bus.busNumber,
         type: bus.type,
@@ -208,8 +210,8 @@ export const searchBus = asynchandller(async (req, res) => {
         price: Math.ceil(todistance * bus.basePricePerKm),
         fromtime: usertime.userdeparturetime,
         totime: usertime.userarrivaltime,
-        days:bus.days,
-        availableseat : availableseat !==0 ? availableseat : bus.totalSeats,
+        days:trip.days,
+        availableseat : bookedseat.length !==0 ? (bus.totalSeats - bookedseat.length) : bus.totalSeats,
       });
     }
   }

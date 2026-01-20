@@ -1,15 +1,15 @@
-import { Bus } from "../models/bus.model";
-import { Route } from "../models/route.model";
-import { Trip } from "../models/trip.model";
-import { asynchandller } from "../util/asynchandller";
-import { getArrivalTime } from "./admin.controller";
+import { Bus } from "../models/bus.model.js";
+import { Route } from "../models/route.model.js";
+import { Trip } from "../models/trip.model.js";
+import { asynchandller } from "../util/asynchandller.js";
+import { getArrivalTime } from "./admin.controller.js";
 
 export const createTrip = asynchandller(async (req, res) => {
-  const { routeId, busId, departureTime, minimumRevenue, date, days } =
+  const { routeId, busId, departureTime, minimumRevenue, days } =
     req.body;
 
   if (
-    [routeId, busId, departureTime, minimumRevenue, date, days].some(
+    [routeId, busId, departureTime, minimumRevenue, days].some(
       (field) => !field,
     )
   ) {
@@ -33,7 +33,7 @@ export const createTrip = asynchandller(async (req, res) => {
       message: "Please select a day",
     });
   }
-  const arrivalTime = getArrivalTime(route, departureTime);
+  const arrivalTime = Math.floor(getArrivalTime(route, departureTime));
 
   const trip = await Trip.create({
     routeId,
@@ -41,7 +41,6 @@ export const createTrip = asynchandller(async (req, res) => {
     departureTime,
     arrivalTime,
     minimumRevenue,
-    date,
     days,
   });
   return res.status(200).json({
@@ -54,18 +53,24 @@ export const createTrip = asynchandller(async (req, res) => {
 export const getAllTrip = asynchandller(async (req, res) => {
   const trips = await Trip.find({});
 
-  trips.map(async (trip) => {
-    const route = await Route.findById(trip.routeId);
-    const bus = await Bus.findById(trip.busId);
-    const arrivalTime = getArrivalTime(route, trip.departureTime);
-    return {
-      tripname: `${route.stops[0]} -> ${route.stops[route.stops.length()]}`,
-      busname: bus.name,
-      departureTime: trip.departureTime,
-      arrivalTime: arrivalTime,
-      minimumRevenue: trip.minimumRevenue,
-      date: trip.date,
-      days: trip.days,
-    };
-  });
+  const trip = await Promise.all(
+    trips.map(async (trip) => {
+      const route = await Route.findById(trip.routeId);
+      const bus = await Bus.findById(trip.busId);
+      return {
+        tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length-1].name}`,
+        busname: bus.name,
+        departureTime: trip.departureTime,
+        arrivalTime: trip.arrivalTime,
+        minimumRevenue: trip.minimumRevenue,
+        days: trip.days,
+      };
+    })
+  )
+
+  return res.status(200).json({
+    success:true,
+    message:'Fetch trips successfully',
+    trip
+  })
 });
