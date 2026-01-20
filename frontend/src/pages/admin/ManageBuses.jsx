@@ -8,7 +8,6 @@ import {
   Wifi,
   Wind,
   BatteryCharging,
-  RefreshCw,
   Trash2,
   Loader2,
 } from "lucide-react";
