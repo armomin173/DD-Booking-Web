@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Route, Pencil, Trash2, Check, X, MapPin } from "lucide-react";
+import { Route, Pencil, Trash2, Check, X, MapPin, Loader2 } from "lucide-react";
 
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
@@ -76,6 +76,15 @@ const ManageRoutes = () => {
     setShowDeleteModal(false);
     setRouteToDelete(null);
   };
+
+  if (!route.routeInfo) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading routes...</p>
+    </div>
+  );
+}
 
   return (
     <div className="space-y-6">

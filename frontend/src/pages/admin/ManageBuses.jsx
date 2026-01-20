@@ -10,6 +10,7 @@ import {
   BatteryCharging,
   RefreshCw,
   Trash2,
+  Loader2,
 } from "lucide-react";
 import { toast, Toaster } from "react-hot-toast";
 
@@ -215,6 +216,15 @@ const ManageBuses = () => {
   };
 
   const isReverseMode = editMode === "reverse";
+
+  if (buses ===null) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading Buses...</p>
+    </div>
+  );
+}
 
   return (
     <div className="space-y-6">
@@ -562,7 +572,12 @@ const ManageBuses = () => {
           </div>
         ))}
       </div>
-
+       {buses.length === 0 && (
+          <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
+            <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+            <p className="text-slate-500">Bus not found.</p>
+          </div>
+        )}
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">

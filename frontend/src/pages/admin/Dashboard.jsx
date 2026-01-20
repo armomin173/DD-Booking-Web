@@ -1,43 +1,93 @@
-import { Bus, Route, ClipboardList, CheckCircle, XCircle, IndianRupee } from 'lucide-react';
-import {  useEffect, useState } from 'react';
-import axios from 'axios';
+import {
+  Bus,
+  Route,
+  ClipboardList,
+  CheckCircle,
+  XCircle,
+  IndianRupee,
+  Loader2,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 const Dashboard = () => {
+  const [dashboard, setDashboard] = useState({});
+  const [recentBookings, setRecentBookings] = useState([]);
 
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
 
-  const [dashboard,setDashboard] = useState({})
-  const [recentBookings,setRecentBookings] = useState([])
-
-  useEffect(()=>{
-    fetchDashboard()
-  },[])
-
-
-  const fetchDashboard = async()=>{
+  const fetchDashboard = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,{withCredentials:true})
-      setDashboard(response.data)
-      setRecentBookings(response.data.recentTickets)
+      const response = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,
+        { withCredentials: true },
+      );
+      console.log(response.data);
+      
+      setDashboard(response.data);
+      setRecentBookings(response.data.recentTickets);
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
-  }
-  
+  };
+
   const summaryData = [
-    { label: 'Total Buses', value: dashboard.totalBus, icon: Bus, color: 'bg-sky-500' },
-    { label: 'Total Routes', value: dashboard.totalRoutes, icon: Route, color: 'bg-emerald-500' },
-    { label: 'Total Bookings', value: dashboard.totalBookiings, icon: ClipboardList, color: 'bg-violet-500' },
-    { label: 'Active Bookings', value: dashboard.activeBooking, icon: CheckCircle, color: 'bg-amber-500' },
-    { label: 'Cancelled Bookings', value: dashboard.cancelledBooking, icon: XCircle, color: 'bg-rose-500' },
-    { label: 'Total Revenue', value: `₹${Math.ceil(dashboard.totalrevenue)}`, icon: IndianRupee, color: 'bg-teal-500' },
+    {
+      label: "Total Buses",
+      value: dashboard.totalBus,
+      icon: Bus,
+      color: "bg-sky-500",
+    },
+    {
+      label: "Total Routes",
+      value: dashboard.totalRoutes,
+      icon: Route,
+      color: "bg-emerald-500",
+    },
+    {
+      label: "Total Bookings",
+      value: dashboard.totalBookiings,
+      icon: ClipboardList,
+      color: "bg-violet-500",
+    },
+    {
+      label: "Active Bookings",
+      value: dashboard.activeBooking,
+      icon: CheckCircle,
+      color: "bg-amber-500",
+    },
+    {
+      label: "Cancelled Bookings",
+      value: dashboard.cancelledBooking,
+      icon: XCircle,
+      color: "bg-rose-500",
+    },
+    {
+      label: "Total Revenue",
+      value: `₹${Math.ceil(dashboard.totalrevenue)}`,
+      icon: IndianRupee,
+      color: "bg-teal-500",
+    },
   ];
 
+  if (Object.keys(dashboard).length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Loading dashboard...</p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Admin Dashboard</h1>
-        <p className="text-slate-600 mt-1">Welcome back! Here's an overview of your system.</p>
+        <p className="text-slate-600 mt-1">
+          Welcome back! Here's an overview of your system.
+        </p>
       </div>
 
       {/* Summary Cards */}
@@ -49,8 +99,12 @@ const Dashboard = () => {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500 font-medium">{item.label}</p>
-                <p className="text-2xl font-bold text-slate-800 mt-1">{item.value}</p>
+                <p className="text-sm text-slate-500 font-medium">
+                  {item.label}
+                </p>
+                <p className="text-2xl font-bold text-slate-800 mt-1">
+                  {item.value}
+                </p>
               </div>
               <div className={`${item.color} p-3 rounded-lg`}>
                 <item.icon className="w-6 h-6 text-white" />
@@ -63,8 +117,12 @@ const Dashboard = () => {
       {/* Recent Bookings */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100">
         <div className="p-6 border-b border-slate-100">
-          <h2 className="text-lg font-semibold text-slate-800">Recent Bookings</h2>
-          <p className="text-sm text-slate-500 mt-1">Latest booking activity across the platform</p>
+          <h2 className="text-lg font-semibold text-slate-800">
+            Recent Bookings
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Latest booking activity across the platform
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -96,9 +154,9 @@ const Dashboard = () => {
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        booking.status === 'current'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-rose-100 text-rose-700'
+                        booking.status === "current"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-rose-100 text-rose-700"
                       }`}
                     >
                       {booking.status}
