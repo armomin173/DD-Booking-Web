@@ -8,7 +8,7 @@ import { ContactUs } from "../models/contactus.model.js";
 
 
 
-const getArrivalTime = (route,departureTime) => {
+export const getArrivalTime = (route,departureTime) => {
   const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
 
   const [timePart, period] = departureTime.split(" ");
