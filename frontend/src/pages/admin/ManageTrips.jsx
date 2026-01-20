@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Route as RouteIcon, Pencil, X, Check, Trash2, Ban, Clock, Calendar } from 'lucide-react';
+import toast,{Toaster} from 'react-hot-toast';
+import axios from 'axios';
 
 const convertTo12Hour = (time24) => {
   if (!time24) return '';
@@ -27,20 +29,42 @@ const DAYS_OF_WEEK = [
 ];
 
 const ManageTrips = () => {
-  const initialTrips = [
-    { id: 1, tripname: 'Dallas → Houston - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Dallas → Houston', departureTime: '6:00 AM', arrivalTime: '10:30 AM', minimumRevenue: 5000, days: [1, 2, 3, 4, 5], status: 'active', createdAt: '2024-01-15' },
-    { id: 2, tripname: 'Austin → San Antonio - Comfort Liner', busId: 2, busname: 'Comfort Liner', route: 'Austin → San Antonio', departureTime: '10:00 PM', arrivalTime: '11:30 PM', minimumRevenue: 3000, days: [0, 5, 6], status: 'active', createdAt: '2024-01-14' },
-    { id: 3, tripname: 'Dallas → Austin - City Connect', busId: 3, busname: 'City Connect', route: 'Dallas → Austin', departureTime: '8:30 AM', arrivalTime: '12:00 PM', minimumRevenue: 4500, days: [1, 3, 5], status: 'active', createdAt: '2024-01-13' },
-    { id: 4, tripname: 'Houston → Dallas - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Houston → Dallas', departureTime: '2:00 PM', arrivalTime: '6:30 PM', minimumRevenue: 5500, days: [1, 2, 3, 4, 5], status: 'cancelled', createdAt: '2024-01-12' },
-  ];
+//   const initialTrips = [
+//     { id: 1, tripname: 'Dallas → Houston - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Dallas → Houston', departureTime: '6:00 AM', arrivalTime: '10:30 AM', minimumRevenue: 5000, days: [1, 2, 3, 4, 5], status: 'active', createdAt: '2024-01-15' },
+//     { id: 2, tripname: 'Austin → San Antonio - Comfort Liner', busId: 2, busname: 'Comfort Liner', route: 'Austin → San Antonio', departureTime: '10:00 PM', arrivalTime: '11:30 PM', minimumRevenue: 3000, days: [0, 5, 6], status: 'active', createdAt: '2024-01-14' },
+//     { id: 3, tripname: 'Dallas → Austin - City Connect', busId: 3, busname: 'City Connect', route: 'Dallas → Austin', departureTime: '8:30 AM', arrivalTime: '12:00 PM', minimumRevenue: 4500, days: [1, 3, 5], status: 'active', createdAt: '2024-01-13' },
+//     { id: 4, tripname: 'Houston → Dallas - QuickBus Express', busId: 1, busname: 'QuickBus Express', route: 'Houston → Dallas', departureTime: '2:00 PM', arrivalTime: '6:30 PM', minimumRevenue: 5500, days: [1, 2, 3, 4, 5], status: 'cancelled', createdAt: '2024-01-12' },
+//   ];
 
-  const buses = [
-    { id: 1, name: 'QuickBus Express', number: 'TX-1001' },
-    { id: 2, name: 'Comfort Liner', number: 'TX-1002' },
-    { id: 3, name: 'City Connect', number: 'TX-1003' },
-  ];
+  const [allbuses, setallBuses] = useState([])
+  const [alltrips, setalltrips] = useState([])
+  useEffect(() => {
+      getBus()
+  }, [])
+  
+   const getBus = async () => {
+    try {
+      const resbus = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+        { withCredentials: true },
+      );
+      const restrip = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/trip/get`,{withCredentials:true})
+      console.log(restrip.data.trip);
+      setalltrips(restrip.data.trip)
+      
+      setallBuses(resbus.data.busInfo);
+    } catch (error) {
+      toast.error(`${error.message}`);
+    }
+  };
 
-  const [trips, setTrips] = useState(initialTrips);
+  const buses = allbuses.map((bus) => ({
+    id: bus.id,
+    name: bus.name, 
+    number: bus.busnumber,
+  }));
+
+  // const [trips, setTrips] = useState(initialTrips);
   const [editingTrip, setEditingTrip] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [timeInput, setTimeInput] = useState('');
@@ -60,10 +84,10 @@ const ManageTrips = () => {
 
   const formatOperatingDays = (days) => days.sort((a, b) => a - b).map((d) => DAYS_OF_WEEK[d]?.short).join(', ');
   
-  const uniqueRoutes = [...new Set(trips.map(t => t.route))];
+  const uniqueRoutes = [...new Set(alltrips.map(t => t.route))];
 
   // Filter trips
-  const filteredTrips = trips.filter(trip => {
+  const filteredTrips = alltrips.filter(trip => {
     if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
     if (filterRoute && trip.route !== filterRoute) return false;
     if (filterBus && trip.busId !== parseInt(filterBus)) return false;
@@ -71,7 +95,10 @@ const ManageTrips = () => {
   }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const handleEdit = (trip) => {
-    setEditingTrip(trip.id);
+    console.log(trip.tripId);
+    
+    setEditingTrip(trip.tripId);
+      
     setEditForm({
       busId: trip.busId,
       departureTime: trip.departureTime,
@@ -115,7 +142,7 @@ const ManageTrips = () => {
     
     const selectedBus = buses.find(b => b.id === parseInt(editForm.busId));
     setTrips((prev) => prev.map((trip) =>
-      trip.id === editingTrip
+      trip.tripId === editingTrip
         ? {
             ...trip,
             busId: parseInt(editForm.busId),
@@ -149,11 +176,11 @@ const ManageTrips = () => {
   const handleConfirmAction = async () => {
     if (confirmAction === 'cancel') {
       setTrips((prev) => prev.map((trip) =>
-        trip.id === confirmTripId ? { ...trip, status: 'cancelled' } : trip
+        trip.tripId === confirmTripId ? { ...trip, status: 'cancelled' } : trip
       ));
       setSuccessMessage('Trip cancelled successfully!');
     } else if (confirmAction === 'delete') {
-      setTrips((prev) => prev.filter((trip) => trip.id !== confirmTripId));
+      setTrips((prev) => prev.filter((trip) => trip.tripId !== confirmTripId));
       setSuccessMessage('Trip deleted successfully!');
     }
     closeConfirmModal();
@@ -163,6 +190,7 @@ const ManageTrips = () => {
 
   return (
     <div className="space-y-6">
+      <Toaster/>
       <div>
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <RouteIcon className="w-7 h-7 text-sky-600" />
@@ -227,12 +255,12 @@ const ManageTrips = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filteredTrips.map((trip) => (
           <div
-            key={trip.id}
+            key={trip.tripId}
             className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
               trip.status === 'cancelled' ? 'border-rose-200 opacity-75' : 'border-slate-100'
             }`}
           >
-            {editingTrip === trip.id ? (
+            {editingTrip === trip.tripId ? (
               // Edit Form (Inline Expanded)
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between mb-4">
@@ -417,7 +445,7 @@ const ManageTrips = () => {
                     Edit
                   </button>
                   <button
-                    onClick={() => openConfirmModal('cancel', trip.id)}
+                    onClick={() => openConfirmModal('cancel', trip.tripId)}
                     disabled={trip.status === 'cancelled'}
                     className="flex-1 py-2 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -425,7 +453,7 @@ const ManageTrips = () => {
                     Cancel
                   </button>
                   <button
-                    onClick={() => openConfirmModal('delete', trip.id)}
+                    onClick={() => openConfirmModal('delete', trip.tripId)}
                     className="py-2 px-3 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />

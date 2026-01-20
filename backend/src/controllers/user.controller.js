@@ -4,7 +4,6 @@ import { ContactUs } from "../models/contactus.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import bcrypt from "bcrypt";
-import { Seat } from "../models/seat.model.js";
 import {Trip} from '../models/trip.model.js'
 import { Ticket } from "../models/ticket.model.js";
 
@@ -186,7 +185,7 @@ export const searchBus = asynchandller(async (req, res) => {
       }
     });
 
-    const alltrips = await Trip.find({routeId:route.id,date:traveldate})
+    const alltrips = await Trip.find({routeId:route.id})
 
     for (const trip of alltrips.filter((trip) => trip.days.includes(getIndianDay()))) {
       const [bus,tickets] = await Promise.all([
@@ -194,7 +193,7 @@ export const searchBus = asynchandller(async (req, res) => {
         Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed'})
       ])
       const bookedseat = []
-      tickets.forEach((ticket)=>{ticket.seats.forEach((seat)=>bookedseat.push(seat))})
+      tickets.forEach((ticket)=>bookedseat.push(...ticket.seats))
       const usertime = getArrivalTime(trip.departureTime, fromtime, totime);
 
       buses.push({

@@ -71,6 +71,7 @@ export const getAllTrip = asynchandller(async (req, res) => {
       const route = await Route.findById(trip.routeId);
       const bus = await Bus.findById(trip.busId);
       return {
+        tripId:trip.id,
         tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`,
         busname: bus.name,
         departureTime: trip.departureTime,
