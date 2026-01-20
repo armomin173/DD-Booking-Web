@@ -1,4 +1,4 @@
-import { useContext, useState, useMemo, useEffect } from "react";
+import {  useState, useEffect } from "react";
 import axios from "axios";
 import {
   Bus,
@@ -20,12 +20,8 @@ const ManageBuses = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editingBus, setEditingBus] = useState(null);
-  const [routes, setRoutes] = useState([]);
-  const [revroute, setRevRoute] = useState([]);
   const [editMode, setEditMode] = useState(null);
   const [editForm, setEditForm] = useState({});
-  const [ogTimeInput, setOgTimeInput] = useState("");
-  const [revTimeInput, setRevTimeInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isreload,setIsreload] = useState(false)
 
@@ -45,34 +41,6 @@ const ManageBuses = () => {
     }
   };
 
-  const convertTo12Hour = (time24) => {
-    if (!time24) return "";
-    const [hours, minutes] = time24.split(":").map(Number);
-    const period = hours >= 12 ? "PM" : "AM";
-    let hours12 = hours % 12;
-    if (hours12 === 0) hours12 = 12;
-    return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
-  };
-  const convertTo24Hour = (time12) => {
-    if (!time12) return "";
-    const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-    if (!match) return time12;
-    let [, hours, minutes, period] = match;
-    hours = parseInt(hours, 10);
-    if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
-    if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
-    return `${hours.toString().padStart(2, "0")}:${minutes}`;
-  };
-  const DAYS_OF_WEEK = [
-    { index: 0, short: "Sun" },
-    { index: 1, short: "Mon" },
-    { index: 2, short: "Tue" },
-    { index: 3, short: "Wed" },
-    { index: 4, short: "Thu" },
-    { index: 5, short: "Fri" },
-    { index: 6, short: "Sat" },
-  ];
-
   const amenitiesList = ["WiFi", "AC", "Charging"];
   const getAmenityIcon = (amenity) => {
     switch (amenity) {
@@ -86,11 +54,6 @@ const ManageBuses = () => {
         return null;
     }
   };
-  const formatOperatingDays = (days) =>
-    days
-      .sort((a, b) => a - b)
-      .map((d) => DAYS_OF_WEEK[d]?.short)
-      .join(", ");
 
   const handleDeleteClick = (bus) => {
     setRouteToDelete(bus);
@@ -141,47 +104,17 @@ const ManageBuses = () => {
       `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
       { withCredentials: true }
     );
-    setRoutes(response.data.routeInfo.filter((route) => !route.ogroute));
-    setRevRoute(response.data.routeInfo.filter((route) => route.ogroute));
-    setOgTimeInput(convertTo24Hour(bus.departuretime));
-    setRevTimeInput(convertTo24Hour(bus.revdeparturetime));
   };
 
   const handleCancel = () => {
     setEditingBus(null);
     setEditMode(null);
     setEditForm({});
-    setOgTimeInput("");
-    setRevTimeInput("");
   };
   const handleFormChange = (e) => {
     const { name, value } = e.target;
     setEditForm((prev) => ({ ...prev, [name]: value }));
   };
-  const handleOgTimeChange = (e) => {
-    setOgTimeInput(e.target.value);
-    setEditForm((prev) => ({
-      ...prev,
-      ogDeparturetime: convertTo12Hour(e.target.value),
-    }));
-  };
-  const handleRevTimeChange = (e) => {
-    setRevTimeInput(e.target.value);
-    setEditForm((prev) => ({
-      ...prev,
-      revDepartureTime: convertTo12Hour(e.target.value),
-    }));
-  };
-  const handleDayToggle = (dayIndex) => {
-    if (editMode === "reverse") return;
-    setEditForm((prev) => ({
-      ...prev,
-      days: prev.days.includes(dayIndex)
-        ? prev.days.filter((d) => d !== dayIndex)
-        : [...prev.days, dayIndex].sort((a, b) => a - b),
-    }));
-  };
-
   const handleSave = async () => {
     try {
       setIsSubmitting(true);
@@ -217,7 +150,7 @@ const ManageBuses = () => {
 
   const isReverseMode = editMode === "reverse";
 
-  if (buses ===null) {
+  if (buses.length === 0) {
   return (
     <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -307,7 +240,7 @@ const ManageBuses = () => {
                     </label>
                     <input
                       type="text"
-                      value={editForm.type}
+                      value={bus.type}
                       disabled
                       className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm"
                     />
@@ -324,115 +257,6 @@ const ManageBuses = () => {
                     onChange={(e) => handleFormChange(e)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-2">
-                    Operating Days
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {DAYS_OF_WEEK.map((day) => (
-                      <button
-                        key={day.index}
-                        type="button"
-                        name="days"
-                        onClick={() => handleDayToggle(day.index)}
-                        disabled={isReverseMode}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
-                          isReverseMode
-                            ? editForm.days.includes(day.index)
-                              ? "bg-slate-200 border-slate-300 text-slate-500 cursor-not-allowed"
-                              : "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
-                            : editForm.days.includes(day.index)
-                            ? "bg-sky-600 border-sky-600 text-white"
-                            : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                        }`}
-                      >
-                        {day.short}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Original Route (OG)
-                    </label>
-                    <select
-                      name="routeId"
-                      value={editForm.routeId}
-                      onChange={(e) => handleFormChange(e)}
-                      disabled={isReverseMode}
-                      className={`w-full px-3 py-2 border rounded-lg outline-none text-sm ${
-                        isReverseMode
-                          ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
-                          : "border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white"
-                      }`}
-                    >
-                      {routes.map((route) => (
-                        <option key={route.id} value={route.id}>
-                          {route.route}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Reverse Route (REV)
-                    </label>
-                    <select
-                      name="revRouteId"
-                      value={editForm.revrouteId}
-                      onChange={handleFormChange}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-                    >
-                      {revroute.map((route) => (
-                        <option key={route.id} value={route.id}>
-                          {route.route}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      OG Departure Time
-                    </label>
-                    <input
-                      type="time"
-                      name="ogDeparturetime"
-                      value={ogTimeInput}
-                      onChange={handleOgTimeChange}
-                      disabled={isReverseMode}
-                      className={`w-full px-3 py-2 border rounded-lg outline-none text-sm ${
-                        isReverseMode
-                          ? "bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed"
-                          : "border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
-                      }`}
-                    />
-                    {editForm.ogDeparturetime && (
-                      <p className="mt-1 text-xs text-slate-400">
-                        {editForm.ogDeparturetime}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      REV Departure Time
-                    </label>
-                    <input
-                      type="time"
-                      name="revDeparturetime"
-                      value={revTimeInput}
-                      onChange={handleRevTimeChange}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
-                    />
-                    {editForm.revDeparturetime && (
-                      <p className="mt-1 text-xs text-slate-400">
-                        {editForm.revDeparturetime}
-                      </p>
-                    )}
-                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-500 mb-2">
@@ -499,32 +323,6 @@ const ManageBuses = () => {
                   >
                     {bus.type}
                   </span>
-                </div>
-                <div className="mb-3">
-                  <p className="text-xs text-slate-500 mb-1">Operating Days</p>
-                  <p className="text-sm font-medium text-slate-700">
-                    {formatOperatingDays(bus.days)}
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <p className="text-xs text-slate-500">OG Route</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      {bus.route}
-                    </p>
-                    <p className="text-xs text-sky-600 mt-0.5">
-                      {bus.departuretime}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500">REV Route</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      {bus.revroute}
-                    </p>
-                    <p className="text-xs text-amber-600 mt-0.5">
-                      {bus.revdeparturetime}
-                    </p>
-                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div>

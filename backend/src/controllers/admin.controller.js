@@ -21,7 +21,7 @@ export const getArrivalTime = (route,departureTime) => {
   let arrivalMinutes = departureMinutes + totalhours * 60;
   arrivalMinutes %= 1440;
   let arrivalHours = Math.floor(arrivalMinutes / 60);
-  let arrivalMins = arrivalMinutes % 60;
+  let arrivalMins = Math.floor(arrivalMinutes % 60);
 
   const arrivalPeriod = arrivalHours >= 12 ? "PM" : "AM";
   arrivalHours = arrivalHours % 12 || 12;
