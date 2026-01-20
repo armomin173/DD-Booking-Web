@@ -5,8 +5,7 @@ import { asynchandller } from "../util/asynchandller.js";
 import { getArrivalTime } from "./admin.controller.js";
 
 export const createTrip = asynchandller(async (req, res) => {
-  const { routeId, busId, departureTime, minimumRevenue, days } =
-    req.body;
+  const { routeId, busId, departureTime, minimumRevenue, days } = req.body;
 
   if (
     [routeId, busId, departureTime, minimumRevenue, days].some(
@@ -33,7 +32,7 @@ export const createTrip = asynchandller(async (req, res) => {
       message: "Please select a day",
     });
   }
-  const arrivalTime = Math.floor(getArrivalTime(route, departureTime));
+  const arrivalTime = getArrivalTime(route, departureTime);
 
   const trip = await Trip.create({
     routeId,
@@ -58,19 +57,94 @@ export const getAllTrip = asynchandller(async (req, res) => {
       const route = await Route.findById(trip.routeId);
       const bus = await Bus.findById(trip.busId);
       return {
-        tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length-1].name}`,
+        tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`,
         busname: bus.name,
         departureTime: trip.departureTime,
         arrivalTime: trip.arrivalTime,
         minimumRevenue: trip.minimumRevenue,
         days: trip.days,
       };
-    })
-  )
+    }),
+  );
 
   return res.status(200).json({
-    success:true,
-    message:'Fetch trips successfully',
-    trip
-  })
+    success: true,
+    message: "Fetch trips successfully",
+    trip,
+  });
+});
+
+export const updateTrip = asynchandller(async (req, res) => {
+  const { routeId, tripId, busId, departureTime, minimumRevenue, days } =
+    req.body;
+
+  if (
+    [routeId, tripId, busId, departureTime, minimumRevenue, days].some(
+      (field) => !field,
+    )
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "please fill all fields",
+    });
+  }
+  const trip = await Trip.findById(tripId);
+  if (!trip) {
+    return res.status(400).json({
+      success: false,
+      message: "Trip not found",
+    });
+  }
+  const route = await Route.findById(routeId);
+
+  if (!route) {
+    return res.status(400).json({
+      success: false,
+      message: "Route not found",
+    });
+  }
+
+  const bus = await Bus.findById(busId);
+
+  if (!bus) {
+    return res.status(400).json({
+      success: false,
+      message: "Bus not found",
+    });
+  }
+  console.log(Math.floor(getArrivalTime(route, departureTime)));
+  const updatedTrip = await Trip.findByIdAndUpdate(
+    tripId,
+    {
+      busId: bus.id,
+      departureTime: departureTime,
+      arrivalTime: getArrivalTime(route, departureTime),
+      days: days,
+      minimumRevenue: minimumRevenue,
+    },
+    { new: true },
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Trip updated successfully",
+    updatedTrip,
+  });
+});
+
+export const deleteTrip = asynchandller(async (req, res) => {
+  const { id } = req.params;
+  console.log(id);
+
+  if (!id) {
+    return res.status(400).json({
+      success: false,
+      message: "Trip id not found",
+    });
+  }
+  await Trip.findByIdAndDelete(id, { new: true });
+  return res.status(200).json({
+    success: true,
+    message: "Trip deleted successfully",
+  });
 });
