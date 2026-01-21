@@ -11,6 +11,7 @@ import {
   Headphones,
 } from "lucide-react";
 import axios from "axios";
+import CityAutocomplete from '../components/CityAutocomplete';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -123,27 +124,15 @@ const Home = () => {
                     >
                       From
                     </label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                      <input
-                        type="text"
-                        id="source"
-                        name="source"
-                        autoComplete="off"
-                        value={formData.source}
-                        onChange={handleInputChange}
-                        placeholder="Enter source city"
-                        list="cities-source"
-                        className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.source ? "border-red-500" : "border-gray-200"
-                        } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
-                      />
-                      <datalist id="cities-source">
-                        {popularCities.map((city) => (
-                          <option key={city} value={city} />
-                        ))}
-                      </datalist>
-                    </div>
+                    <CityAutocomplete
+                      id="source"
+                      name="source"
+                      value={formData.source}
+                      onChange={handleInputChange}
+                      placeholder="Enter source city"
+                      cities={popularCities}
+                      hasError={!!errors.source}
+                    />
                     {errors.source && (
                       <p className="text-sm text-red-500">{errors.source}</p>
                     )}
@@ -157,29 +146,15 @@ const Home = () => {
                     >
                       To
                     </label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                      <input
-                        type="text"
-                        id="destination"
-                        name="destination"
-                        value={formData.destination}
-                        onChange={handleInputChange}
-                        placeholder="Enter destination city"
-                        autoComplete="off"
-                        list="cities-destination"
-                        className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.destination
-                            ? "border-red-500"
-                            : "border-gray-200"
-                        } bg-gray-50 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
-                      />
-                      <datalist id="cities-destination">
-                        {popularCities.map((city) => (
-                          <option key={city} value={city} />
-                        ))}
-                      </datalist>
-                    </div>
+                    <CityAutocomplete
+                      id="destination"
+                      name="destination"
+                      value={formData.destination}
+                      onChange={handleInputChange}
+                      placeholder="Enter destination city"
+                      cities={popularCities}
+                      hasError={!!errors.destination}
+                    />
                     {errors.destination && (
                       <p className="text-sm text-red-500">
                         {errors.destination}
