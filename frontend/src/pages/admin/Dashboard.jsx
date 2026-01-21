@@ -9,6 +9,31 @@ import {
   UserRoundCheck,
   Navigation
 } from "lucide-react";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar, Line } from 'react-chartjs-2';
+
+// Register Chart.js components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -92,6 +117,76 @@ const Dashboard = () => {
     },
   ];
 
+  // Dummy chart data - Revenue Trend (This Week)
+  const revenueTrendData = {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: [45000, 52000, 48000, 61000, 55000, 78000, 82000],
+        backgroundColor: 'rgba(14, 165, 233, 0.7)',
+        borderColor: 'rgb(14, 165, 233)',
+        borderWidth: 2,
+      },
+    ],
+  };
+
+  // Dummy chart data - Bookings Trend (This Week)
+  const bookingsTrendData = {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [
+      {
+        label: 'Bookings',
+        data: [120, 145, 132, 168, 155, 210, 225],
+        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+        borderColor: 'rgb(16, 185, 129)',
+        borderWidth: 2,
+        tension: 0.3,
+      },
+    ],
+  };
+
+  // Dummy chart data - Revenue by Route (This Week)
+  const revenueByRouteData = {
+    labels: ['Dallas → Houston', 'Austin → San Antonio', 'Houston → Dallas', 'San Antonio → Austin', 'Dallas → Austin'],
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: [125000, 98000, 115000, 87000, 96000],
+        backgroundColor: [
+          'rgba(14, 165, 233, 0.7)',
+          'rgba(16, 185, 129, 0.7)',
+          'rgba(139, 92, 246, 0.7)',
+          'rgba(245, 158, 11, 0.7)',
+          'rgba(239, 68, 68, 0.7)',
+        ],
+        borderColor: [
+          'rgb(14, 165, 233)',
+          'rgb(16, 185, 129)',
+          'rgb(139, 92, 246)',
+          'rgb(245, 158, 11)',
+          'rgb(239, 68, 68)',
+        ],
+        borderWidth: 2,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top',
+      },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+      },
+    },
+  };
+
   if (Object.keys(dashboard).length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
@@ -133,7 +228,38 @@ const Dashboard = () => {
           </div>
         ))}
       </div>
+ {/* Charts Section */}
+      <div className="space-y-6">
+        <h2 className="text-lg font-semibold text-slate-800">This Week's Analytics</h2>
+        
+        {/* Top Row - Two Charts Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Revenue Trend Chart */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h3 className="text-base font-semibold text-slate-700 mb-4">Revenue Trend (This Week)</h3>
+            <div className="h-64">
+              <Bar data={revenueTrendData} options={chartOptions} />
+            </div>
+          </div>
 
+          {/* Bookings Trend Chart */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h3 className="text-base font-semibold text-slate-700 mb-4">Bookings Trend (This Week)</h3>
+            <div className="h-64">
+              <Line data={bookingsTrendData} options={chartOptions} />
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Row - Full Width Chart */}
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+          <h3 className="text-base font-semibold text-slate-700 mb-4">Revenue by Route (This Week)</h3>
+          <div className="h-72">
+            <Bar data={revenueByRouteData} options={chartOptions} />
+          </div>
+        </div>
+      </div>
+      
       {/* Recent Bookings */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100">
         <div className="p-6 border-b border-slate-100">
