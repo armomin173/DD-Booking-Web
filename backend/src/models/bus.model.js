@@ -24,10 +24,10 @@ const busSchema = new mongoose.Schema(
       type: Number,
       min: 0,
     },
-    amenties: {
+    amenties: [{
       type: String,
       enum: ["WiFi", "AC", "Charging"],
-    },
+    }],
   },
   {
     timestamps: true,
