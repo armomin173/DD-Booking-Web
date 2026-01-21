@@ -310,66 +310,6 @@ export const updateRoute = asynchandller(async (req, res) => {
   });
 });
 
-// export const reverseRoute = asynchandller(async (req, res) => {
-//   const { busId, routeId, departuretime } = req.body;
-//   if ([busId, routeId, departuretime].some((field) => field == "")) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Plz fill all field",
-//     });
-//   }
-
-//   const bus = await Bus.findById(busId);
-//   if (!bus) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Bus not found",
-//     });
-//   }
-
-//   const route = await Route.findById(routeId);
-//   if (!route) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Route not found",
-//     });
-//   }
-
-//   const getArrivalTime = () => {
-//     const totalhours = route.stops.reduce((sum, stop) => sum + stop.pretime, 0);
-
-//     const [timePart, period] = departuretime.split(" ");
-//     let [hours, minutes] = timePart.split(":").map(Number);
-
-//     if (period === "PM" && hours !== 12) hours += 12;
-//     if (period === "AM" && hours === 12) hours = 0;
-
-//     let departureMinutes = hours * 60 + minutes;
-//     let arrivalMinutes = departureMinutes + totalhours * 60;
-//     arrivalMinutes %= 1440;
-//     let arrivalHours = Math.floor(arrivalMinutes / 60);
-//     let arrivalMins = arrivalMinutes % 60;
-
-//     const arrivalPeriod = arrivalHours >= 12 ? "PM" : "AM";
-//     arrivalHours = arrivalHours % 12 || 12;
-
-//     return `${arrivalHours}:${arrivalMins
-//       .toString()
-//       .padStart(2, "0")} ${arrivalPeriod}`;
-//   };
-
-//   await Bus.updateOne(bus.id, {
-//     routeId: route.id,
-//     departureTime: departuretime,
-//     arrivalTime: getArrivalTime(),
-//   });
-
-//   return res.status(200).json({
-//     success: true,
-//     message: "Bus reverse successfully",
-//   });
-// });
-
 // bus part
 export const createBus = asynchandller(async (req, res) => {
   const { name, busnumber, totalseats, type, baseprice } = req.body;
@@ -543,6 +483,16 @@ export const deleteBus = asynchandller(async (req, res) => {
     return res.status(400).json({
       success: false,
       message: "Bus not found",
+    });
+  }
+
+  const assingedBus = await Trip.findOne({ busId: id });
+
+  if (assingedBus) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "This bus is currently linked to an active trip. Update or delete the trip before removing this bus.",
     });
   }
 
