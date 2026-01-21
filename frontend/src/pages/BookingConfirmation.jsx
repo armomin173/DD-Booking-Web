@@ -168,6 +168,12 @@ const BookingConfirmation = () => {
     doc.save(`QuickBus_Ticket_${booking.pnr}.pdf`);
   };
 
+  function capitalizeFirstLetter(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+
   return (
     <div className="min-h-screen bg-muted/30 py-8 px-4">
       <div className="max-w-2xl mx-auto">
@@ -195,7 +201,7 @@ const BookingConfirmation = () => {
             <div>
               <p className="text-sm text-muted-foreground">Booking Status</p>
               <p className={`font-medium ${isBooked ? 'text-green-600' : 'text-red-600'}`}>
-                {booking.status}
+                {capitalizeFirstLetter(booking.status)}
               </p>
             </div>
             <div>
@@ -272,7 +278,7 @@ const BookingConfirmation = () => {
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Payment Status</p>
-              <p className="font-medium text-green-600">{booking.paymentstatus}</p>
+              <p className="font-medium text-green-600">{capitalizeFirstLetter(booking.paymentstatus)}</p>
             </div>
           </div>
         </div>

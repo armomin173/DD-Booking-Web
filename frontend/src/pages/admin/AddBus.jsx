@@ -2,8 +2,10 @@ import {  useState } from "react";
 import { Bus, Check } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const AddBus = () => {
+   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     busName: "",
     busNumber: "",
@@ -34,6 +36,7 @@ const AddBus = () => {
   // };
 
   const handleChange = (e) => {
+
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -101,7 +104,7 @@ const AddBus = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
- console.log(formData);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -117,8 +120,9 @@ const AddBus = () => {
       totalseats: Number(formData.totalSeats),
       type: formData.busType,
       baseprice: Number(formData.basePrice),
-    };
-
+      amenties:formData.amenities
+  };
+  
     try {
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
@@ -127,7 +131,9 @@ const AddBus = () => {
       );
       if (res.data.success === true) {
         setShowSuccess(true);
-        toast.success(res?.data?.message);
+        setTimeout(() => {
+          navigate('/admin/manage-buses')
+        }, 3000);
       } else {
         toast.error(res?.data?.message);
       }

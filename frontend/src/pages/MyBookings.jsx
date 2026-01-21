@@ -164,7 +164,7 @@ const MyBookings = () => {
                         : 'bg-red-100 text-red-700'
                     }`}
                   >
-                    {booking.status}
+                    {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                   </span>
                 </div>
 

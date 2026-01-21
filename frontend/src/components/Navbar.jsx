@@ -66,7 +66,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 text-blue-800">
+            <Link to="/" className="flex items-center gap-2 text-blue-800">
             <Bus className="h-8 w-8 text-white" />
             <span className="text-xl font-bold tracking-tight text-white select-none">
               QuickBus
@@ -174,14 +174,25 @@ const Navbar = () => {
               </Link>
             )}
             {role ? (
-              <div className="space-y-3">
-                <Link
-                  to="/my-bookings"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-slate-300 hover:white py-2"
-                >
-                  My Bookings
-                </Link>
+  <div className="space-y-3">
+    {role === "admin" ? (
+      <Link
+        to="/admin"
+        onClick={() => setMobileMenuOpen(false)}
+        className="block text-slate-300 hover:text-white py-2"
+      >
+        Dashboard
+      </Link>
+    ) : (
+      <Link
+        to="/my-bookings"
+        onClick={() => setMobileMenuOpen(false)}
+        className="block text-slate-300 hover:text-white py-2"
+      >
+        My Bookings
+      </Link>
+    )}
+
                 <Link
                   to="/profile"
                   onClick={() => setMobieMenuOpen(false)}

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation} from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble, Loader2 } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
@@ -10,8 +10,6 @@ const SeatSelection = () => {
   const location = useLocation();
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
-  // const [heldSeats, setHeldSeats] = useState([]);
-  // const seatTimersRef = useRef({});
   const date = location.state.date;
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
@@ -60,7 +58,7 @@ const SeatSelection = () => {
   //     delete seatTimersRef.current[seatNo];
   //   }
   // };
-  console.log(location.state);
+  
   
   const busData =  {
     id: state.bus.busId,
@@ -76,7 +74,7 @@ const SeatSelection = () => {
     totalseats:state.bus.totalseats
 
   };
-   console.log(busData.totalseats);
+  
    
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState([]);
