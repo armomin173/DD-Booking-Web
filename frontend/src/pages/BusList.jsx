@@ -37,7 +37,7 @@ const BusList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const role = localStorage.getItem("role");
+  const role = sessionStorage.getItem("role");
   const [bus, setbus] = useState([]);
   const [popularCities, setpopularCities] = useState([]);
 

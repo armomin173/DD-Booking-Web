@@ -48,10 +48,9 @@ const Dashboard = () => {
     fetchDashboard();
   }, []);
 
-  const capitalizeFirstLetter= (string) => {
-  // Return the first character in uppercase, concatenated with the rest of the string
-  return string.charAt(0).toUpperCase() + string.slice(1);
-}
+  const capitalizeFirstLetter = (string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
 
   const fetchDashboard = async () => {
     try {

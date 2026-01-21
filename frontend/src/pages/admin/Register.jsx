@@ -8,11 +8,7 @@ import { AuthAdminContext } from "../../context/AuthAdminContext";
 
 const Register = () => {
   const navigate = useNavigate();
-
   const { loading, setLoading } = useContext(AuthAdminContext);
-  
-  
-  
   const [formData, setFormData] = useState({
     name: "",
     email: "",

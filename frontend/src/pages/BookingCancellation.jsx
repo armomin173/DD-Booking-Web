@@ -30,29 +30,9 @@ const BookingCancellation = () => {
     }
   };
 
-  const [selectedSeats, setSelectedSeats] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [error, setError] = useState("");
-
   useBeforeUnload(true);
-  const handleSeatSelection = (seatno) => {
-    const seat = Number(seatno); // 👈 normalize
-
-    setSelectedSeats((prev) =>
-      prev.includes(seat) ? prev.filter((s) => s !== seat) : [...prev, seat],
-    );
-
-    setError("");
-  };
-
-  const handleCancelClick = () => {
-    if (selectedSeats.length === 0) {
-      setError("Please select at least one seat to cancel");
-      return;
-    }
-    setShowModal(true);
-  };
  
   const handleConfirmCancellation = async () => {
     const bookingId = location.state?.booking;
@@ -161,12 +141,6 @@ const BookingCancellation = () => {
           <h2 className="text-lg font-semibold text-foreground mb-4">
             Passenger Details
           </h2>
-
-          {error && (
-            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
-              {error}
-            </div>
-          )}
           <div className="space-y-3">
             {passengers.map((passenger, index) => (
               <div

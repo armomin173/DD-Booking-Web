@@ -19,8 +19,7 @@ const ContactRequests = () => {
           { withCredentials: true }
         );
 
-        if (res.data.success) {
-          // 🔁 Map backend → frontend shape
+        if (res.data.success === true) {
           const formattedRequests = res.data.contacts.map((item) => ({
             id: item._id,
             name: item.name,

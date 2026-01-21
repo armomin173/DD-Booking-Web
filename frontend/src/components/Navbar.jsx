@@ -37,7 +37,7 @@ const Navbar = () => {
         setAdmin(null);
 
         sessionStorage.clear();
-        localStorage.clear();
+        sessionStorage.clear();
 
         setProfileDropdownOpen(false);
         setMobileMenuOpen(false);
@@ -50,7 +50,7 @@ const Navbar = () => {
         setUser(null);
         setRole(null);
         sessionStorage.clear();
-        localStorage.clear();
+        sessionStorage.clear();
         navigate("/");
       });
   };
