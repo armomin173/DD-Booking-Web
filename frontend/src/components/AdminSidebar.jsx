@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Bus, Route, ClipboardList, Plus, Settings,Mail,Navigation } from 'lucide-react';
+import { LayoutDashboard, Bus, Route, ClipboardList, Plus, Settings,Mail,Navigation,BarChart3 } from 'lucide-react';
 
 const AdminSidebar = () => {
   const navItems = [
@@ -12,6 +12,7 @@ const AdminSidebar = () => {
     { to: '/admin/add-route', icon: Plus, label: 'Add Route' },
     { to: '/admin/manage-routes', icon: Route, label: 'Manage Routes' },
     { to: '/admin/contact-requests', icon: Mail, label: 'Contact Requests' },
+    { to: '/admin/reports', icon: BarChart3, label: 'Reports & Analytics' },
   ];
 
   return (
