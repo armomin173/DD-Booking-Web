@@ -1754,3 +1754,172 @@ Restrictions:
 - Do NOT use UI libraries.
 - Do NOT create new modal systems.
 - Do NOT add business logic beyond UI validation and state updates.
+
+
+<---------------------- DASHBOARD CHARTS (ADMIN DASHBOARD) ------------------------------>
+
+
+Modify the existing Admin Dashboard to add an analytics charts section using Chart.js.
+
+IMPORTANT RULES:
+- Use Chart.js ONLY for charts.
+- Do NOT use any other UI libraries.
+- Keep existing KPI cards and Recent Bookings section completely unchanged.
+- Use Tailwind CSS and native JSX only.
+- Use frontend-only dummy data that can be replaced later.
+- Do NOT mention backend or APIs.
+
+Layout Changes:
+
+Add a new “Charts” section BETWEEN:
+- KPI cards section (above)
+- Recent Bookings section (below)
+
+Charts Layout:
+- Top row: 2 charts side by side
+- Bottom row: 1 full-width chart
+
+Charts to Display (fixed scope: This Week):
+
+Chart 1 (Top Left):
+- Title: “Revenue Trend (This Week)”
+- Bar or line chart
+- X-axis: Days (Mon–Sun)
+- Y-axis: Revenue
+
+Chart 2 (Top Right):
+- Title: “Bookings Trend (This Week)”
+- Bar or line chart
+- X-axis: Days (Mon–Sun)
+- Y-axis: Number of bookings
+
+Chart 3 (Bottom Full Width):
+- Title: “Revenue by Route (This Week)”
+- Bar chart
+- X-axis: Route names
+- Y-axis: Revenue
+
+Data Handling:
+- Use static dummy datasets for all charts.
+- Data must be structured so it can be replaced later.
+
+Styling:
+- Use Tailwind for layout and spacing.
+- Charts should be responsive.
+- Keep dashboard clean and consistent with existing design.
+
+Restrictions:
+- Do NOT modify existing KPI cards.
+- Do NOT modify Recent Bookings section.
+- Do NOT add filters on dashboard (scope is fixed to This Week).
+- Do NOT mention backend or APIs.
+
+<---------------------- Reports & Analytics ------------------------------>
+
+
+Generate a new Admin page called “Reports & Analytics” for the “QuickBus” system.
+
+This page must strictly follow the SAME UI patterns, card styles, and layout used in existing admin pages.
+
+IMPORTANT RULES:
+- Use Chart.js ONLY for charts.
+- Do NOT use any other UI libraries.
+- Use only native JSX elements + Tailwind CSS.
+- Use frontend-only dummy data that can be replaced later.
+- Do NOT mention backend or APIs.
+
+Layout & Navigation:
+- Include Navbar, Footer, and Admin Sidebar.
+- Sidebar item name: “Reports & Analytics”.
+- Page title at top: “Reports & Analytics”.
+
+Top Bar:
+- Add a scope dropdown with options:
+  - This Week
+  - This Month
+  - Overall
+- Add a button on the top-right:
+  - Label: “Print Report”
+
+Print Feature:
+- Clicking “Print Report” must call window.print().
+- Only the report content should be printed.
+- Hide Navbar, Sidebar, Footer, and buttons in print view.
+- Add a print header at the top:
+  - “QuickBus – Analytics Report”
+  - Show selected scope
+  - Show current date as “Generated on”.
+
+Section 1 — Report Cards (4 cards):
+Display 4 KPI cards using the same card style as dashboard:
+- Total Revenue (selected scope)
+- Total Bookings
+- Average Revenue per Booking
+- Cancellation Rate (%)
+
+Section 2 — Charts (Chart.js):
+
+Display 4 charts:
+
+Chart 1:
+- Title: “Revenue Trend”
+- X-axis: Days / Dates
+- Y-axis: Revenue
+
+Chart 2:
+- Title: “Bookings Trend”
+- X-axis: Days / Dates
+- Y-axis: Bookings count
+
+Chart 3:
+- Title: “Revenue by Route”
+- Bar chart
+- X-axis: Route names
+- Y-axis: Revenue
+
+Chart 4:
+- Title: “Revenue by Bus”
+- Bar chart
+- X-axis: Bus names
+- Y-axis: Revenue
+
+Charts Behavior:
+- All charts update visually when scope dropdown changes (UI-only with dummy data).
+- No real calculations or backend logic.
+
+Section 3 — Performance Cards (NO TABLES):
+
+Top Performing Trips (first):
+- Display as card list.
+- Each card shows:
+  - Trip Name
+  - Total Bookings
+  - Revenue
+
+Top Performing Buses (second):
+- Display as card list.
+- Each card shows:
+  - Bus Name
+  - Trips Count
+  - Revenue
+
+Data Handling:
+- Use static dummy datasets for:
+  - Report cards
+  - Charts
+  - Performance cards
+- Data must be structured so it can be replaced later.
+
+Styling & Code:
+- Use Tailwind CSS only.
+- Use semantic JSX.
+- Keep layout clean and professional.
+- Keep cards consistent with other admin pages.
+
+Restrictions:
+- Use dummy data only.
+- Do NOT mention backend or APIs.
+- Do NOT use UI component libraries.
+- Do NOT generate CSV, Excel, or PDF manually.
+- Printing must rely only on browser print (window.print()).
+
