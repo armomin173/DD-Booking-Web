@@ -174,14 +174,25 @@ const Navbar = () => {
               </Link>
             )}
             {role ? (
-              <div className="space-y-3">
-                <Link
-                  to="/my-bookings"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-slate-300 hover:white py-2"
-                >
-                  My Bookings
-                </Link>
+  <div className="space-y-3">
+    {role === "admin" ? (
+      <Link
+        to="/admin"
+        onClick={() => setMobileMenuOpen(false)}
+        className="block text-slate-300 hover:text-white py-2"
+      >
+        Dashboard
+      </Link>
+    ) : (
+      <Link
+        to="/my-bookings"
+        onClick={() => setMobileMenuOpen(false)}
+        className="block text-slate-300 hover:text-white py-2"
+      >
+        My Bookings
+      </Link>
+    )}
+
                 <Link
                   to="/profile"
                   onClick={() => setMobieMenuOpen(false)}
