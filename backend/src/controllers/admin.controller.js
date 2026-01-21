@@ -538,6 +538,89 @@ export const adminDashboard = asynchandller(async (req, res) => {
     };
   });
 
+  const now = new Date()
+  now.setDate(now.getDate() - 6)
+
+  const Tickets = await Ticket.find({createdAt:{$gte:now}})
+
+  const bookingTrend = ()=>{
+
+    const daysmap = {
+      0:'Sun',
+      1:'Mon',
+      2:'Tue',
+      3:'Wed',
+      4:'Thu',
+      5:'Fri',
+      6:'Sat'
+    }
+
+    const result = {
+      Sun:0,
+      Mon:0,
+      Tue:0,
+      Wed:0,
+      Thu:0,
+      Fri:0,
+      Sat:0
+    }
+    Tickets.forEach((ticket)=>{
+      const dayindex = new Date(ticket.createdAt).getDay()
+      const dayname = daysmap[dayindex]
+      result[dayname]++;
+    })
+    return Object.keys(result).map(day=>({
+      day,
+      count:result[day]
+    }))
+  }
+
+  const revenueTrend = ()=>{
+        const daysmap = {
+      0:'Sun',
+      1:'Mon',
+      2:'Tue',
+      3:'Wed',
+      4:'Thu',
+      5:'Fri',
+      6:'Sat'
+    }
+
+    const result = {
+      Sun:0,
+      Mon:0,
+      Tue:0,
+      Wed:0,
+      Thu:0,
+      Fri:0,
+      Sat:0
+    }
+    Tickets.forEach((ticket)=>{
+      const dayindex = new Date(ticket.createdAt).getDay()
+      const dayname = daysmap[dayindex]
+      result[dayname] += ticket.totalamount
+    })
+    return Object.keys(result).map(day=>({
+      day,
+      sum:result[day]
+    }))
+  }
+
+  const routeTrend = async()=>{
+    const allroute = {}
+    for(const ticket of Tickets){
+      const trip = await Trip.findById(ticket.trip)
+      const route = await Route.findById(trip.routeId)
+
+      const name = `${route.stops[0].name} -> ${route.stops[route.stops.length-1].name}`
+      if(!allroute[name]){
+        allroute[name] = 0
+      }
+      allroute[name] += ticket.totalamount
+    }
+    return allroute
+  }
+
   return res.status(200).json({
     success: true,
     message: "detail fetched",
@@ -550,6 +633,9 @@ export const adminDashboard = asynchandller(async (req, res) => {
     totalTrip,
     totalrevenue,
     recentTickets,
+    revenueTrend:revenueTrend(),
+    bookingTrend:bookingTrend(),
+    routeTrend:await routeTrend()
   });
 });
 

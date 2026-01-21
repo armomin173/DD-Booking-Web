@@ -40,6 +40,9 @@ import axios from "axios";
 const Dashboard = () => {
   const [dashboard, setDashboard] = useState({});
   const [recentBookings, setRecentBookings] = useState([]);
+  const [revenueTrend,setrevenueTrend] = useState([])
+  const [bookingTrend,setbookingTrend] = useState([])
+  const [routeTrend,setrouteTrend] = useState({})
 
   useEffect(() => {
     fetchDashboard();
@@ -55,11 +58,13 @@ const Dashboard = () => {
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,
         { withCredentials: true },
-      );
-      console.log(response.data);
-      
+      );      
       setDashboard(response.data);
       setRecentBookings(response.data.recentTickets);
+      setrevenueTrend(response.data?.revenueTrend)
+      setbookingTrend(response.data?.bookingTrend)
+      setrouteTrend(response.data?.routeTrend)
+      
     } catch (error) {
       console.error(error);
     }
@@ -116,14 +121,13 @@ const Dashboard = () => {
       color: "bg-teal-500",
     },
   ];
-
   // Dummy chart data - Revenue Trend (This Week)
   const revenueTrendData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    labels: revenueTrend.map(day=>day.day),
     datasets: [
       {
         label: 'Revenue (₹)',
-        data: [45000, 52000, 48000, 61000, 55000, 78000, 82000],
+        data: revenueTrend?.map((day)=>day.sum),
         backgroundColor: 'rgba(14, 165, 233, 0.7)',
         borderColor: 'rgb(14, 165, 233)',
         borderWidth: 2,
@@ -133,11 +137,11 @@ const Dashboard = () => {
 
   // Dummy chart data - Bookings Trend (This Week)
   const bookingsTrendData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    labels: bookingTrend?.map((day)=>day.day),
     datasets: [
       {
         label: 'Bookings',
-        data: [120, 145, 132, 168, 155, 210, 225],
+        data: bookingTrend?.map((day)=>day.count),
         backgroundColor: 'rgba(16, 185, 129, 0.7)',
         borderColor: 'rgb(16, 185, 129)',
         borderWidth: 2,
@@ -148,11 +152,11 @@ const Dashboard = () => {
 
   // Dummy chart data - Revenue by Route (This Week)
   const revenueByRouteData = {
-    labels: ['Dallas → Houston', 'Austin → San Antonio', 'Houston → Dallas', 'San Antonio → Austin', 'Dallas → Austin'],
+    labels: Object.keys(routeTrend),
     datasets: [
       {
         label: 'Revenue (₹)',
-        data: [125000, 98000, 115000, 87000, 96000],
+        data: Object.values(routeTrend),
         backgroundColor: [
           'rgba(14, 165, 233, 0.7)',
           'rgba(16, 185, 129, 0.7)',
