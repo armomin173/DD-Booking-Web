@@ -86,7 +86,7 @@ const ManageTrips = () => {
   const [timeInput, setTimeInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
+  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
 
   // Filters
   const [filterDay, setFilterDay] = useState("");
@@ -180,8 +180,7 @@ const ManageTrips = () => {
       );
 
       if (res?.data?.success === true) {
-        setSuccessMessage("Trip updated successfully!");
-        toast.success(res?.data?.message || "Trip updated successfully");
+        setShowSuccess(true)
         setEditingTrip(null);
         setCount(count + 1);
       } else {
@@ -220,7 +219,8 @@ const ManageTrips = () => {
       )
       .then((res) => {
         if (res.data.success === true) {
-          toast.success(`${res.data.message}`);
+          setCount(count+1)
+          setshowDeleteSuccess(true)
         } else {
           toast.error(`${res.data.message}`);
         }
@@ -234,6 +234,7 @@ const ManageTrips = () => {
       })
       .finally(() => {
         setShowConfirmModal(false);
+        setTimeout(()=>{ setshowDeleteSuccess(false)},3000)
       });
   };
 
@@ -261,7 +262,16 @@ const ManageTrips = () => {
       {showSuccess && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">{successMessage}</p>
+          <p className="text-emerald-700 font-medium">Trip updated successfully!</p>
+        </div>
+      )}
+
+      {showDeleteSuccess && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
+          <Check className="w-5 h-5 text-emerald-600" />
+          <p className="text-emerald-700 font-medium">
+            Trip delete successfully!
+          </p>
         </div>
       )}
 

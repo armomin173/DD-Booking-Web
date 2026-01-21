@@ -138,22 +138,31 @@ const AddTrip = () => {
         payload,
         { withCredentials: true },
       );
-     console.log(res);
-     
-      if(res.data.success === true) {
+      console.log(res);
+
+      if (res.data.success === true) {
         setShowSuccess(true);
-        navigate("/admin/manage-trips");
-      }else{
-        toast.error(`${res?.data?.message}` || 'Something Was Wrong!')
+        setTimeout(() => {
+          navigate("/admin/manage-trips");
+        }, 3000);
+      } else {
+        toast.error(`${res?.data?.message}` || "Something Was Wrong!");
       }
     } catch (error) {
       toast.error(
-          error?.response?.data?.message ||
-            error?.message ||
-            "Something went wrong",
-        );
-    }finally {
-       setIsSubmitting(false);
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
+    } finally {
+      setFormData({
+        routeId: "",
+        busId: "",
+        departureTime: "",
+        operatingDays: [],
+        minimumRevenue: "",
+      });
+      setIsSubmitting(false);
     }
   };
 

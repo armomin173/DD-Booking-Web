@@ -60,7 +60,7 @@ const SeatSelection = () => {
   //     delete seatTimersRef.current[seatNo];
   //   }
   // };
-  console.log(location.state);
+  
   
   const busData =  {
     id: state.bus.busId,
@@ -76,7 +76,7 @@ const SeatSelection = () => {
     totalseats:state.bus.totalseats
 
   };
-   console.log(busData.totalseats);
+  
    
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState([]);

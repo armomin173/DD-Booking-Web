@@ -23,6 +23,8 @@ const ManageBuses = () => {
   const [editForm, setEditForm] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isreload,setIsreload] = useState(false)
+  const [showSuccess, setShowSuccess] = useState(false)
+  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
 
   useEffect(() => {
     loadbuses();
@@ -72,14 +74,22 @@ const ManageBuses = () => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/${routeToDelete.id}`,
         { withCredentials: true }
       );
-      setShowDeleteModal(false);
-      toast.success(res.data.message)
+      if(res.data.success === true){
+        setShowDeleteModal(false);
+        setshowDeleteSuccess(true)
+      }else{
+        toast(`${res.data.message}`)
+      }
     } catch (err) {
       console.error("Delete failed:", err);
     } finally {
       setIsDeleting(false);
       setRouteToDelete(null)
       setIsreload(!isreload)
+      setTimeout(() => {
+        setShowSuccess(false);
+        setshowDeleteSuccess(false);
+      }, 3000);
     }
   };
 
@@ -89,8 +99,6 @@ const ManageBuses = () => {
   };
 
   const handleEdit = async (bus) => {
-    console.log(bus);
-    
     setEditingBus(bus.id);
     setEditMode("edit");
     setEditForm({
@@ -99,10 +107,6 @@ const ManageBuses = () => {
       type: bus.type,
       baseprice: bus.baseprice,
     });
-    const response = await axios.get(
-      `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
-      { withCredentials: true }
-    );
   };
 
   const handleCancel = () => {
@@ -133,17 +137,21 @@ const ManageBuses = () => {
         },
         { withCredentials: true }
       );
-      toast.success(response.data.message);
-      setIsSubmitting(false);
-      setEditingBus(null);
-      setEditMode(null);
+
+      if(response.data.success === true){
+        setShowSuccess(true)
+      }else{
+        toast.error(response?.data?.message);
+      }
     } catch (error) {
       toast.error(error.response?.data.message);
+      setShowSuccess(false)
     } finally {
       setIsSubmitting(false);
       setEditingBus(null);
       setEditMode(null);
       setIsreload(!isreload)
+      setTimeout(()=>{setShowSuccess(false)},3000)
     }
   };
 
@@ -161,6 +169,24 @@ const ManageBuses = () => {
   return (
     <div className="space-y-6">
       <Toaster />
+        {showSuccess && (
+        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
+          <Check className="w-5 h-5 text-emerald-600" />
+          <p className="text-emerald-700 font-medium">
+            Bus update successfully!
+          </p>
+        </div>
+      )}
+
+          {showDeleteSuccess && (
+        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
+          <Check className="w-5 h-5 text-emerald-600" />
+          <p className="text-emerald-700 font-medium">
+            Bus delete successfully!
+          </p>
+        </div>
+      )}
+
       <div>
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <Bus className="w-7 h-7 text-sky-600" />
@@ -256,7 +282,7 @@ const ManageBuses = () => {
                     Amenities
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {amenitiesList.map((amenity) => (
+                    {bus.amenties.map((amenity) => (
                       <label
                         key={amenity}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed text-sm"
@@ -332,7 +358,7 @@ const ManageBuses = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 mb-4">
-                  {amenitiesList.map((amenity) => (
+                  {bus.amenties.map((amenity) => (
                     <span
                       key={amenity}
                       className="flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs"

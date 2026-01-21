@@ -63,8 +63,8 @@ const capitalizeFirstLetter= (string) => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeToDelete.id}`,
         { withCredentials: true }
       );
-      if(res.data.success)toast.success(res.data.message);
-      else toast.error(res.data.message);
+      if(res.data.success === true){setShowSuccess(true);}
+      else{toast.error(res.data.message);}
     } catch (error) {
       console.error(error)
     } finally {
@@ -72,7 +72,6 @@ const capitalizeFirstLetter= (string) => {
       setIsDeleting(false);
       setShowDeleteModal(false);
       setRouteToDelete(null);
-      setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     }
   };
