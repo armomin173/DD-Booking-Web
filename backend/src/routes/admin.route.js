@@ -16,10 +16,10 @@ import {
   updateRoute,
   getAllContactRequests,
   markContactAsRead,
+  getReport,
 } from "../controllers/admin.controller.js";
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import { verifyRole } from "../middlewares/verifyRole.js";
-
 
 const adminrouter = Router();
 
@@ -31,6 +31,10 @@ adminrouter
 adminrouter
   .route("/dashboard/home")
   .get(verifyAuth, verifyRole(["admin"]), adminDashboard);
+
+adminrouter
+  .route("/dashboard/report")
+  .get(verifyAuth, verifyRole(["admin"]), getReport);
 
 // route part
 adminrouter
@@ -73,8 +77,7 @@ adminrouter.patch(
   "/util/contact-us/:id/read",
   verifyAuth,
   verifyRole(["admin"]),
-  markContactAsRead
+  markContactAsRead,
 );
-
 
 export default adminrouter;
