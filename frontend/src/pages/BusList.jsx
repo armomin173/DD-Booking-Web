@@ -9,10 +9,14 @@ import {
   Wind,
   Zap,
   Calendar,
+  Search,
+  X,
+  ArrowRight,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import CityAutocomplete from "../components/CityAutocomplete";
 
 const BusList = () => {
   const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -31,33 +35,62 @@ const BusList = () => {
     return string.charAt(0).toUpperCase() + string.slice(1);
   };
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = localStorage.getItem("role");
   const [bus, setbus] = useState([]);
+  const [popularCities, setpopularCities] = useState([]);
 
   const source = searchParams.get("source") || "";
   const destination = searchParams.get("destination") || "";
   const date = searchParams.get("date") || "";
+
+  const [showModifySearch, setShowModifySearch] = useState(false);
+  const [modifyForm, setModifyForm] = useState({
+    source: source,
+    destination: destination,
+    travelDate: date,
+  });
+  const [modifyErrors, setModifyErrors] = useState({});
+  const [isSearching, setIsSearching] = useState(false);
+
   useEffect(() => {
-    const getBus = async () => {
-      try {
-        const from = source;
-        const to = destination;
-
-        const res = await axios.post(
-          `${import.meta.env.VITE_BASE_URI}/api/user/search`,
-          { from, to, traveldate: date },
-        );
-
-        setbus(res.data.buses);
-      } catch (err) {
-        console.error(err);
-        toast.error(err.response?.data?.message || "Failed to fetch bus data");
-      }
-    };
-    getBus();
+    fetchStops();
   }, []);
+
+  const fetchStops = async () => {
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/stops`,
+        { withCredentials: true },
+      );
+      if (response.data.success === true) {
+        setpopularCities(response.data.allstops);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+  if (!source || !destination || !date) return;
+
+  const getBus = async () => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/user/search`,
+        { from: source, to: destination, traveldate: date }
+      );
+
+      setbus(res.data.buses);
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response?.data?.message || "Failed to fetch bus data");
+    }
+  };
+
+  getBus();
+}, [source, destination, date]);   
 
   const handleSeatNavigation = (busId, bus) => {
     if (role == "user") {
@@ -69,6 +102,74 @@ const BusList = () => {
     }
   };
 
+  const handleModifyInputChange = (e) => {
+    const { name, value } = e.target;
+    setModifyForm((prev) => ({ ...prev, [name]: value }));
+    if (modifyErrors[name]) {
+      setModifyErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validateModifyForm = () => {
+    const newErrors = {};
+    if (!modifyForm.source.trim()) {
+      newErrors.source = "Please enter a source city";
+    }
+    if (!modifyForm.destination.trim()) {
+      newErrors.destination = "Please enter a destination city";
+    }
+    if (!modifyForm.travelDate) {
+      newErrors.travelDate = "Please select a travel date";
+    }
+    if (
+      modifyForm.source.trim() &&
+      modifyForm.destination.trim() &&
+      modifyForm.source.trim().toLowerCase() ===
+      modifyForm.destination.trim().toLowerCase()
+    ) {
+      newErrors.destination = "Destination must be different from source";
+    }
+    setModifyErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleModifySearch = async (e) => {
+    e.preventDefault();
+    if (!validateModifyForm()) return;
+
+    setIsSearching(true);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    setIsSearching(false);
+
+    const newParams = new URLSearchParams({
+      source: modifyForm.source,
+      destination: modifyForm.destination,
+      date: modifyForm.travelDate,
+    });
+    setSearchParams(newParams);
+    setShowModifySearch(false);
+  };
+
+  const handleCancelModify = () => {
+    setModifyForm({
+      source: source,
+      destination: destination,
+      travelDate: date,
+    });
+    setModifyErrors({});
+    setShowModifySearch(false);
+  };
+
+  const openModifySearch = () => {
+    setModifyForm({
+      source: source,
+      destination: destination,
+      travelDate: date,
+    });
+    setModifyErrors({});
+    setShowModifySearch(true);
+  };
+  const today = new Date().toISOString().split("T")[0];
 
   if (!source || !destination || !date) {
     return (
@@ -119,17 +220,146 @@ const BusList = () => {
         </div>
       </div>
 
+
+      {/* Modify Search Form */}
+      <div
+        className={`transition-all duration-300 ease-in-out ${showModifySearch
+            ? "max-h-[500px] opacity-100 pointer-events-auto"
+            : "max-h-0 opacity-0 pointer-events-none"
+          }`}
+      >
+        <div className="container mx-auto px-4 py-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-card rounded-2xl shadow-search p-6">
+              <form onSubmit={handleModifySearch}>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                  {/* Source */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="modify-source"
+                      className="block text-sm font-medium text-foreground"
+                    >
+                      From
+                    </label>
+                    <CityAutocomplete
+                      id="modify-source"
+                      name="source"
+                      value={modifyForm.source}
+                      onChange={handleModifyInputChange}
+                      placeholder="Enter source city"
+                      cities={popularCities}
+                      hasError={!!modifyErrors.source}
+                    />
+                    {modifyErrors.source && (
+                      <p className="text-sm text-destructive">
+                        {modifyErrors.source}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Destination */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="modify-destination"
+                      className="block text-sm font-medium text-foreground"
+                    >
+                      To
+                    </label>
+                    <CityAutocomplete
+                      id="modify-destination"
+                      name="destination"
+                      value={modifyForm.destination}
+                      onChange={handleModifyInputChange}
+                      placeholder="Enter destination city"
+                      cities={popularCities}
+                      hasError={!!modifyErrors.destination}
+                    />
+                    {modifyErrors.destination && (
+                      <p className="text-sm text-destructive">
+                        {modifyErrors.destination}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Date */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="modify-date"
+                      className="block text-sm font-medium text-foreground"
+                    >
+                      Travel Date
+                    </label>
+                    <div className="relative">
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <input
+                        type="date"
+                        id="modify-date"
+                        name="travelDate"
+                        value={modifyForm.travelDate}
+                        onChange={handleModifyInputChange}
+                        min={today}
+                        className={`w-full pl-10 pr-4 py-3 rounded-xl border ${modifyErrors.travelDate
+                            ? "border-red-500"
+                            : "border-gray-200"
+                          } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                      />
+                    </div>
+                    {modifyErrors.travelDate && (
+                      <p className="text-sm text-destructive">
+                        {modifyErrors.travelDate}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Buttons */}
+                <div className="mt-6 flex justify-center gap-4">
+                  <button
+                    type="button"
+                    onClick={handleCancelModify}
+                    className="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground px-6 py-3 rounded-xl font-medium transition-all"
+                  >
+                    <X className="h-5 w-5" />
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSearching}
+                    className="inline-flex items-center justify-center gap-2 bg-accent orange-button-properties text-white px-8 py-3 rounded-xl font-semibold shadow-button transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    {isSearching ? (
+                      <>
+                        <div className="h-5 w-5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
+                        Searching...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="h-5 w-5" />
+                        Search Buses
+                        <ArrowRight className="h-5 w-5" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-xl font-bold text-foreground">
             {bus.length} Buses Found
           </h1>
-          <button
-            onClick={() => navigate("/")}
-            className="text-primary hover:text-primary/80 font-medium text-sm transition-colors text-blue-600"
-          >
-            Modify Search
-          </button>
+          {!showModifySearch && (
+            <button
+              onClick={openModifySearch}
+              className="text-primary hover:text-primary/80 font-medium text-sm transition-colors"
+            >
+              Modify Search
+            </button>
+          )}
         </div>
 
         {/* Bus Cards */}
@@ -274,8 +504,8 @@ const BusList = () => {
               No buses available for this route on your selected date.
             </span>
             <br />
-            Try changing the travel date or explore nearby routes we’ll help
-            you find the best option!
+            Try changing the travel date or explore nearby routes we’ll help you
+            find the best option!
           </p>
         </div>
       )}
