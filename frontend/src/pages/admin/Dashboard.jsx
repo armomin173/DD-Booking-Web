@@ -6,6 +6,8 @@ import {
   XCircle,
   IndianRupee,
   Loader2,
+  UserRoundCheck,
+  Navigation
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -17,6 +19,11 @@ const Dashboard = () => {
   useEffect(() => {
     fetchDashboard();
   }, []);
+
+  const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
 
   const fetchDashboard = async () => {
     try {
@@ -45,6 +52,19 @@ const Dashboard = () => {
       value: dashboard.totalRoutes,
       icon: Route,
       color: "bg-emerald-500",
+    },
+    
+    {
+      label: "Total Customers",
+      value: (dashboard.totalCustomer),
+      icon: UserRoundCheck,
+      color: "bg-pink-500",
+    },
+    {
+      label: "Total Trips",
+      value: dashboard.totalTrip,
+      icon: Navigation,
+      color: "bg-cyan-500",
     },
     {
       label: "Total Bookings",
@@ -91,7 +111,7 @@ const Dashboard = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryData.map((item, index) => (
           <div
             key={index}
@@ -154,12 +174,12 @@ const Dashboard = () => {
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        booking.status === "current"
+                        booking.status === "booked"
                           ? "bg-emerald-100 text-emerald-700"
                           : "bg-rose-100 text-rose-700"
                       }`}
                     >
-                      {booking.status}
+                      {capitalizeFirstLetter(booking.status)}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-600">

@@ -17,6 +17,10 @@ const ViewBookings = () => {
     fetchBookings();
   }, []);
 
+  const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
   const fetchBookings = async () => {
     try {
       const response = await axios.get(
@@ -158,12 +162,12 @@ const ViewBookings = () => {
                   {/* Status */}
                   <span
                     className={`inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium ${
-                      booking.status === "Booked"
+                      booking.status === "booked"
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-rose-100 text-rose-700"
                     }`}
                   >
-                    {booking.status}
+                    {capitalizeFirstLetter(booking.status)}
                   </span>
 
                   {/* User */}

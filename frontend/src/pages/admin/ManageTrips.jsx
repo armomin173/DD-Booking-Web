@@ -1,51 +1,73 @@
-import { useEffect, useState } from 'react';
-import { Route as RouteIcon, Pencil, X, Check, Trash2, Ban, Clock, Calendar, Loader2 } from 'lucide-react';
-import toast,{Toaster} from 'react-hot-toast';
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import {
+  Route as RouteIcon,
+  Pencil,
+  X,
+  Check,
+  Trash2,
+  Ban,
+  Clock,
+  Calendar,
+  Loader2,
+} from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
+import axios from "axios";
 
 const convertTo12Hour = (time24) => {
-  if (!time24) return '';
-  const [hours, minutes] = time24.split(':').map(Number);
-  const period = hours >= 12 ? 'PM' : 'AM';
+  if (!time24) return "";
+  const [hours, minutes] = time24.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
   let hours12 = hours % 12;
   if (hours12 === 0) hours12 = 12;
-  return `${hours12}:${minutes.toString().padStart(2, '0')} ${period}`;
+  return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
 };
 
 const convertTo24Hour = (time12) => {
-  if (!time12) return '';
+  if (!time12) return "";
   const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return time12;
   let [, hours, minutes, period] = match;
   hours = parseInt(hours, 10);
-  if (period.toUpperCase() === 'PM' && hours !== 12) hours += 12;
-  if (period.toUpperCase() === 'AM' && hours === 12) hours = 0;
-  return `${hours.toString().padStart(2, '0')}:${minutes}`;
+  if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+  if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+  return `${hours.toString().padStart(2, "0")}:${minutes}`;
 };
 
 const DAYS_OF_WEEK = [
-  { index: 0, short: 'Sun' }, { index: 1, short: 'Mon' }, { index: 2, short: 'Tue' },
-  { index: 3, short: 'Wed' }, { index: 4, short: 'Thu' }, { index: 5, short: 'Fri' }, { index: 6, short: 'Sat' },
+  { index: 0, short: "Sun" },
+  { index: 1, short: "Mon" },
+  { index: 2, short: "Tue" },
+  { index: 3, short: "Wed" },
+  { index: 4, short: "Thu" },
+  { index: 5, short: "Fri" },
+  { index: 6, short: "Sat" },
 ];
 
 const ManageTrips = () => {
+  const [allbuses, setallBuses] = useState([]);
+  const [alltrips, setalltrips] = useState([]);
+  const [count, setCount] = useState(0);
 
-  const [allbuses, setallBuses] = useState([])
-  const [alltrips, setalltrips] = useState([])
   useEffect(() => {
-      getBus()
-  }, [])
-  
-   const getBus = async () => {
+    getBus();
+  }, [count]);
+  useEffect(() => {
+    getBus();
+  }, []);
+
+  const getBus = async () => {
     try {
       const resbus = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
         { withCredentials: true },
       );
-      const restrip = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/trip/get`,{withCredentials:true})
-      console.log(restrip.data.trip);
-      setalltrips(restrip.data.trip)
-      
+      const restrip = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
+        { withCredentials: true },
+      );
+
+      setalltrips(restrip.data.trip);
+
       setallBuses(resbus.data.busInfo);
     } catch (error) {
       toast.error(`${error.message}`);
@@ -54,43 +76,48 @@ const ManageTrips = () => {
 
   const buses = allbuses.map((bus) => ({
     id: bus.id,
-    name: bus.name, 
+    name: bus.name,
     number: bus.busnumber,
   }));
 
   // const [trips, setTrips] = useState(initialTrips);
   const [editingTrip, setEditingTrip] = useState(null);
   const [editForm, setEditForm] = useState({});
-  const [timeInput, setTimeInput] = useState('');
+  const [timeInput, setTimeInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
-  
+  const [successMessage, setSuccessMessage] = useState("");
+
   // Filters
-  const [filterDay, setFilterDay] = useState('');
-  const [filterRoute, setFilterRoute] = useState('');
-  const [filterBus, setFilterBus] = useState('');
-  
+  const [filterDay, setFilterDay] = useState("");
+  const [filterRoute, setFilterRoute] = useState("");
+  const [filterBus, setFilterBus] = useState("");
+
   // Confirmation modal
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTripId, setConfirmTripId] = useState(null);
 
-  const formatOperatingDays = (days) => days.sort((a, b) => a - b).map((d) => DAYS_OF_WEEK[d]?.short).join(', ');
-  
-  const uniqueRoutes = [...new Set(alltrips.map(t => t.tripname))];
+  const formatOperatingDays = (days) =>
+    days
+      .sort((a, b) => a - b)
+      .map((d) => DAYS_OF_WEEK[d]?.short)
+      .join(", ");
+
+  const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
+  console.log(filterBus);
 
   // Filter trips
-  const filteredTrips = alltrips.filter(trip => {
-    if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
-    if (filterRoute && trip.tripname !== filterRoute) return false;
-    if (filterBus && trip.busId !== parseInt(filterBus)) return false;
-    return true;
-  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const filteredTrips = alltrips
+    .filter((trip) => {
+      if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
+      if (filterRoute && trip.tripname !== filterRoute) return false;
+      if (filterBus && trip.busname !== filterBus) return false;
+      return true;
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const handleEdit = (trip) => {
-    console.log(trip.tripId);
-    
     setEditingTrip(trip.tripId);
 
     setEditForm({
@@ -105,7 +132,7 @@ const ManageTrips = () => {
   const handleCancel = () => {
     setEditingTrip(null);
     setEditForm({});
-    setTimeInput('');
+    setTimeInput("");
   };
 
   const handleFormChange = (e) => {
@@ -115,7 +142,10 @@ const ManageTrips = () => {
 
   const handleTimeChange = (e) => {
     setTimeInput(e.target.value);
-    setEditForm((prev) => ({ ...prev, departureTime: convertTo12Hour(e.target.value) }));
+    setEditForm((prev) => ({
+      ...prev,
+      departureTime: convertTo12Hour(e.target.value),
+    }));
   };
 
   const handleDayToggle = (dayIndex) => {
@@ -127,32 +157,47 @@ const ManageTrips = () => {
     }));
   };
 
-  const handleSave = async () => {
+  const handleSave = async (trip) => {
     if (editForm.operatingDays.length === 0) return;
-    if (!editForm.minimumRevenue || parseFloat(editForm.minimumRevenue) <= 0) return;
-    
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    const selectedBus = buses.find(b => b.id === parseInt(editForm.busId));
-    setTrips((prev) => prev.map((trip) =>
-      trip.tripId === editingTrip
-        ? {
-            ...trip,
-            busId: parseInt(editForm.busId),
-            busname: selectedBus?.name || trip.busname,
-            departureTime: editForm.departureTime,
-            days: editForm.operatingDays,
-            minimumRevenue: parseFloat(editForm.minimumRevenue),
-          }
-        : trip
-    ));
-    
-    setIsSubmitting(false);
-    setEditingTrip(null);
-    setSuccessMessage('Trip updated successfully!');
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+    if (!editForm.minimumRevenue || parseFloat(editForm.minimumRevenue) <= 0)
+      return;
+
+    const payload = {
+      routeId: trip.routeId,
+      tripId: editingTrip,
+      busId: editForm.busId,
+      departureTime: editForm.departureTime,
+      minimumRevenue: editForm.minimumRevenue,
+      days: editForm.operatingDays,
+    };
+    try {
+      setIsSubmitting(true);
+
+      const res = await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/update`,
+        payload,
+        { withCredentials: true },
+      );
+
+      if (res?.data?.success === true) {
+        setSuccessMessage("Trip updated successfully!");
+        toast.success(res?.data?.message || "Trip updated successfully");
+        setEditingTrip(null);
+        setCount(count + 1);
+      } else {
+        toast.error(res?.data?.message || "Failed to update trip");
+      }
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
+    } finally {
+      setIsSubmitting(false);
+      setEditingTrip(null);
+      setIsSubmitting(false);
+    }
   };
 
   const openConfirmModal = (action, tripId) => {
@@ -168,21 +213,31 @@ const ManageTrips = () => {
   };
 
   const handleConfirmAction = async () => {
-    if (confirmAction === 'cancel') {
-      setTrips((prev) => prev.map((trip) =>
-        trip.tripId === confirmTripId ? { ...trip, status: 'cancelled' } : trip
-      ));
-      setSuccessMessage('Trip cancelled successfully!');
-    } else if (confirmAction === 'delete') {
-      setTrips((prev) => prev.filter((trip) => trip.tripId !== confirmTripId));
-      setSuccessMessage('Trip deleted successfully!');
-    }
-    closeConfirmModal();
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+    await axios
+      .delete(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/delete/${confirmTripId}`,
+        { withCredentials: true },
+      )
+      .then((res) => {
+        if (res.data.success === true) {
+          toast.success(`${res.data.message}`);
+        } else {
+          toast.error(`${res.data.message}`);
+        }
+      })
+      .catch((error) => {
+        toast.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong",
+        );
+      })
+      .finally(() => {
+        setShowConfirmModal(false);
+      });
   };
 
-    if (alltrips.length === 0) {
+  if (alltrips.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -192,13 +247,15 @@ const ManageTrips = () => {
   }
   return (
     <div className="space-y-6">
-      <Toaster/>
+      <Toaster />
       <div>
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <RouteIcon className="w-7 h-7 text-sky-600" />
           Manage Trips
         </h1>
-        <p className="text-slate-600 mt-1">View and manage all scheduled trips.</p>
+        <p className="text-slate-600 mt-1">
+          View and manage all scheduled trips.
+        </p>
       </div>
 
       {showSuccess && (
@@ -212,7 +269,9 @@ const ManageTrips = () => {
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Filter by Day</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Filter by Day
+            </label>
             <select
               value={filterDay}
               onChange={(e) => setFilterDay(e.target.value)}
@@ -220,12 +279,16 @@ const ManageTrips = () => {
             >
               <option value="">All Days</option>
               {DAYS_OF_WEEK.map((day) => (
-                <option key={day.index} value={day.index}>{day.short}</option>
+                <option key={day.index} value={day.index}>
+                  {day.short}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Filter by Route</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Filter by Route
+            </label>
             <select
               value={filterRoute}
               onChange={(e) => setFilterRoute(e.target.value)}
@@ -233,12 +296,16 @@ const ManageTrips = () => {
             >
               <option value="">All Routes</option>
               {uniqueRoutes.map((route) => (
-                <option key={route} value={route}>{route}</option>
+                <option key={route} value={route}>
+                  {route}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Filter by Bus</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Filter by Bus
+            </label>
             <select
               value={filterBus}
               onChange={(e) => setFilterBus(e.target.value)}
@@ -246,7 +313,9 @@ const ManageTrips = () => {
             >
               <option value="">All Buses</option>
               {buses.map((bus) => (
-                <option key={bus.id} value={bus.id}>{bus.name}</option>
+                <option key={bus.id} value={bus.name}>
+                  {bus.name}
+                </option>
               ))}
             </select>
           </div>
@@ -259,25 +328,35 @@ const ManageTrips = () => {
           <div
             key={trip.tripId}
             className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
-              trip.status === 'cancelled' ? 'border-rose-200 opacity-75' : 'border-slate-100'
+              trip.status === "cancelled"
+                ? "border-rose-200 opacity-75"
+                : "border-slate-100"
             }`}
           >
             {editingTrip === trip.tripId ? (
               // Edit Form (Inline Expanded)
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-slate-800">Edit Trip</h3>
-                  <button onClick={handleCancel} className="text-slate-400 hover:text-slate-600">
+                  <h3 className="text-lg font-semibold text-slate-800">
+                    Edit Trip
+                  </h3>
+                  <button
+                    onClick={handleCancel}
+                    className="text-slate-400 hover:text-slate-600"
+                  >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Trip Name (Read-only) */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Trip Name</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Trip Name
+                  </label>
                   <input
                     type="text"
                     value={trip.tripname}
+                    onChange={() => {}}
                     disabled
                     className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
                   />
@@ -285,22 +364,28 @@ const ManageTrips = () => {
 
                 {/* Bus Selection */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Bus</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Bus
+                  </label>
                   <select
                     name="busId"
-                    value={editForm.busId}
+                    value={trip.busId}
                     onChange={handleFormChange}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
                   >
                     {buses.map((bus) => (
-                      <option key={bus.id} value={bus.id}>{bus.name} ({bus.number})</option>
+                      <option key={bus.id} value={bus.id}>
+                        {bus.name} ({bus.number})
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 {/* Departure Time */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Departure Time</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Departure Time
+                  </label>
                   <input
                     type="time"
                     value={timeInput}
@@ -308,13 +393,17 @@ const ManageTrips = () => {
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
                   />
                   {editForm.departureTime && (
-                    <p className="mt-1 text-xs text-slate-400">{editForm.departureTime}</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {editForm.departureTime}
+                    </p>
                   )}
                 </div>
 
                 {/* Arrival Time (Read-only) */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Arrival Time</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Reaches At
+                  </label>
                   <input
                     type="text"
                     value={trip.arrivalTime}
@@ -325,7 +414,9 @@ const ManageTrips = () => {
 
                 {/* Operating Days */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-2">Operating Days</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-2">
+                    Operating Days
+                  </label>
                   <div className="flex flex-wrap gap-2">
                     {DAYS_OF_WEEK.map((day) => (
                       <button
@@ -334,8 +425,8 @@ const ManageTrips = () => {
                         onClick={() => handleDayToggle(day.index)}
                         className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                           editForm.operatingDays.includes(day.index)
-                            ? 'bg-sky-600 border-sky-600 text-white'
-                            : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'
+                            ? "bg-sky-600 border-sky-600 text-white"
+                            : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
                         }`}
                       >
                         {day.short}
@@ -343,13 +434,17 @@ const ManageTrips = () => {
                     ))}
                   </div>
                   {editForm.operatingDays.length === 0 && (
-                    <p className="mt-1 text-xs text-rose-600">At least one day required</p>
+                    <p className="mt-1 text-xs text-rose-600">
+                      At least one day required
+                    </p>
                   )}
                 </div>
 
                 {/* Minimum Revenue */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Minimum Revenue (₹)</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Minimum Revenue (₹)
+                  </label>
                   <input
                     type="number"
                     name="minimumRevenue"
@@ -363,8 +458,12 @@ const ManageTrips = () => {
                 {/* Actions */}
                 <div className="flex gap-3 pt-2">
                   <button
-                    onClick={handleSave}
-                    disabled={isSubmitting || editForm.operatingDays.length === 0}
+                    onClick={() => {
+                      handleSave(trip);
+                    }}
+                    disabled={
+                      isSubmitting || editForm.operatingDays.length === 0
+                    }
                     className="flex-1 py-2 bg-sky-600 text-white font-medium rounded-lg hover:bg-sky-700 disabled:bg-sky-400 transition-colors flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
@@ -387,10 +486,12 @@ const ManageTrips = () => {
               <div className="p-6">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-800">{trip.tripname}</h3>
+                    <h3 className="text-lg font-semibold text-slate-800">
+                      {trip.tripname}
+                    </h3>
                     <p className="text-sm text-slate-500">{trip.busname}</p>
                   </div>
-                  {trip.status === 'cancelled' && (
+                  {trip.status === "cancelled" && (
                     <span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700">
                       Cancelled
                     </span>
@@ -402,14 +503,18 @@ const ManageTrips = () => {
                     <Clock className="w-4 h-4 text-sky-600" />
                     <div>
                       <p className="text-xs text-slate-500">Departure</p>
-                      <p className="text-sm font-medium text-slate-700">{trip.departureTime}</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {trip.departureTime}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-emerald-600" />
                     <div>
-                      <p className="text-xs text-slate-500">Arrival</p>
-                      <p className="text-sm font-medium text-slate-700">{trip.arrivalTime}</p>
+                      <p className="text-xs text-slate-500">Reaches At</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {trip.arrivalTime}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -420,46 +525,50 @@ const ManageTrips = () => {
                     <p className="text-xs text-slate-500">Operating Days</p>
                   </div>
                   <div className="flex flex-wrap gap-1">
-                    {trip.days.sort((a, b) => a - b).map((dayIndex) => (
-                      <span
-                        key={dayIndex}
-                        className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
-                      >
-                        {DAYS_OF_WEEK[dayIndex]?.short}
-                      </span>
-                    ))}
+                    {trip.days
+                      .sort((a, b) => a - b)
+                      .map((dayIndex) => (
+                        <span
+                          key={dayIndex}
+                          className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
+                        >
+                          {DAYS_OF_WEEK[dayIndex]?.short}
+                        </span>
+                      ))}
                   </div>
                 </div>
 
                 <div className="mb-4">
                   <p className="text-xs text-slate-500">Minimum Revenue</p>
-                  <p className="text-sm font-semibold text-slate-700">₹{trip.minimumRevenue.toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-slate-700">
+                    ₹{trip.minimumRevenue.toLocaleString()}
+                  </p>
                 </div>
 
                 {/* Action Buttons */}
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleEdit(trip)}
-                    disabled={trip.status === 'cancelled'}
+                    disabled={trip.status === "cancelled"}
                     className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Pencil className="w-4 h-4" />
                     Edit
                   </button>
                   <button
-                    onClick={() => openConfirmModal('cancel', trip.tripId)}
-                    disabled={trip.status === 'cancelled'}
-                    className="flex-1 py-2 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => openConfirmModal("delete", trip.tripId)}
+                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Ban className="w-4 h-4" />
-                    Cancel
+                    Delete
                   </button>
-                  <button
-                    onClick={() => openConfirmModal('delete', trip.tripId)}
-                    className="py-2 px-3 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center"
+                  {/* <button
+                    onClick={() => openConfirmModal('cancel', trip.tripId)}
+                    disabled={trip.status === 'cancelled'}
+                    className="py-2 px-3 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </button> */}
                 </div>
               </div>
             )}
@@ -470,7 +579,9 @@ const ManageTrips = () => {
       {filteredTrips.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
           <RouteIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">No trips found matching your filters.</p>
+          <p className="text-slate-500">
+            No trips found matching your filters.
+          </p>
         </div>
       )}
 
@@ -479,23 +590,23 @@ const ManageTrips = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full mx-4">
             <h3 className="text-lg font-semibold text-slate-800 mb-2">
-              {confirmAction === 'cancel' ? 'Cancel Trip?' : 'Delete Trip?'}
+              {confirmAction === "cancel" ? "Cancel Trip?" : "Delete Trip?"}
             </h3>
             <p className="text-slate-600 text-sm mb-6">
-              {confirmAction === 'cancel'
-                ? 'This trip will be marked as cancelled. This action can affect scheduled bookings.'
-                : 'This trip will be permanently deleted. This action cannot be undone.'}
+              {confirmAction === "cancel"
+                ? "This trip will be marked as cancelled. This action can affect scheduled bookings."
+                : "This trip will be permanently deleted. This action cannot be undone."}
             </p>
             <div className="flex gap-3">
               <button
                 onClick={handleConfirmAction}
                 className={`flex-1 py-2 font-medium rounded-lg transition-colors ${
-                  confirmAction === 'delete'
-                    ? 'bg-rose-600 text-white hover:bg-rose-700'
-                    : 'bg-amber-600 text-white hover:bg-amber-700'
+                  confirmAction === "delete"
+                    ? "bg-rose-600 text-white hover:bg-rose-700"
+                    : "bg-amber-600 text-white hover:bg-amber-700"
                 }`}
               >
-                {confirmAction === 'cancel' ? 'Yes, Cancel' : 'Yes, Delete'}
+                {confirmAction === "cancel" ? "Yes, Cancel" : "Yes, Delete"}
               </button>
               <button
                 onClick={closeConfirmModal}

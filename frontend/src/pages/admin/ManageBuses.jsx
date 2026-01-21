@@ -8,7 +8,6 @@ import {
   Wifi,
   Wind,
   BatteryCharging,
-  RefreshCw,
   Trash2,
   Loader2,
 } from "lucide-react";
@@ -28,7 +27,10 @@ const ManageBuses = () => {
   useEffect(() => {
     loadbuses();
   }, [isreload]);
-
+ const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
   const loadbuses = async () => {
     try {
       const response = await axios.get(
@@ -312,7 +314,7 @@ const ManageBuses = () => {
                         : "bg-violet-100 text-violet-700"
                     }`}
                   >
-                    {bus.type}
+                    {capitalizeFirstLetter(bus.type)}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-4">

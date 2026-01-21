@@ -14,6 +14,11 @@ const ManageRoutes = () => {
     getRoutes()
   }, [isreload]);
 
+const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
   const getRoutes = async ()=>{
     try {
       await axios
@@ -136,7 +141,7 @@ const ManageRoutes = () => {
                   key={index}
                   className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium"
                 >
-                  {stop}
+                  {capitalizeFirstLetter(stop)}
                 </span>
               ))}
             </div>

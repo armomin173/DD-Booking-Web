@@ -26,6 +26,11 @@ const BusList = () => {
       .join(", ");
   };
 
+  const capitalizeFirstLetter= (string) => {
+  // Return the first character in uppercase, concatenated with the rest of the string
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = localStorage.getItem("role");
@@ -63,7 +68,8 @@ const BusList = () => {
       navigate("/login", { state: { busId, source, destination, date, bus } });
     }
   };
-
+  console.log(bus);
+  
   if (!source || !destination || !date) {
     return (
       <div className="container mx-auto px-4 py-16">
@@ -144,7 +150,7 @@ const BusList = () => {
                             {bus.busname}
                           </h3>
                           <p className="text-sm text-muted-foreground">
-                            {bus.type}
+                            {capitalizeFirstLetter(bus.type)}
                           </p>
                         </div>
                         <div className="flex items-center gap-1 bg-[#dcfce7] text-green-700 px-2 py-1 rounded-md text-sm font-medium">
@@ -160,13 +166,13 @@ const BusList = () => {
                           {bus.fromtime}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {source}
+                          {capitalizeFirstLetter(source)}
                         </p>
                       </div>
                       <div className="flex flex-col items-center">
                         <div className="flex items-center gap-1 text-muted-foreground text-xs">
                           <Clock className="h-3 w-3" />
-                          {bus.totaltime} 00m
+                          {bus.totaltime.hour}h {bus.totaltime.minute}m
                         </div>
                         <div className="w-20 mt-1.5 h-px bg-border relative bg-black">
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-primary rounded-full bg-blue-600" />
@@ -177,7 +183,7 @@ const BusList = () => {
                           {bus.totime}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {destination}
+                          {capitalizeFirstLetter(destination)}
                         </p>
                       </div>
                     </div>
