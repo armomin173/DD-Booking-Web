@@ -68,7 +68,7 @@ const BusList = () => {
       navigate("/login", { state: { busId, source, destination, date, bus } });
     }
   };
-  console.log(bus);
+
 
   if (!source || !destination || !date) {
     return (

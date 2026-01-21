@@ -105,8 +105,6 @@ const ManageTrips = () => {
       .join(", ");
 
   const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
-  console.log(filterBus);
-
   // Filter trips
   const filteredTrips = alltrips
     .filter((trip) => {

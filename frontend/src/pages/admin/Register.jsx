@@ -165,7 +165,7 @@ const Register = () => {
             )}
           </div>
 
-          {/* PASSWORD */}
+            {/* PASSWORD */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-800">
               Password
@@ -174,6 +174,7 @@ const Register = () => {
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? "text" : "password"}
+                placeholder="******"
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
@@ -199,22 +200,23 @@ const Register = () => {
             <label className="block text-sm font-medium text-gray-800">
               Confirm Password
             </label>
-            <input
-              type={showPassword ? "text" : "password"}
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
-              className={`w-full pl-4 py-3 rounded-xl border ${
-                errors.confirmPassword ? "border-red-500" : "border-gray-200"
-              } bg-gray-50`}
-            />
-            {errors.confirmPassword && (
-              <p className="text-sm text-red-500">
-                {errors.confirmPassword}
-              </p>
-            )}
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="******"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleInputChange}
+                className={`w-full pl-10 pr-12 py-3 rounded-xl border ${
+                  errors.password ? "border-red-500" : "border-gray-200"
+                } bg-gray-50`}
+              />
+              {errors.confirmPassword && (
+                <p className="text-sm text-red-500">{errors.confirmPassword}</p>
+              )}
+            </div>
           </div>
-
           <button
             type="submit"
             disabled={loading}

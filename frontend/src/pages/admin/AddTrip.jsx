@@ -138,8 +138,6 @@ const AddTrip = () => {
         payload,
         { withCredentials: true },
       );
-      console.log(res);
-
       if (res.data.success === true) {
         setShowSuccess(true);
         setTimeout(() => {

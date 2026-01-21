@@ -21,6 +21,8 @@ const BookingCancellation = () => {
         `${import.meta.env.VITE_BASE_URI}/api/ticket/user/${location.state?.booking}`,
         { withCredentials: true }
       );
+      console.log(response.data);
+      
       setBooking(response.data.ticket);
       setPassengers(response.data.ticket.passengersInfo)
     } catch (error) {
@@ -55,7 +57,6 @@ const BookingCancellation = () => {
   const handleConfirmCancellation = async () => {
   const bookingId =
     location.state?.booking 
-
   if (!bookingId) {
     toast.error("Invalid booking. Please try again.");
     return;
@@ -70,7 +71,7 @@ const BookingCancellation = () => {
       { withCredentials: true }
     );
 
-    if (response.data?.success) {
+    if (response.data.success === true) {
       toast.success("Booking cancelled successfully");
 
       navigate("/booking-confirmation", {
@@ -92,6 +93,12 @@ const BookingCancellation = () => {
 
   
   const refundAmount = selectedSeats.length * (booking.totalamount || 450);
+
+  function capitalizeFirstLetter(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
 
   return (
     <div className="min-h-screen bg-muted/30 py-8 px-4">
@@ -125,12 +132,12 @@ const BookingCancellation = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Booking Status</p>
-              <p className="font-medium text-green-600">{booking.status}</p>
+              <p className="font-medium text-green-600">{capitalizeFirstLetter(booking.status)}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Bus Number</p>
               <p className="font-medium text-foreground">
-                {booking.busNumber}
+                {booking.busnumber}
               </p>
             </div>
             <div>

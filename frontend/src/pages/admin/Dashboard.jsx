@@ -55,9 +55,7 @@ const Dashboard = () => {
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,
         { withCredentials: true },
-      );
-      console.log(response.data);
-      
+      );     
       setDashboard(response.data);
       setRecentBookings(response.data.recentTickets);
     } catch (error) {
