@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { Bus, Check } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
@@ -10,14 +10,6 @@ const AddBus = () => {
     totalSeats: "",
     busType: "",
     basePrice: "",
-
-    // 🔽 NEW (frontend-only for now)
-    ogRoute: "",
-    revRoute: "",
-    ogDepartureTime: "",
-    revDepartureTime: "",
-    operatingDays: [],
-
     amenities: [],
   });
 
@@ -72,17 +64,8 @@ const AddBus = () => {
         "Bus number must follow CCNNCCNNNN format (e.g., GJ01AB1234)";
     }
 
-    if (!formData.operatingDays || formData.operatingDays.length === 0) {
-      newErrors.operatingDays = "Select at least one operating day";
-    }
     if (!formData.totalSeats || formData.totalSeats <= 0)
       newErrors.totalSeats = "Valid seat count is required";
-
-    if (!formData.ogDepartureTime)
-      newErrors.ogDepartureTime = "OG departure time is required";
-
-    if (!formData.revDepartureTime)
-      newErrors.revDepartureTime = "REV departure time is required";
 
     if (!formData.basePrice) {
       newErrors.basePrice = "Base price is required";
@@ -90,26 +73,6 @@ const AddBus = () => {
       newErrors.basePrice = "Base price must be greater than 0";
     } else if (Number(formData.basePrice) > 50) {
       newErrors.basePrice = "Base price seems too high";
-    }
-
-    if (!formData.ogRoute) newErrors.ogRoute = "Original route is required";
-
-    if (!formData.revRoute) newErrors.revRoute = "Reverse route is required";
-
-    if (
-      formData.ogRoute &&
-      formData.revRoute &&
-      formData.ogRoute === formData.revRoute
-    ) {
-      newErrors.revRoute = "OG and REV routes must be different";
-    }
-
-    if (
-      formData.ogDepartureTime &&
-      formData.revDepartureTime &&
-      formData.ogDepartureTime === formData.revDepartureTime
-    ) {
-      newErrors.revDepartureTime = "OG and REV times cannot be the same";
     }
 
     const seats = Number(formData.totalSeats);
@@ -138,7 +101,7 @@ const AddBus = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-
+ console.log(formData);
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -146,18 +109,14 @@ const AddBus = () => {
 
     setIsSubmitting(true);
     setShowSuccess(false);
-
+   
+    
     const payload = {
       name: formData.busName,
       busnumber: formData.busNumber,
       totalseats: Number(formData.totalSeats),
       type: formData.busType,
-      ogDeparturetime: formData.ogDepartureTime,
       baseprice: Number(formData.basePrice),
-      routeId: formData.ogRoute,
-      revRouteId: formData.revRoute,
-      revDeparturetime: formData.revDepartureTime,
-      days: formData.operatingDays,
     };
 
     try {
@@ -185,11 +144,6 @@ const AddBus = () => {
         totalSeats: "",
         busType: "",
         basePrice: "",
-        ogRoute: "",
-        revRoute: "",
-        ogDepartureTime: "",
-        revDepartureTime: "",
-        operatingDays: [],
         amenities: [],
       });
       setIsSubmitting(false);
