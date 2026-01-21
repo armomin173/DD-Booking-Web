@@ -33,7 +33,7 @@ const AddRoute = () => {
         const route = res.data.route || res.data;
 
         const formattedStops = route.stops.map((stop, index) => ({
-          id: stop._id || index + 1, // IMPORTANT
+          id: stop._id || index + 1, 
           name: stop.name,
           predistance: index === 0 ? 0 : stop.predistance,
           pretime: index === 0 ? 0 : stop.pretime,
@@ -158,17 +158,16 @@ const AddRoute = () => {
         })),
       };
 
-      let res;
 
       if (editMode && routeData.id) {
-        res = await axios.put(
+        await axios.put(
           `${import.meta.env.VITE_BASE_URI}/api/admin/route/update`,
           { id: routeId, stops: payload.stops },
           { withCredentials: true }
         );
         setIsUpdated(true);
       } else {
-        res = await axios.post(
+       await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
           payload,
           { withCredentials: true }

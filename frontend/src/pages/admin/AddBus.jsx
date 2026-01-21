@@ -20,20 +20,7 @@ const AddBus = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  //   return {
-  //     id: r.id,
-  //     name: r.stops.join(" → "),
-  //   };
-  // });
-
   const amenitiesList = ["WiFi", "AC", "Charging"];
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     operatingDays: prev.operatingDays.includes(dayIndex)
-  //       ? prev.operatingDays.filter((d) => d !== dayIndex)
-  //       : [...prev.operatingDays, dayIndex].sort((a, b) => a - b),
-  //   }));
-  // };
 
   const handleChange = (e) => {
 
@@ -277,9 +264,6 @@ const AddBus = () => {
               onChange={handleChange}
               className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
             >
-              {/* <option value="" disabled>
-                Select bus type
-              </option> */}
               <option value="">Select bus type</option>
               <option value="seating">Seating</option>
               <option value="sleeper">Sleeper</option>

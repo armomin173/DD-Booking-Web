@@ -10,8 +10,8 @@ const AuthAdminProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const storedRole = localStorage.getItem("role");
+    const storedUser = sessionStorage.getItem("user");
+    const storedRole = sessionStorage.getItem("role");
 
     if (storedUser){
       setAdmin(JSON.parse(storedUser));

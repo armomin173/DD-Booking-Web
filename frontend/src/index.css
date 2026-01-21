@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-
-button{
+button {
   cursor: pointer !important;
 }
 button:disabled {
@@ -88,7 +87,9 @@ input[type="date"]:valid {
   background-color: hsl(38 92% 50%);
   color: hsl(0 0% 100%);
   cursor: pointer;
-  transition: background-color 150ms ease, opacity 150ms ease;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
 }
 
 .orange-button-properties:hover {
@@ -98,7 +99,6 @@ input[type="date"]:valid {
 .orange-button-properties:disabled {
   opacity: 0.7;
   cursor: not-allowed;
-
 }
 
 .dropdown-item {
@@ -172,7 +172,11 @@ body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }
 
 /* =========================
@@ -263,11 +267,15 @@ body {
 }
 
 .shadow-card {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .shadow-search {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.05);
 }
 
 .shadow-dropdown {
@@ -324,7 +332,18 @@ body {
   .bg-card {
     background-color: hsl(var(--card));
   }
+  /* Secondary button utilities */
+  .bg-secondary {
+    background-color: hsl(var(--secondary));
+  }
 
+  .text-secondary-foreground {
+    color: hsl(var(--secondary-foreground));
+  }
+
+  .hover\:bg-secondary\/80:hover {
+    background-color: hsl(var(--secondary) / 0.8);
+  }
   .bg-muted {
     background-color: hsl(var(--muted));
   }
@@ -432,7 +451,7 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
-    .text-primary-foreground {
+  .text-primary-foreground {
     color: hsl(var(--primary-foreground));
   }
 
@@ -444,5 +463,3 @@ body {
     color: hsl(var(--primary-foreground));
   }
 }
-
-

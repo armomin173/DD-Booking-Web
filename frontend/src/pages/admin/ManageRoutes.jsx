@@ -15,7 +15,6 @@ const ManageRoutes = () => {
   }, [isreload]);
 
 const capitalizeFirstLetter= (string) => {
-  // Return the first character in uppercase, concatenated with the rest of the string
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
@@ -36,8 +35,6 @@ const capitalizeFirstLetter= (string) => {
   }
 
   const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
-
-  // const [routes, setRoutes] = useState(initialRoutes);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);

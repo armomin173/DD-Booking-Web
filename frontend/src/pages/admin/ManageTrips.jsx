@@ -4,7 +4,6 @@ import {
   Pencil,
   X,
   Check,
-  Trash2,
   Ban,
   Clock,
   Calendar,
@@ -79,8 +78,6 @@ const ManageTrips = () => {
     name: bus.name,
     number: bus.busnumber,
   }));
-
-  // const [trips, setTrips] = useState(initialTrips);
   const [editingTrip, setEditingTrip] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [timeInput, setTimeInput] = useState("");
@@ -88,7 +85,7 @@ const ManageTrips = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
 
-  // Filters
+
   const [filterDay, setFilterDay] = useState("");
   const [filterRoute, setFilterRoute] = useState("");
   const [filterBus, setFilterBus] = useState("");
@@ -98,14 +95,8 @@ const ManageTrips = () => {
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTripId, setConfirmTripId] = useState(null);
 
-  const formatOperatingDays = (days) =>
-    days
-      .sort((a, b) => a - b)
-      .map((d) => DAYS_OF_WEEK[d]?.short)
-      .join(", ");
-
   const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
-  // Filter trips
+ 
   const filteredTrips = alltrips
     .filter((trip) => {
       if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
@@ -570,13 +561,6 @@ const ManageTrips = () => {
                     <Ban className="w-4 h-4" />
                     Delete
                   </button>
-                  {/* <button
-                    onClick={() => openConfirmModal('cancel', trip.tripId)}
-                    disabled={trip.status === 'cancelled'}
-                    className="py-2 px-3 border border-amber-200 text-amber-600 font-medium rounded-lg hover:bg-amber-50 transition-colors flex items-center justify-center"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button> */}
                 </div>
               </div>
             )}
