@@ -124,8 +124,9 @@ const Payment = () => {
       {},
       { withCredentials: true }
     );
-
-    if (res.data.success) {
+   console.log(res.data);
+   
+    if (res.data.success === true) {
       isPaymentCompletedRef.current = true;
       clearTimeout(expiryTimerRef.current);
 

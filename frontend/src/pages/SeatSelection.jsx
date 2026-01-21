@@ -10,8 +10,8 @@ const SeatSelection = () => {
   const location = useLocation();
   const role = sessionStorage.getItem("role");
   const { state } = useLocation();
-  const [heldSeats, setHeldSeats] = useState([]);
-  const seatTimersRef = useRef({});
+  // const [heldSeats, setHeldSeats] = useState([]);
+  // const seatTimersRef = useRef({});
   const date = location.state.date;
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
@@ -20,19 +20,15 @@ const SeatSelection = () => {
     const fetchSeats = async () => {
       try {
         const res = await axios.post(
-          `${import.meta.env.VITE_BASE_URI}/api/ticket/seat`,{
-            busid:state.busId,
+          `${import.meta.env.VITE_BASE_URI}/api/ticket/seat/get`,{
+            tripId:state.bus.tripId,
+            from:state.bus.from,
+            to:state.bus.to,
             traveldate:date
           },
           { withCredentials: true }
         );
-        setSeatData(
-          res.data.seats.map((seat) => ({
-            seatNo: seat.seatNo,
-            status: seat.status,
-            seatId: seat._id,
-          }))
-        );
+        setSeatData(res.data.bookedseat);
       } catch (err) {
         console.error(err);
       } finally {
@@ -43,110 +39,90 @@ const SeatSelection = () => {
     fetchSeats();
   }, [state.busId]);
   useBeforeUnload(true);
-  const getSeatByNo = (seatNo) => {
-    return seatData.find((seat) => seat.seatNo === seatNo);
-  };
+  // const getSeatByNo = (seatNo) => {
+  //   return seatData.find((seat) => seat.seatNo === seatNo);
+  // };
 
-  const startReleaseTimer = (seatNo) => {
-    seatTimersRef.current[seatNo] = setTimeout(async () => {
-      await releaseSeatApi(seatNo);
+  // const startReleaseTimer = (seatNo) => {
+  //   seatTimersRef.current[seatNo] = setTimeout(async () => {
+  //     await releaseSeatApi(seatNo);
 
-      setHeldSeats((prev) => prev.filter((s) => s !== seatNo));
-      setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
+  //     setHeldSeats((prev) => prev.filter((s) => s !== seatNo));
+  //     setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
 
-      delete seatTimersRef.current[seatNo];
-    }, 3 * 60 * 2000);
-  };
+  //     delete seatTimersRef.current[seatNo];
+  //   }, 3 * 60 * 1000);
+  // };
 
-  const stopReleaseTimer = (seatNo) => {
-    if (seatTimersRef.current[seatNo]) {
-      clearTimeout(seatTimersRef.current[seatNo]);
-      delete seatTimersRef.current[seatNo];
-    }
-  };
-
-  const busData = location.state?.bus || {
-    id: state.busId,
-    operator: state.busname,
-    busNumber: state.busnumber,
-    type: state.type, // 'Seating' or 'Sleeper'
-    from: state.from,
-    to: state.to,
-    departure: state.fromtime,
-    arrival: state.totime,
+  // const stopReleaseTimer = (seatNo) => {
+  //   if (seatTimersRef.current[seatNo]) {
+  //     clearTimeout(seatTimersRef.current[seatNo]);
+  //     delete seatTimersRef.current[seatNo];
+  //   }
+  // };
+  console.log(location.state);
+  
+  const busData =  {
+    id: state.bus.busId,
+    operator: state.bus.busname,
+    busNumber: state.bus.busnumber,
+    type: state.bus.type, // 'Seating' or 'Sleeper'
+    departure: state.bus.fromtime,
+    arrival: state.bus.totime,
     date: date,
-    price: state.price,
-  };
+    price: state.bus.price,
+    from:state.bus.from,
+    to:state.bus.to,
+    totalseats:state.bus.totalseats
 
+  };
+   console.log(busData.totalseats);
+   
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [passengers, setPassengers] = useState([]);
   const [errors, setErrors] = useState({});
-  const [seatLoading, setSeatLoading] = useState([]);
-  const [selectedSeatIds, setSelectedSeatIds] = useState([]);
+  // const [seatLoading, setSeatLoading] = useState([]);
+  // const [selectedSeatIds, setSelectedSeatIds] = useState([]);
 
-  const startSeatLoading = (seatNo) => {
-    setSeatLoading((prev) => [...new Set([...prev, seatNo])]);
-  };
+  // const startSeatLoading = (seatNo) => {
+  //   setSeatLoading((prev) => [...new Set([...prev, seatNo])]);
+  // };
 
-  const stopSeatLoading = (seatNo) => {
-    setSeatLoading((prev) => prev.filter((s) => s !== seatNo));
-  };
+  // const stopSeatLoading = (seatNo) => {
+  //   setSeatLoading((prev) => prev.filter((s) => s !== seatNo));
+  // };
 
-  const isSeatLoading = (seatNo) => seatLoading.includes(seatNo);
-  useEffect(() => {
-    setPassengers((prev) => {
-      const updated = [...prev];
+  // const isSeatLoading = (seatNo) => seatLoading.includes(seatNo);
+ useEffect(() => {
+  setPassengers((prev) => {
+    const updated = [...prev];
 
-      // add missing passenger objects
-      while (updated.length < selectedSeats.length) {
-        updated.push({ name: "", age: "", gender: "" });
-      }
-
-      // remove extra passenger objects
-      return updated.slice(0, selectedSeats.length);
-    });
-  }, [selectedSeats]);
-
-  const handleSeatClick = async (seatNo) => {
-    const status = getSeatStatus(seatNo);
-    const seatId = getSeatIdBySeatNo(seatNo);
-
-    if (!seatId) return;
-    if (status === "booked" || isSeatLoading(seatNo)) return;
-
-    // 🔁 UNSELECT
-    if (status === "selected") {
-      startSeatLoading(seatNo);
-
-      stopReleaseTimer(seatNo);
-      await releaseSeatApi(seatNo);
-
-      setHeldSeats((prev) => prev.filter((s) => s !== seatNo));
-      setSelectedSeats((prev) => prev.filter((s) => s !== seatNo));
-
-      setSelectedSeatIds((prev) => prev.filter((id) => id !== seatId));
-
-      stopSeatLoading(seatNo);
-      return;
+    while (updated.length < selectedSeats.length) {
+      updated.push({ name: "", age: "", gender: "" });
     }
 
-    startSeatLoading(seatNo);
+    return updated.slice(0, selectedSeats.length);
+  });
+}, [selectedSeats]);
 
-    const result = await holdSeatApi(seatNo);
-    if (!result) {
-      stopSeatLoading(seatNo);
-      alert("Seat already taken");
-      return;
+
+const handleSeatClick = (seatNo) => {
+  // ❌ booked seats not clickable
+  if (seatData.includes(seatNo)) return;
+
+  setSelectedSeats((prev) => {
+    // 🔁 already selected → UNSELECT
+    if (prev.includes(seatNo)) {
+      return prev.filter((s) => s !== seatNo);
     }
 
-    setHeldSeats((prev) => [...prev, seatNo]);
-    setSelectedSeats((prev) => [...prev, seatNo]);
+    // ✅ not selected → SELECT
+    return [...prev, seatNo];
+  });
+};
 
-    setSelectedSeatIds((prev) => [...prev, seatId]);
 
-    startReleaseTimer(seatNo);
-    stopSeatLoading(seatNo);
-  };
+
 
   const handlePassengerChange = (index, field, value) => {
     const updated = [...passengers];
@@ -161,9 +137,9 @@ const SeatSelection = () => {
   });
   };
 
-  const getSeatIdBySeatNo = (seatNo) => {
-    return seatData.find((s) => s.seatNo === seatNo)?.seatId;
-  };
+  // const getSeatIdBySeatNo = (seatNo) => {
+  //   return seatData.find((s) => s.seatNo === seatNo)?.seatId;
+  // };
 
   const validatePassengers = () => {
     const newErrors = {};
@@ -212,11 +188,11 @@ const SeatSelection = () => {
     if (!validatePassengers()) return;
 
     const payload = {
-      busid: state.busId,
-      from: state.from,
-      to: state.to,
-      price: state.price * selectedSeatIds.length,
-      seats: selectedSeatIds,
+      tripId: state.bus.tripId,
+      from: state.bus.from,
+      to: state.bus.to,
+      price: state.bus.price * selectedSeats.length,
+      seats: selectedSeats,
       passengers,
       ticketdate: date,
     };
@@ -240,8 +216,6 @@ const SeatSelection = () => {
         };
         setPassengers([]);
         setSelectedSeats([]);
-        setSelectedSeatIds([]);
-
         navigate("/payment", { state: { bookingData } });
       } else {
         toast.error(res?.data?.message || "Registration failed");
@@ -255,12 +229,9 @@ const SeatSelection = () => {
     }
   };
   const getSeatStatus = (seatNo) => {
-    const seat = seatData.find((s) => s.seatNo === seatNo);
-
-    if (seat?.status === "booked") return "booked";
-
-    if (seat?.status === "hold") return "hold";
-    if (heldSeats.includes(seatNo)) return "selected";
+   
+   if (seatData.includes(seatNo)) return "booked";
+   if (selectedSeats.includes(seatNo)) return "selected";
 
     return "available";
   };
@@ -272,6 +243,7 @@ const SeatSelection = () => {
     const isDisabled = status === "booked";
     const isSelected = status === "selected";
 
+    
     const base =
       "relative flex flex-col items-center justify-center rounded-lg transition-all";
 
@@ -295,17 +267,13 @@ const SeatSelection = () => {
         key={seatNo}
         disabled={isDisabled}
         onClick={() => handleSeatClick(seatNo)}
-        className={`${base} ${size} ${color}`}
+        className={`${base} ${size} ${color} `}
         title={`Seat ${seatNo} - ${status}`}
       >
-        {isSeatLoading(seatNo) ? (
-          <span className="text-xs animate-spin">⏳</span>
-        ) : (
           <>
             <Icon className="h-5 w-5" />
             <span className="text-[10px] font-medium">{seatNo}</span>
           </>
-        )}
       </button>
     );
   };
@@ -313,8 +281,8 @@ const SeatSelection = () => {
   // Seating Bus Layout: 2 left | aisle | 3 right
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
-    const totalRows = Math.ceil(seatData.length / seatsPerRow);
-
+    const totalRows = Math.ceil(busData.totalseats/ seatsPerRow);
+   
     return (
       <div className="space-y-2">
         {Array.from({ length: totalRows }, (_, rowIndex) => (
@@ -325,7 +293,7 @@ const SeatSelection = () => {
             {/* Left side - 2 seats */}
             {[0, 1].map((col) => {
               const seatNo = rowIndex * seatsPerRow + col + 1;
-              if (seatNo > seatData.length)
+              if (seatNo > busData.totalseats)
                 return <div key={col} className="w-10 h-10 sm:w-12 sm:h-12" />;
               return renderSeatIcon(seatNo, "seating");
             })}
@@ -338,7 +306,7 @@ const SeatSelection = () => {
             {/* Right side - 3 seats */}
             {[2, 3, 4].map((col) => {
               const seatNo = rowIndex * seatsPerRow + col + 1;
-              if (seatNo > seatData.length)
+              if (seatNo > busData.totalseats)
                 return <div key={col} className="w-10 h-10 sm:w-12 sm:h-12" />;
               return renderSeatIcon(seatNo, "seating");
             })}
@@ -351,7 +319,7 @@ const SeatSelection = () => {
   // Sleeper Bus Layout: 2 left (upper/lower) | aisle | 4 right (upper/lower)
   const renderSleeperLayout = () => {
     const seatsPerRow = 6;
-    const totalRows = Math.ceil(seatData.length / seatsPerRow);
+    const totalRows = Math.ceil(busData.totalseats / seatsPerRow);
 
     return (
       <div className="space-y-6">
@@ -375,7 +343,7 @@ const SeatSelection = () => {
                   className="flex gap-2 items-center justify-center"
                 >
                   {/* Left upper - 1 seat */}
-                  {upperSeats[0] <= seatData.length ? (
+                  {upperSeats[0] <= busData.totalseats ? (
                     renderSeatIcon(upperSeats[0], "sleeper")
                   ) : (
                     <div className="w-14 h-8 sm:w-16 sm:h-10" />
@@ -390,7 +358,7 @@ const SeatSelection = () => {
                   {upperSeats
                     .slice(1)
                     .map((seatNo, idx) =>
-                      seatNo <= seatData.length ? (
+                      seatNo <= busData.totalseats? (
                         renderSeatIcon(seatNo, "sleeper")
                       ) : (
                         <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
@@ -429,7 +397,7 @@ const SeatSelection = () => {
                   className="flex gap-2 items-center justify-center"
                 >
                   {/* Left lower - 1 seat */}
-                  {lowerSeats[0] <= seatData.length ? (
+                  {lowerSeats[0] <= busData.totalseats ? (
                     renderSeatIcon(lowerSeats[0], "sleeper")
                   ) : (
                     <div className="w-14 h-8 sm:w-16 sm:h-10" />
@@ -444,7 +412,7 @@ const SeatSelection = () => {
                   {lowerSeats
                     .slice(1)
                     .map((seatNo, idx) =>
-                      seatNo <= seatData.length ? (
+                      seatNo <= busData.totalseats ? (
                         renderSeatIcon(seatNo, "sleeper")
                       ) : (
                         <div key={idx} className="w-14 h-8 sm:w-16 sm:h-10" />
@@ -468,48 +436,49 @@ if (loadingSeats) {
   );
 }
 
-  const holdSeatApi = async (seatNo) => {
-    try {
-      const busId = state?.busId;
-      const seat = getSeatByNo(seatNo);
+  // const holdSeatApi = async (seatNo) => {
+  //   try {
+  //     const busId = state?.busId;
+  //     const seat = getSeatByNo(seatNo);
 
-      const res = await axios.put(
-        `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
-        {},
-        { withCredentials: true }
-      );
+  //     const res = await axios.put(
+  //       `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
+  //       {},
+  //       { withCredentials: true }
+  //     );
+  //    console.log(res.data);
+     
+  //     return res.data.success === true; // success response
+  //   } catch (error) {
+  //     console.error("Seat hold failed:", error);
+  //     return null;
+  //   }
+  // };
 
-      return res.data; // success response
-    } catch (error) {
-      console.error("Seat hold failed:", error);
-      return null;
-    }
-  };
+  // const releaseSeatApi = async (seatNo) => {
+  //   try {
+  //     const busId = state?.busId;
+  //     const seat = getSeatByNo(seatNo);
 
-  const releaseSeatApi = async (seatNo) => {
-    try {
-      const busId = state?.busId;
-      const seat = getSeatByNo(seatNo);
+  //     await axios.put(
+  //       `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
+  //       {},
+  //       { withCredentials: true }
+  //     );
 
-      await axios.put(
-        `${import.meta.env.VITE_BASE_URI}/api/ticket/${busId}/${seat.seatId}`,
-        {},
-        { withCredentials: true }
-      );
-
-      return true;
-    } catch (error) {
-      console.error("Seat release failed:", error);
-      return false;
-    }
-  };
+  //     return true;
+  //   } catch (error) {
+  //     console.error("Seat release failed:", error);
+  //     return false;
+  //   }
+  // };
 
   return (
     <div className="container mx-auto px-4 py-8">
       <Toaster />
       <h1 className="text-2xl font-bold text-foreground mb-2">Select Seats</h1>
       <p className="text-muted-foreground mb-6">
-        {busData.operator} • {busData.from} → {busData.to} • {busData.date}
+        {busData.operator} • {busData.from} → {busData.to} • {date}
       </p>
 
       {errors.general && (
@@ -534,7 +503,7 @@ if (loadingSeats) {
                 {busData.type} Bus
               </span>
               <span className="text-sm text-muted-foreground">
-                {seatData.length} seats
+                {busData.totalseats} seats
               </span>
             </div>
 
@@ -734,7 +703,7 @@ if (loadingSeats) {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Date</span>
-                <span className="text-foreground">{busData.date}</span>
+                <span className="text-foreground">{date}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Time</span>

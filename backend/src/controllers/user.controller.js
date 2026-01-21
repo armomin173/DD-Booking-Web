@@ -199,29 +199,47 @@ export const searchBus = asynchandller(async (req, res) => {
         Bus.findById(trip.busId),
         Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed',ticketdate:traveldate})
       ])
-      const bookedseat = []
-      tickets.forEach((ticket)=>bookedseat.push(...ticket.seats))
+       const giveindex = (from, to) => {
+         const fromIndex = route.stops.findIndex((stop) => stop.name === from);
+         const toIndex = route.stops.findIndex((stop) => stop.name === to);
+         return { fromIndex, toIndex };
+       };
+         const bookedseat = tickets.reduce((acc, ticket) => {
+           const tindexes = giveindex(ticket.from, ticket.to);
+           const nindexes = giveindex(from, to);
+           const isOverlapping =
+             tindexes.fromIndex < nindexes.toIndex &&
+             tindexes.toIndex > nindexes.fromIndex;
+
+           if (isOverlapping) {
+             acc.push(...ticket.seats);
+           }
+           return acc;
+         }, []);
       const usertime = getArrivalTime(trip.departureTime, fromtime, totime);
-const timeObj = convertToHourMinute(Number(totime));
+      const timeObj = convertToHourMinute(Number(totime));
 
       buses.push({
         busId: bus.id,
-        tripId:trip.id,
+        tripId: trip.id,
         busname: bus.name,
-        busnumber:bus.busNumber,
+        busnumber: bus.busNumber,
         type: bus.type,
         from,
         to,
         totaltime: {
-    hour: timeObj.hour,
-    minute: timeObj.minute
-  },
-        totalseats:bus.totalSeats,
+          hour: timeObj.hour,
+          minute: timeObj.minute,
+        },
+        totalseats: bus.totalSeats,
         price: Math.ceil(todistance * bus.basePricePerKm),
         fromtime: usertime.userdeparturetime,
         totime: usertime.userarrivaltime,
-        days:trip.days,
-        availableseat : bookedseat.length !==0 ? (bus.totalSeats - bookedseat.length) : bus.totalSeats,
+        days: trip.days,
+        availableseat:
+          bookedseat.length !== 0
+            ? bus.totalSeats - bookedseat.length
+            : bus.totalSeats,
       });
     }
   }

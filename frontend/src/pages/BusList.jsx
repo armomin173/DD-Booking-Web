@@ -266,6 +266,12 @@ const BusList = () => {
           })}
         </div>
       </div>
+          {bus.length === 0 && (
+          <div className="text-center py-12  rounded-xl border border-slate-100">
+            <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+            <p className="text-slate-500">Buses not found.</p>
+          </div>
+        )}
     </div>
   );
 };

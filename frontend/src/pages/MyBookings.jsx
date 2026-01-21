@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bus, Calendar, MapPin, Ticket, ArrowRight, Eye, XCircle } from 'lucide-react';
+import { Bus, Calendar, MapPin, Ticket, ArrowRight, Eye, XCircle, Loader2 } from 'lucide-react';
 import axios from 'axios'
 
 const MyBookings = () => {
@@ -102,27 +102,37 @@ const MyBookings = () => {
       navigate('/booking-cancellation', { state: { booking } });
   };
 
+  // if (bookings.length === 0) {
+  //   return (
+  //     <div className="container mx-auto px-4 py-16 bg">
+  //       <div className="max-w-md mx-auto text-center">
+  //         <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+  //           <Ticket className="h-10 w-10 text-primary" />
+  //         </div>
+  //         <h2 className="text-2xl font-bold text-foreground mb-3">No Bookings Yet</h2>
+  //         <p className="text-muted-foreground mb-8">
+  //           You haven't made any bus bookings yet. Search for buses and book your first trip!
+  //         </p>
+  //         <button
+  //           onClick={() => navigate('/')}
+  //           className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
+  //         >
+  //           Book Your First Trip
+  //         </button>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
+  
   if (bookings.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-16 bg">
-        <div className="max-w-md mx-auto text-center">
-          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Ticket className="h-10 w-10 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground mb-3">No Bookings Yet</h2>
-          <p className="text-muted-foreground mb-8">
-            You haven't made any bus bookings yet. Search for buses and book your first trip!
-          </p>
-          <button
-            onClick={() => navigate('/')}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
-          >
-            Book Your First Trip
-          </button>
-        </div>
-      </div>
-    );
-  }
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading routes...</p>
+    </div>
+  );
+}
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -130,7 +140,7 @@ const MyBookings = () => {
       
       <div className="space-y-4">
         {bookings.map((booking) => {
-          const isBooked = booking.status === 'current';
+          const isBooked = booking.status === 'booked';
           const isProcessing = processingId === booking.ticketid;
           
           return (
@@ -238,6 +248,23 @@ const MyBookings = () => {
           );
         })}
       </div>
+      {bookings.length === 0 && ( <div className="container mx-auto px-4 py-16 bg">
+        <div className="max-w-md mx-auto text-center">
+          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Ticket className="h-10 w-10 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold text-foreground mb-3">No Bookings Yet</h2>
+          <p className="text-muted-foreground mb-8">
+            You haven't made any bus bookings yet. Search for buses and book your first trip!
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 rounded-xl font-semibold transition-colors shadow-button"
+          >
+            Book Your First Trip
+          </button>
+        </div>
+      </div>)}
     </div>
   );
 };

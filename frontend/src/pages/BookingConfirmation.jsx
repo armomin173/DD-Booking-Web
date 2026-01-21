@@ -24,7 +24,7 @@ const BookingConfirmation = () => {
     }
   }
 
-  const isBooked = booking.status === 'current';
+  const isBooked = booking.status === 'booked';
 
   const downloadTicketPDF = () => {
     const doc = new jsPDF();
