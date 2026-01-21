@@ -19,7 +19,7 @@ const Navbar = () => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const { user, setUser, setRole } = useContext(UserContext);
-  const { admin,setAdmin } = useContext(AuthAdminContext);
+  const { admin, setAdmin } = useContext(AuthAdminContext);
   const role = sessionStorage.getItem("role");
   const navigate = useNavigate();
 
@@ -43,24 +43,33 @@ const Navbar = () => {
         navigate("/");
       })
   };
-  const userInitial = admin?.name 
-  ? admin.name.charAt(0).toUpperCase() 
-  : user?.name 
-    ? user.name.charAt(0).toUpperCase() 
-    : "U";
+  const userInitial = admin?.name
+    ? admin.name.charAt(0).toUpperCase()
+    : user?.name
+      ? user.name.charAt(0).toUpperCase()
+      : "U";
 
-     
+
   return (
     <nav className="bg-[#1b4498] shadow-nav sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
+          {role === "admin" ? (
+            <div className="flex items-center gap-2 cursor-default">
+              <Bus className="h-8 w-8 text-white" />
+              <span className="text-xl font-bold tracking-tight text-white select-none">
+                QuickBus
+              </span>
+            </div>
+          ) : (
             <Link to="/" className="flex items-center gap-2 text-blue-800">
-            <Bus className="h-8 w-8 text-white" />
-            <span className="text-xl font-bold tracking-tight text-white select-none">
-              QuickBus
-            </span>
-          </Link>
+              <Bus className="h-8 w-8 text-white" />
+              <span className="text-xl font-bold tracking-tight text-white select-none">
+                QuickBus
+              </span>
+            </Link>
+          )}
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
@@ -103,9 +112,8 @@ const Navbar = () => {
                       </span>
                     </div>
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${
-                        profileDropdownOpen ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 transition-transform ${profileDropdownOpen ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
                   {profileDropdownOpen && (
@@ -163,24 +171,24 @@ const Navbar = () => {
               </Link>
             )}
             {role ? (
-  <div className="space-y-3">
-    {role === "admin" ? (
-      <Link
-        to="/admin"
-        onClick={() => setMobileMenuOpen(false)}
-        className="block text-slate-300 hover:text-white py-2"
-      >
-        Dashboard
-      </Link>
-    ) : (
-      <Link
-        to="/my-bookings"
-        onClick={() => setMobileMenuOpen(false)}
-        className="block text-slate-300 hover:text-white py-2"
-      >
-        My Bookings
-      </Link>
-    )}
+              <div className="space-y-3">
+                {role === "admin" ? (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block text-slate-300 hover:text-white py-2"
+                  >
+                    Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/my-bookings"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block text-slate-300 hover:text-white py-2"
+                  >
+                    My Bookings
+                  </Link>
+                )}
 
                 <Link
                   to="/profile"

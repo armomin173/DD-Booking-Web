@@ -371,7 +371,7 @@ export const createBus = asynchandller(async (req, res) => {
     type,
     totalSeats: totalseats,
     basePricePerKm: baseprice,
-    amenties:amenties.length==0 ? [] : amenties
+    amenties: amenties.length == 0 ? [] : amenties,
   });
   return res.status(200).json({
     success: true,
@@ -438,15 +438,15 @@ export const updateBus = asynchandller(async (req, res) => {
     {
       basePricePerKm: baseprice,
       name: name,
-      amenties:amenties
+      amenties: amenties,
     },
     { new: true },
   );
-  if(!bus){
+  if (!bus) {
     return res.status(400).json({
-      success:false,
-      message:'Bus not found'
-    })
+      success: false,
+      message: "Bus not found",
+    });
   }
   return res.status(200).json({
     success: true,
@@ -466,7 +466,7 @@ export const getallBus = asynchandller(async (req, res) => {
         type: eachBus.type,
         totalseats: eachBus.totalSeats,
         baseprice: eachBus.basePricePerKm,
-        amenties:eachBus.amenties
+        amenties: eachBus.amenties,
       };
     }),
   );
@@ -516,7 +516,7 @@ export const adminDashboard = asynchandller(async (req, res) => {
   const totalBus = await Bus.countDocuments({});
   const totalRoutes = await Route.countDocuments({});
   const totalBookiings = await Ticket.countDocuments({});
-  const activeBooking = await Ticket.countDocuments({ status: "current" });
+  const activeBooking = await Ticket.countDocuments({ status: "booked" });
   const cancelledBooking = await Ticket.countDocuments({ status: "cancelled" });
   const totalCustomer = await User.countDocuments({ role: "user" });
   const totalTrip = await Trip.countDocuments({});
@@ -538,88 +538,87 @@ export const adminDashboard = asynchandller(async (req, res) => {
     };
   });
 
-  const now = new Date()
-  now.setDate(now.getDate() - 6)
+  const now = new Date();
+  now.setDate(now.getDate() - 6);
 
-  const Tickets = await Ticket.find({createdAt:{$gte:now}})
+  const Tickets = await Ticket.find({ createdAt: { $gte: now } });
 
-  const bookingTrend = ()=>{
-
+  const bookingTrend = () => {
     const daysmap = {
-      0:'Sun',
-      1:'Mon',
-      2:'Tue',
-      3:'Wed',
-      4:'Thu',
-      5:'Fri',
-      6:'Sat'
-    }
+      0: "Sun",
+      1: "Mon",
+      2: "Tue",
+      3: "Wed",
+      4: "Thu",
+      5: "Fri",
+      6: "Sat",
+    };
 
     const result = {
-      Sun:0,
-      Mon:0,
-      Tue:0,
-      Wed:0,
-      Thu:0,
-      Fri:0,
-      Sat:0
-    }
-    Tickets.forEach((ticket)=>{
-      const dayindex = new Date(ticket.createdAt).getDay()
-      const dayname = daysmap[dayindex]
+      Sun: 0,
+      Mon: 0,
+      Tue: 0,
+      Wed: 0,
+      Thu: 0,
+      Fri: 0,
+      Sat: 0,
+    };
+    Tickets.forEach((ticket) => {
+      const dayindex = new Date(ticket.createdAt).getDay();
+      const dayname = daysmap[dayindex];
       result[dayname]++;
-    })
-    return Object.keys(result).map(day=>({
+    });
+    return Object.keys(result).map((day) => ({
       day,
-      count:result[day]
-    }))
-  }
+      count: result[day],
+    }));
+  };
 
-  const revenueTrend = ()=>{
-        const daysmap = {
-      0:'Sun',
-      1:'Mon',
-      2:'Tue',
-      3:'Wed',
-      4:'Thu',
-      5:'Fri',
-      6:'Sat'
-    }
+  const revenueTrend = () => {
+    const daysmap = {
+      0: "Sun",
+      1: "Mon",
+      2: "Tue",
+      3: "Wed",
+      4: "Thu",
+      5: "Fri",
+      6: "Sat",
+    };
 
     const result = {
-      Sun:0,
-      Mon:0,
-      Tue:0,
-      Wed:0,
-      Thu:0,
-      Fri:0,
-      Sat:0
-    }
-    Tickets.forEach((ticket)=>{
-      const dayindex = new Date(ticket.createdAt).getDay()
-      const dayname = daysmap[dayindex]
-      result[dayname] += ticket.totalamount
-    })
-    return Object.keys(result).map(day=>({
+      Sun: 0,
+      Mon: 0,
+      Tue: 0,
+      Wed: 0,
+      Thu: 0,
+      Fri: 0,
+      Sat: 0,
+    };
+    Tickets.forEach((ticket) => {
+      const dayindex = new Date(ticket.createdAt).getDay();
+      const dayname = daysmap[dayindex];
+      result[dayname] += ticket.totalamount;
+    });
+    return Object.keys(result).map((day) => ({
       day,
-      sum:result[day]
-    }))
-  }
+      sum: result[day],
+    }));
+  };
 
-  const routeTrend = async()=>{
-    const allroute = {}
-    for(const ticket of Tickets){
-      const trip = await Trip.findById(ticket.trip)
-      const route = await Route.findById(trip.routeId)
+  const routeTrend = async () => {
+    const allroute = {};
+    for (const ticket of Tickets) {
+      const trip = await Trip.findById(ticket.trip);
+      const route = await Route.findById(trip.routeId);
 
-      const name = `${route.stops[0].name} -> ${route.stops[route.stops.length-1].name}`
-      if(!allroute[name]){
-        allroute[name] = 0
+      const name = `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`;
+      if (!allroute[name]) {
+        allroute[name] = 0;
       }
-      allroute[name] += ticket.totalamount
+      allroute[name] += ticket.totalamount;
     }
-    return allroute
-  }
+    return allroute;
+  };
 
   return res.status(200).json({
     success: true,
@@ -633,9 +632,146 @@ export const adminDashboard = asynchandller(async (req, res) => {
     totalTrip,
     totalrevenue,
     recentTickets,
-    revenueTrend:revenueTrend(),
-    bookingTrend:bookingTrend(),
-    routeTrend:await routeTrend()
+    revenueTrend: revenueTrend(),
+    bookingTrend: bookingTrend(),
+    routeTrend: await routeTrend(),
+  });
+});
+
+// report and analytics
+
+export const getReport = asynchandller(async (req, res) => {
+  const totalBookiings = await Ticket.countDocuments({});
+  const cancelledBooking = await Ticket.countDocuments({ status: "cancelled" });
+  const completedTickets = await Ticket.find({ paymentstatus: "completed" });
+  const cancelRate = Math.round((cancelledBooking * 100) / totalBookiings);
+  const totalrevenue = completedTickets.reduce(
+    (sum, ticket) => sum + ticket.totalamount,
+    0,
+  );
+  const average = Math.floor(totalrevenue / totalBookiings);
+
+  const now = new Date();
+  now.setDate(now.getDate() - 6);
+
+  const Tickets = await Ticket.find({ createdAt: { $gte: now } });
+
+  const bookingTrend = () => {
+    const daysmap = {
+      0: "Sun",
+      1: "Mon",
+      2: "Tue",
+      3: "Wed",
+      4: "Thu",
+      5: "Fri",
+      6: "Sat",
+    };
+
+    const result = {
+      Sun: 0,
+      Mon: 0,
+      Tue: 0,
+      Wed: 0,
+      Thu: 0,
+      Fri: 0,
+      Sat: 0,
+    };
+    Tickets.forEach((ticket) => {
+      const dayindex = new Date(ticket.createdAt).getDay();
+      const dayname = daysmap[dayindex];
+      result[dayname]++;
+    });
+    return Object.keys(result).map((day) => ({
+      day,
+      count: result[day],
+    }));
+  };
+
+  const revenueTrend = () => {
+    const daysmap = {
+      0: "Sun",
+      1: "Mon",
+      2: "Tue",
+      3: "Wed",
+      4: "Thu",
+      5: "Fri",
+      6: "Sat",
+    };
+
+    const result = {
+      Sun: 0,
+      Mon: 0,
+      Tue: 0,
+      Wed: 0,
+      Thu: 0,
+      Fri: 0,
+      Sat: 0,
+    };
+    Tickets.forEach((ticket) => {
+      const dayindex = new Date(ticket.createdAt).getDay();
+      const dayname = daysmap[dayindex];
+      result[dayname] += ticket.totalamount;
+    });
+    return Object.keys(result).map((day) => ({
+      day,
+      sum: result[day],
+    }));
+  };
+
+  const routeTrend = async () => {
+    const allroute = {};
+    for (const ticket of Tickets) {
+      const trip = await Trip.findById(ticket.trip);
+      const route = await Route.findById(trip.routeId);
+      const totalBookiings = await Ticket.countDocuments({ trip: trip.id });
+
+      const name = `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`;
+      if (!allroute[name]) {
+        allroute[name] = {
+          revenue: 0,
+          totalBookiings: 0,
+        };
+      }
+      allroute[name] = {
+        revenue: allroute[name].revenue + ticket.totalamount,
+        totalBookiings: totalBookiings,
+      };
+    }
+    return allroute;
+  };
+
+  const busTrend = async () => {
+    const allBus = {};
+    for (const ticket of Tickets) {
+      const trip = await Trip.findById(ticket.trip);
+      const bus = await Bus.findById(trip.busId);
+      const totaltrip = await Trip.countDocuments({ busId: bus.id });
+
+      if (!allBus[bus.name]) {
+        allBus[bus.name] = {
+          revenue: 0,
+          Totaltrip: 0,
+        };
+      }
+      allBus[bus.name] = {
+        revenue: allBus[bus.name].revenue + ticket.totalamount,
+        Totaltrip: totaltrip,
+      };
+    }
+    return allBus;
+  };
+
+  return res.status(200).json({
+    success: true,
+    message: "detail fetched successfully",
+    totalrevenue,
+    totalBookiings,
+    average,
+    cancelRate,
+    revenueTrend: revenueTrend(),
+    bookingTrend: bookingTrend(),
+    routeTrend: await routeTrend(),
+    busTrend: await busTrend(),
   });
 });
 
