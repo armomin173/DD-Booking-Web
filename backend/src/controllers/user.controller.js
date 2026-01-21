@@ -190,7 +190,7 @@ export const searchBus = asynchandller(async (req, res) => {
     for (const trip of alltrips.filter((trip) => trip.days.includes(getIndianDay()))) {
       const [bus,tickets] = await Promise.all([
         Bus.findById(trip.busId),
-        Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed'})
+        Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed',ticketdate:traveldate})
       ])
       const bookedseat = []
       tickets.forEach((ticket)=>bookedseat.push(...ticket.seats))

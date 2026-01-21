@@ -372,7 +372,7 @@ export const updateRoute = asynchandller(async (req, res) => {
 
 // bus part
 export const createBus = asynchandller(async (req, res) => {
-  const { name, busnumber, totalseats, type, baseprice } = req.body;
+  const { name, busnumber, totalseats, type, baseprice, amenties } = req.body;
 
   if (
     [name, busnumber, totalseats, type, baseprice].some((field) => field == "")
@@ -431,6 +431,7 @@ export const createBus = asynchandller(async (req, res) => {
     type,
     totalSeats: totalseats,
     basePricePerKm: baseprice,
+    amenties:amenties.length==0 ? [] : amenties
   });
   return res.status(200).json({
     success: true,
@@ -464,7 +465,7 @@ export const getBusByid = asynchandller(async (req, res) => {
 });
 
 export const updateBus = asynchandller(async (req, res) => {
-  const { id, name, baseprice, type } = req.body;
+  const { id, name, baseprice, type, amenties } = req.body;
 
   if (!id) {
     return res.status(400).json({
@@ -497,9 +498,16 @@ export const updateBus = asynchandller(async (req, res) => {
     {
       basePricePerKm: baseprice,
       name: name,
+      amenties:amenties
     },
     { new: true },
   );
+  if(!bus){
+    return res.status(400).json({
+      success:false,
+      message:'Bus not found'
+    })
+  }
   return res.status(200).json({
     success: true,
     message: "Bus updated successfully",
@@ -518,6 +526,7 @@ export const getallBus = asynchandller(async (req, res) => {
         type: eachBus.type,
         totalseats: eachBus.totalSeats,
         baseprice: eachBus.basePricePerKm,
+        amenties:eachBus.amenties
       };
     }),
   );
