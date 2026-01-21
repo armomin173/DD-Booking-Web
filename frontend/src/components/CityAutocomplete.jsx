@@ -13,6 +13,7 @@ const CityAutocomplete = ({
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [filteredCities, setFilteredCities] = useState([]);
+  const listRef = useRef(null);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -51,6 +52,18 @@ const CityAutocomplete = ({
     setIsOpen(false);
     setHighlightedIndex(-1);
   };
+  
+useEffect(() => {
+  if (highlightedIndex < 0 || !listRef.current) return;
+
+  const item = listRef.current.children[highlightedIndex];
+  if (item) {
+    item.scrollIntoView({
+      block: "nearest",
+    });
+  }
+}, [highlightedIndex]);
+
 
   const handleKeyDown = (e) => {
     if (!isOpen || filteredCities.length === 0) {
@@ -115,7 +128,8 @@ focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`} />
 
 
       {isOpen && filteredCities.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-xl shadow-lg overflow-y-auto max-h-[240px]">
+        
+        <div   ref={listRef} className="absolute z-50 w-full mt-1 bg-card border border-border rounded-xl shadow-lg overflow-y-auto max-h-[240px]">
 
 
           {filteredCities.map((city, index) => (
