@@ -66,7 +66,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 text-blue-800">
+            <Link to="/" className="flex items-center gap-2 text-blue-800">
             <Bus className="h-8 w-8 text-white" />
             <span className="text-xl font-bold tracking-tight text-white select-none">
               QuickBus

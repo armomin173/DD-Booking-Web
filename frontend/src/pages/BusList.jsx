@@ -26,10 +26,10 @@ const BusList = () => {
       .join(", ");
   };
 
-  const capitalizeFirstLetter= (string) => {
-  // Return the first character in uppercase, concatenated with the rest of the string
-  return string.charAt(0).toUpperCase() + string.slice(1);
-}
+  const capitalizeFirstLetter = (string) => {
+    // Return the first character in uppercase, concatenated with the rest of the string
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ const BusList = () => {
     }
   };
   console.log(bus);
-  
+
   if (!source || !destination || !date) {
     return (
       <div className="container mx-auto px-4 py-16">
@@ -266,12 +266,19 @@ const BusList = () => {
           })}
         </div>
       </div>
-          {bus.length === 0 && (
-          <div className="text-center py-12  rounded-xl border border-slate-100">
-            <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500">Buses not found.</p>
-          </div>
-        )}
+      {bus.length === 0 && (
+        <div className="text-center py-12  rounded-xl border border-slate-100">
+          <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500">
+            <span className="font-semibold text-slate-700">
+              No buses available for this route on your selected date.
+            </span>
+            <br />
+            Try changing the travel date or explore nearby routes we’ll help
+            you find the best option!
+          </p>
+        </div>
+      )}
     </div>
   );
 };
