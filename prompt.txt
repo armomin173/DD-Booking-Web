@@ -1923,3 +1923,148 @@ Restrictions:
 - Do NOT generate CSV, Excel, or PDF manually.
 - Printing must rely only on browser print (window.print()).
 
+
+<---------------------- HOME PAGE SOURCE & DESTINATION AUTOCOMPLETE UPGRADE ------------------------------>
+
+Modify the Source and Destination input fields on the Home page search form to replace the native <datalist> suggestion with a custom styled autocomplete dropdown.
+
+IMPORTANT RULES:
+- Do NOT use <datalist>.
+- Do NOT use any UI libraries or external autocomplete components.
+- Use only native JSX elements, Tailwind CSS, and local React state.
+- Keep existing form structure, validation, and state variables intact.
+- Do NOT change backend logic or API behavior.
+
+Behavior Requirements:
+
+Trigger:
+- Show suggestions ONLY when the user types at least one character.
+- Do not show suggestions on empty focus.
+
+Suggestions List:
+- Filter from the existing `popularCities` array.
+- Show a maximum of 5–6 matching cities.
+- Matching should be case‑insensitive and based on typed text.
+
+Dropdown UI:
+- Display a custom dropdown directly below the input.
+- Style it as an integrated part of the UI:
+  - White background
+  - Rounded corners
+  - Shadow
+  - Same width as input
+- Each suggestion should be a clickable row with hover highlight.
+
+Selection Behavior:
+- On mouse click or pressing Enter:
+  - Fill the input with the selected city name.
+  - Close the dropdown immediately.
+
+Keyboard Support:
+- Support Arrow Up / Arrow Down to navigate suggestions.
+- Highlight the currently selected suggestion.
+- Press Enter to select the highlighted city.
+- Press Escape to close the dropdown.
+
+Focus & Blur:
+- Close the dropdown when:
+  - A city is selected
+  - User clicks outside
+  - Input is cleared
+
+Integration:
+- Reuse existing:
+  - formData.source / formData.destination
+  - handleInputChange (or adapt carefully without breaking validation)
+- Keep error handling and validation logic unchanged.
+
+Styling:
+- Use Tailwind CSS only.
+- Keep input appearance unchanged.
+- Dropdown must look visually integrated with the input field.
+
+Restrictions:
+- Do NOT use <datalist>.
+- Do NOT introduce new UI libraries.
+- Do NOT create new API calls.
+- Do NOT change existing form submission logic.
+
+<---------------------- BUS LIST PAGE – MODIFY SEARCH (REPLACE BLUE BAR WITH INLINE FORM) ------------------------------>
+
+Modify the “Modify Search” feature on the Bus List page so that users can edit their search directly on the SAME page by replacing the blue summary bar with a search form.
+
+IMPORTANT RULES:
+- Do NOT redirect to the Home page.
+- Do NOT use modals or external UI libraries.
+- Use only native JSX, Tailwind CSS, and local React state.
+- Keep existing search logic, API calls, and result rendering unchanged.
+- Reuse the same custom autocomplete used on the Home page for Source and Destination.
+- Do NOT break existing validation or form submission flow.
+
+Current Layout:
+- A blue summary bar shows:
+  source → destination | date
+- A “Modify Search” button redirects to “/”.
+
+New Behavior:
+
+Toggle Logic:
+- Clicking “Modify Search” must:
+  - Hide the blue summary bar.
+  - Show a search form in the SAME position (replace the bar).
+  - Hide the “Modify Search” button while the form is open.
+  - Use smooth animated transition (slide or fade).
+
+Modify Search Form Fields:
+- Source (prefilled with current source as VALUE)
+- Destination (prefilled with current destination as VALUE)
+- Date (prefilled with current date as VALUE)
+
+Fields Allowed:
+- Source
+- Destination
+- Date
+(No other filters or fields)
+
+Autocomplete:
+- Use the SAME custom autocomplete dropdown as the Home page.
+- Keyboard + mouse support.
+- Max 5–6 suggestions.
+- No <datalist>.
+
+Buttons Layout:
+- Place buttons BELOW the inputs, centered horizontally.
+- Buttons:
+  - “Search Buses”
+  - “Cancel”
+
+Search Behavior:
+- On clicking “Search Buses”:
+  - Run the SAME search handler as original.
+  - Refresh bus results on the SAME page.
+  - Update source, destination, and date state.
+  - Close the form.
+  - Show the blue summary bar again with UPDATED values.
+
+Cancel Behavior:
+- On clicking “Cancel”:
+  - Discard any changes.
+  - Close the form.
+  - Restore the original blue summary bar.
+  - Do NOT refresh results.
+
+Validation:
+- Keep the SAME inline validation behavior as the Home page.
+- Prevent search if any field is invalid.
+
+Styling:
+- Use Tailwind CSS only.
+- Match the Home page search form styling.
+- Keep spacing clean and aligned with the existing header layout.
+
+Restrictions:
+- Do NOT use modals.
+- Do NOT add new routes.
+- Do NOT navigate away from this page.
+- Do NOT change backend APIs.
+- Do NOT change bus card layout or result rendering.
