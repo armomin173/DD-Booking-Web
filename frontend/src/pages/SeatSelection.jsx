@@ -67,7 +67,8 @@ const SeatSelection = () => {
       return updated.slice(0, selectedSeats.length);
     });
   }, [selectedSeats]);
-
+ 
+  const MAX_SEATS = 5;
   const handleSeatClick = (seatNo) => {
     if (seatData.includes(seatNo)) return;
 
@@ -75,7 +76,11 @@ const SeatSelection = () => {
       if (prev.includes(seatNo)) {
         return prev.filter((s) => s !== seatNo);
       }
-
+     
+      if (prev.length >= MAX_SEATS) {
+      toast.error("You can select a maximum of 5 seats only");
+      return prev;
+    }
       return [...prev, seatNo];
     });
   };
