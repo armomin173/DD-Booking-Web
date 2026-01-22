@@ -144,22 +144,6 @@ const AddBus = () => {
     }
   };
 
-  //   setOgTimeInput(e.target.value);
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     ogDepartureTime: convertTo12Hour(e.target.value),
-  //     departureTime: convertTo12Hour(e.target.value), // 🔑 keep backend working
-  //   }));
-  // };
-
-  // const handleRevTimeChange = (e) => {
-  //   setRevTimeInput(e.target.value);
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     revDepartureTime: convertTo12Hour(e.target.value),
-  //   }));
-  // };
-
   return (
     <div className="max-w-2xl mx-auto">
       {/* Page Header */}
