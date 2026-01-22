@@ -34,7 +34,7 @@ adminrouter
 
 adminrouter
   .route("/dashboard/report")
-  .get(verifyAuth, verifyRole(["admin"]), getReport);
+  .post(verifyAuth, verifyRole(["admin"]), getReport);
 
 // route part
 adminrouter
