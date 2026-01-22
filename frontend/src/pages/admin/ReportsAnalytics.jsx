@@ -82,15 +82,11 @@ const ReportsAnalytics = () => {
       labels: Object.keys(routeTrend),
       data: Object.keys(routeTrend)
         .map((route) => routeTrend[route].revenue)
-        .sort((a, b) => b - a)
-        .slice(0, 5),
     },
     revenueByBus: {
       labels: Object.keys(busTrend),
       data: Object.keys(busTrend)
         .map((bus) => busTrend[bus].revenue)
-        .sort((a, b) => b - a)
-        .slice(0, 5),
     },
     topTrips: Object.keys(routeTrend).map((route) => {
       return {
@@ -99,7 +95,7 @@ const ReportsAnalytics = () => {
         revenue: routeTrend[route].revenue,
       };
     }),
-    topBuses: Object.keys(busTrend).map((bus) => {
+    topBuses: Object.keys(busTrend).map((bus) => {  
       return {
         name: bus,
         trips: busTrend[bus].Totaltrip,
