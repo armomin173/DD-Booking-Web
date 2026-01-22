@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   IndianRupee,
   ClipboardList,
@@ -18,6 +18,7 @@ import {
   Legend,
 } from "chart.js";
 import { Bar, Line } from "react-chartjs-2";
+import axios from "axios";
 
 // Register Chart.js components
 ChartJS.register(
@@ -32,249 +33,99 @@ ChartJS.register(
 );
 
 const ReportsAnalytics = () => {
-  const [scope, setScope] = useState("week");
+  const [scope, setScope] = useState("Week");
+  const [dashboard, setDashboard] = useState({});
+  const [revenueTrend, setrevenueTrend] = useState([]);
+  const [bookingTrend, setbookingTrend] = useState([]);
+  const [routeTrend, setrouteTrend] = useState({});
+  const [busTrend, setbusTrend] = useState({});
+
+   useEffect(() => {
+    loadreport();
+  }, [scope]);
+
+  const loadreport = async () => {
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/report`,
+        {
+          period: scope,
+        },
+        { withCredentials: true },
+      );
+      console.log(response.data)
+      setDashboard(response.data);
+      setrevenueTrend(response.data?.revenuetrend);
+      setbookingTrend(response.data?.bookingtrend);
+      setrouteTrend(response.data?.routetrend);
+      setbusTrend(response.data?.bustrend);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   // Dummy data for different scopes - structured for easy replacement
   const dummyData = {
-    week: {
-      totalRevenue: "₹4,21,000",
-      totalBookings: 1155,
-      avgRevenuePerBooking: "₹365",
-      cancellationRate: "8.2%",
-      revenueTrend: {
-        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        data: [45000, 52000, 48000, 61000, 55000, 78000, 82000],
-      },
-      bookingsTrend: {
-        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        data: [120, 145, 132, 168, 155, 210, 225],
-      },
-      revenueByRoute: {
-        labels: [
-          "Dallas → Houston",
-          "Austin → San Antonio",
-          "Houston → Dallas",
-          "San Antonio → Austin",
-          "Dallas → Austin",
-        ],
-        data: [125000, 98000, 115000, 87000, 96000],
-      },
-      revenueByBus: {
-        labels: [
-          "Volvo AC Sleeper",
-          "Mercedes Multi-Axle",
-          "Scania Premium",
-          "Ashok Leyland",
-          "Tata Luxury",
-        ],
-        data: [145000, 132000, 118000, 95000, 88000],
-      },
-      topTrips: [
-        {
-          name: "Dallas → Houston (Morning)",
-          bookings: 245,
-          revenue: "₹89,425",
-        },
-        {
-          name: "Austin → San Antonio (Evening)",
-          bookings: 198,
-          revenue: "₹72,270",
-        },
-        { name: "Houston → Dallas (Night)", bookings: 176, revenue: "₹64,240" },
-      ],
-      topBuses: [
-        { name: "Volvo AC Sleeper - TX001", trips: 42, revenue: "₹1,45,000" },
-        {
-          name: "Mercedes Multi-Axle - TX002",
-          trips: 38,
-          revenue: "₹1,32,000",
-        },
-        { name: "Scania Premium - TX003", trips: 35, revenue: "₹1,18,000" },
-      ],
+    totalRevenue: `₹${dashboard.totalrevenue}`,
+    totalBookings: dashboard.totalBookiings,
+    avgRevenuePerBooking: `₹${dashboard.average}`,
+    cancellationRate: `${dashboard.cancelRate}%`,
+    revenueTrend: {
+      labels: revenueTrend.map((day) => day.day),
+      data: revenueTrend.map((day) => day.sum),
     },
-    month: {
-      totalRevenue: "₹18,45,000",
-      totalBookings: 4820,
-      avgRevenuePerBooking: "₹383",
-      cancellationRate: "7.5%",
-      revenueTrend: {
-        labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-        data: [420000, 465000, 478000, 482000],
-      },
-      bookingsTrend: {
-        labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-        data: [1100, 1220, 1250, 1250],
-      },
-      revenueByRoute: {
-        labels: [
-          "Dallas → Houston",
-          "Austin → San Antonio",
-          "Houston → Dallas",
-          "San Antonio → Austin",
-          "Dallas → Austin",
-        ],
-        data: [520000, 410000, 480000, 365000, 400000],
-      },
-      revenueByBus: {
-        labels: [
-          "Volvo AC Sleeper",
-          "Mercedes Multi-Axle",
-          "Scania Premium",
-          "Ashok Leyland",
-          "Tata Luxury",
-        ],
-        data: [580000, 520000, 465000, 380000, 350000],
-      },
-      topTrips: [
-        {
-          name: "Dallas → Houston (Morning)",
-          bookings: 980,
-          revenue: "₹3,57,700",
-        },
-        {
-          name: "Austin → San Antonio (Evening)",
-          bookings: 792,
-          revenue: "₹2,89,080",
-        },
-        {
-          name: "Houston → Dallas (Night)",
-          bookings: 704,
-          revenue: "₹2,56,960",
-        },
-      ],
-      topBuses: [
-        { name: "Volvo AC Sleeper - TX001", trips: 168, revenue: "₹5,80,000" },
-        {
-          name: "Mercedes Multi-Axle - TX002",
-          trips: 152,
-          revenue: "₹5,20,000",
-        },
-        { name: "Scania Premium - TX003", trips: 140, revenue: "₹4,65,000" },
-      ],
+    bookingsTrend: {
+      labels: bookingTrend.map((day) => day.day),
+      data: bookingTrend.map((day) => day.count),
     },
-    overall: {
-      totalRevenue: "₹1,24,85,000",
-      totalBookings: 32450,
-      avgRevenuePerBooking: "₹385",
-      cancellationRate: "6.8%",
-      revenueTrend: {
-        labels: [
-          "Jan",
-          "Feb",
-          "Mar",
-          "Apr",
-          "May",
-          "Jun",
-          "Jul",
-          "Aug",
-          "Sep",
-          "Oct",
-          "Nov",
-          "Dec",
-        ],
-        data: [
-          980000, 1050000, 1120000, 1080000, 1150000, 1200000, 1100000, 1180000,
-          1220000, 1280000, 1350000, 1400000,
-        ],
-      },
-      bookingsTrend: {
-        labels: [
-          "Jan",
-          "Feb",
-          "Mar",
-          "Apr",
-          "May",
-          "Jun",
-          "Jul",
-          "Aug",
-          "Sep",
-          "Oct",
-          "Nov",
-          "Dec",
-        ],
-        data: [
-          2500, 2680, 2850, 2750, 2920, 3050, 2800, 3000, 3100, 3250, 3450,
-          3600,
-        ],
-      },
-      revenueByRoute: {
-        labels: [
-          "Dallas → Houston",
-          "Austin → San Antonio",
-          "Houston → Dallas",
-          "San Antonio → Austin",
-          "Dallas → Austin",
-        ],
-        data: [3500000, 2750000, 3200000, 2450000, 2680000],
-      },
-      revenueByBus: {
-        labels: [
-          "Volvo AC Sleeper",
-          "Mercedes Multi-Axle",
-          "Scania Premium",
-          "Ashok Leyland",
-          "Tata Luxury",
-        ],
-        data: [3850000, 3480000, 3120000, 2550000, 2350000],
-      },
-      topTrips: [
-        {
-          name: "Dallas → Houston (Morning)",
-          bookings: 6580,
-          revenue: "₹24,01,700",
-        },
-        {
-          name: "Austin → San Antonio (Evening)",
-          bookings: 5316,
-          revenue: "₹19,40,340",
-        },
-        {
-          name: "Houston → Dallas (Night)",
-          bookings: 4720,
-          revenue: "₹17,22,800",
-        },
-      ],
-      topBuses: [
-        {
-          name: "Volvo AC Sleeper - TX001",
-          trips: 1128,
-          revenue: "₹38,50,000",
-        },
-        {
-          name: "Mercedes Multi-Axle - TX002",
-          trips: 1020,
-          revenue: "₹34,80,000",
-        },
-        { name: "Scania Premium - TX003", trips: 940, revenue: "₹31,20,000" },
-      ],
+    revenueByRoute: {
+      labels: Object.keys(routeTrend),
+      data: Object.keys(routeTrend).map(route=>routeTrend[route].revenue),
     },
+    revenueByBus: {
+      labels: Object.keys(busTrend),
+      data: Object.keys(busTrend).map(bus=>busTrend[bus].revenue),
+    },
+    topTrips: Object.keys(routeTrend).map((route) => {
+      return {
+        name: route,
+        bookings: routeTrend[route].totalBookiings,
+        revenue: routeTrend[route].revenue,
+      };
+    }),
+    topBuses: Object.keys(busTrend).map((bus) => {
+      return {
+        name: bus,
+        trips: busTrend[bus].Totaltrip,
+        revenue: busTrend[bus].revenue,
+      };
+    }),
   };
 
-  const currentData = dummyData[scope];
 
   // Report Cards Data
   const reportCards = [
     {
       label: "Total Revenue",
-      value: currentData.totalRevenue,
+      value: dummyData.totalRevenue,
       icon: IndianRupee,
       color: "bg-teal-500",
     },
     {
       label: "Total Bookings",
-      value: currentData.totalBookings,
+      value: dummyData.totalBookings,
       icon: ClipboardList,
       color: "bg-violet-500",
     },
     {
       label: "Avg Revenue/Booking",
-      value: currentData.avgRevenuePerBooking,
+      value: dummyData.avgRevenuePerBooking,
       icon: TrendingUp,
       color: "bg-emerald-500",
     },
     {
       label: "Cancellation Rate",
-      value: currentData.cancellationRate,
+      value: dummyData.cancellationRate,
       icon: XCircle,
       color: "bg-rose-500",
     },
@@ -282,11 +133,11 @@ const ReportsAnalytics = () => {
 
   // Chart configurations
   const revenueTrendChartData = {
-    labels: currentData.revenueTrend.labels,
+    labels: dummyData.revenueTrend.labels,
     datasets: [
       {
         label: "Revenue (₹)",
-        data: currentData.revenueTrend.data,
+        data: dummyData.revenueTrend.data,
         backgroundColor: "rgba(14, 165, 233, 0.7)",
         borderColor: "rgb(14, 165, 233)",
         borderWidth: 2,
@@ -296,11 +147,11 @@ const ReportsAnalytics = () => {
   };
 
   const bookingsTrendChartData = {
-    labels: currentData.bookingsTrend.labels,
+    labels: dummyData.bookingsTrend.labels,
     datasets: [
       {
         label: "Bookings",
-        data: currentData.bookingsTrend.data,
+        data: dummyData.bookingsTrend.data,
         backgroundColor: "rgba(16, 185, 129, 0.7)",
         borderColor: "rgb(16, 185, 129)",
         borderWidth: 2,
@@ -310,11 +161,11 @@ const ReportsAnalytics = () => {
   };
 
   const revenueByRouteChartData = {
-    labels: currentData.revenueByRoute.labels,
+    labels: dummyData.revenueByRoute.labels,
     datasets: [
       {
         label: "Revenue (₹)",
-        data: currentData.revenueByRoute.data,
+        data: dummyData.revenueByRoute.data,
         backgroundColor: [
           "rgba(14, 165, 233, 0.7)",
           "rgba(16, 185, 129, 0.7)",
@@ -335,11 +186,11 @@ const ReportsAnalytics = () => {
   };
 
   const revenueByBusChartData = {
-    labels: currentData.revenueByBus.labels,
+    labels: dummyData.revenueByBus.labels,
     datasets: [
       {
         label: "Revenue (₹)",
-        data: currentData.revenueByBus.data,
+        data: dummyData.revenueByBus.data,
         backgroundColor: [
           "rgba(99, 102, 241, 0.7)",
           "rgba(236, 72, 153, 0.7)",
@@ -445,9 +296,9 @@ const ReportsAnalytics = () => {
               onChange={(e) => setScope(e.target.value)}
               className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="overall">Overall</option>
+              <option value="Week">This Week</option>
+              <option value="Month">This Month</option>
+              <option value="Year">Overall</option>
             </select>
             <button
               onClick={handlePrint}
@@ -563,7 +414,7 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {currentData.topTrips.map((trip, index) => (
+                  {dummyData.topTrips.map((trip, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
@@ -599,7 +450,7 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {currentData.topBuses.map((bus, index) => (
+                  {dummyData.topBuses.map((bus, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"

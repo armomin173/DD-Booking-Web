@@ -227,14 +227,6 @@ export const deleteRoute = asynchandller(async (req, res) => {
     });
   }
 
-  // const bus = await Bus.findOne({ routeId: route.id });
-  // if (bus) {
-  //   return res.status(400).json({
-  //     success: false,
-  //     message: "First update or delete bus route",
-  //   });
-  // }
-
   await Route.findByIdAndDelete(id, { new: true });
   await Route.deleteOne({ ogroute: route.id });
   return res.status(200).json({
@@ -641,6 +633,14 @@ export const adminDashboard = asynchandller(async (req, res) => {
 // report and analytics
 
 export const getReport = asynchandller(async (req, res) => {
+  const { period } = req.body;
+  if (!period) {
+    return res.status(400).json({
+      success: false,
+      message: "Plz give period",
+    });
+  }
+
   const totalBookiings = await Ticket.countDocuments({});
   const cancelledBooking = await Ticket.countDocuments({ status: "cancelled" });
   const completedTickets = await Ticket.find({ paymentstatus: "completed" });
@@ -652,73 +652,13 @@ export const getReport = asynchandller(async (req, res) => {
   const average = Math.floor(totalrevenue / totalBookiings);
 
   const now = new Date();
-  now.setDate(now.getDate() - 6);
 
-  const Tickets = await Ticket.find({ createdAt: { $gte: now } });
+  let revenuetrend = [];
+  let bookingtrend = [];
+  let routetrend = {};
+  let bustrend = {};
 
-  const bookingTrend = () => {
-    const daysmap = {
-      0: "Sun",
-      1: "Mon",
-      2: "Tue",
-      3: "Wed",
-      4: "Thu",
-      5: "Fri",
-      6: "Sat",
-    };
-
-    const result = {
-      Sun: 0,
-      Mon: 0,
-      Tue: 0,
-      Wed: 0,
-      Thu: 0,
-      Fri: 0,
-      Sat: 0,
-    };
-    Tickets.forEach((ticket) => {
-      const dayindex = new Date(ticket.createdAt).getDay();
-      const dayname = daysmap[dayindex];
-      result[dayname]++;
-    });
-    return Object.keys(result).map((day) => ({
-      day,
-      count: result[day],
-    }));
-  };
-
-  const revenueTrend = () => {
-    const daysmap = {
-      0: "Sun",
-      1: "Mon",
-      2: "Tue",
-      3: "Wed",
-      4: "Thu",
-      5: "Fri",
-      6: "Sat",
-    };
-
-    const result = {
-      Sun: 0,
-      Mon: 0,
-      Tue: 0,
-      Wed: 0,
-      Thu: 0,
-      Fri: 0,
-      Sat: 0,
-    };
-    Tickets.forEach((ticket) => {
-      const dayindex = new Date(ticket.createdAt).getDay();
-      const dayname = daysmap[dayindex];
-      result[dayname] += ticket.totalamount;
-    });
-    return Object.keys(result).map((day) => ({
-      day,
-      sum: result[day],
-    }));
-  };
-
-  const routeTrend = async () => {
+  const routeTrend = async (Tickets) => {
     const allroute = {};
     for (const ticket of Tickets) {
       const trip = await Trip.findById(ticket.trip);
@@ -740,7 +680,7 @@ export const getReport = asynchandller(async (req, res) => {
     return allroute;
   };
 
-  const busTrend = async () => {
+  const busTrend = async (Tickets) => {
     const allBus = {};
     for (const ticket of Tickets) {
       const trip = await Trip.findById(ticket.trip);
@@ -761,6 +701,225 @@ export const getReport = asynchandller(async (req, res) => {
     return allBus;
   };
 
+  if (period == "Week") {
+    now.setDate(now.getDate() - 6);
+    const Tickets = await Ticket.find({ createdAt: { $gte: now } });
+
+    const bookingTrend = () => {
+      const daysmap = {
+        0: "Sun",
+        1: "Mon",
+        2: "Tue",
+        3: "Wed",
+        4: "Thu",
+        5: "Fri",
+        6: "Sat",
+      };
+
+      const result = {
+        Sun: 0,
+        Mon: 0,
+        Tue: 0,
+        Wed: 0,
+        Thu: 0,
+        Fri: 0,
+        Sat: 0,
+      };
+      Tickets.forEach((ticket) => {
+        const dayindex = new Date(ticket.createdAt).getDay();
+        const dayname = daysmap[dayindex];
+        result[dayname]++;
+      });
+      return Object.keys(result).map((day) => ({
+        day,
+        count: result[day],
+      }));
+    };
+
+    const revenueTrend = () => {
+      const daysmap = {
+        0: "Sun",
+        1: "Mon",
+        2: "Tue",
+        3: "Wed",
+        4: "Thu",
+        5: "Fri",
+        6: "Sat",
+      };
+
+      const result = {
+        Sun: 0,
+        Mon: 0,
+        Tue: 0,
+        Wed: 0,
+        Thu: 0,
+        Fri: 0,
+        Sat: 0,
+      };
+      Tickets.forEach((ticket) => {
+        const dayindex = new Date(ticket.createdAt).getDay();
+        const dayname = daysmap[dayindex];
+        result[dayname] += ticket.totalamount;
+      });
+      return Object.keys(result).map((day) => ({
+        day,
+        sum: result[day],
+      }));
+    };
+    revenuetrend = revenueTrend();
+    bookingtrend = bookingTrend();
+    routetrend = await routeTrend(Tickets);
+    bustrend = await busTrend(Tickets);
+  }
+
+  if (period == "Month") {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    const Tickets = await Ticket.find({
+      createdAt: { $gte: start, $lte: end },
+    });
+
+    const bookingTrend = () => {
+      const result = {
+        week1: 0,
+        week2: 0,
+        week3: 0,
+        week4: 0,
+        week5: 0,
+      };
+
+      Tickets.forEach((ticket) => {
+        const day = new Date(ticket.createdAt).getDate();
+        const weeknumber = Math.ceil(day / 7);
+        result[`week${weeknumber}`]++;
+      });
+      return Object.keys(result).map((week) => ({
+        day:week,
+        count: result[week],
+      }));
+    };
+
+    const revenueTrend = () => {
+      const result = {
+        week1: 0,
+        week2: 0,
+        week3: 0,
+        week4: 0,
+        week5: 0,
+      };
+
+      Tickets.forEach((ticket) => {
+        const day = new Date(ticket.createdAt).getDate();
+        const weeknumber = Math.ceil(day / 7);
+        result[`week${weeknumber}`] += ticket.totalamount;
+      });
+      return Object.keys(result).map((week) => ({
+        day:week,
+        sum: result[week],
+      }));
+    };
+    revenuetrend = revenueTrend();
+    bookingtrend = bookingTrend();
+    routetrend = await routeTrend(Tickets);
+    bustrend = await busTrend(Tickets);
+  }
+
+  if (period == "Year") {
+    const start = new Date(now.getFullYear(), 0, 1);
+    const end = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+
+    const Tickets = await Ticket.find({
+      createdAt: { $gte: start, $lte: end },
+    });
+
+    const bookingTrend = () => {
+      const months = {
+        0: "Jan",
+        1: "Feb",
+        2: "Mar",
+        3: "Apr",
+        4: "May",
+        5: "Jun",
+        6: "Jul",
+        7: "Aug",
+        8: "Sep",
+        9: "Oct",
+        10: "Nov",
+        11: "Dec",
+      };
+
+      const result = {
+        Jan: 0,
+        Feb: 0,
+        Mar: 0,
+        Apr: 0,
+        May: 0,
+        Jun: 0,
+        Jul: 0,
+        Aug: 0,
+        Sep: 0,
+        Oct: 0,
+        Nov: 0,
+        Dec: 0,
+      };
+      Tickets.forEach((ticket) => {
+        const dayindex = new Date(ticket.createdAt).getMonth();
+        const month = months[dayindex];
+        result[month]++;
+      });
+      return Object.keys(result).map((day) => ({
+        day,
+        count: result[day],
+      }));
+    };
+
+    const revenueTrend = () => {
+      const months = {
+        0: "Jan",
+        1: "Feb",
+        2: "Mar",
+        3: "Apr",
+        4: "May",
+        5: "Jun",
+        6: "Jul",
+        7: "Aug",
+        8: "Sep",
+        9: "Oct",
+        10: "Nov",
+        11: "Dec",
+      };
+
+      const result = {
+        Jan: 0,
+        Feb: 0,
+        Mar: 0,
+        Apr: 0,
+        May: 0,
+        Jun: 0,
+        Jul: 0,
+        Aug: 0,
+        Sep: 0,
+        Oct: 0,
+        Nov: 0,
+        Dec: 0,
+      };
+      Tickets.forEach((ticket) => {
+        const dayindex = new Date(ticket.createdAt).getMonth();
+        const month = months[dayindex];
+        result[month] += ticket.totalamount;
+      });
+      return Object.keys(result).map((day) => ({
+        day,
+        sum: result[day],
+      }));
+    };
+
+    revenuetrend = revenueTrend();
+    bookingtrend = bookingTrend();
+    routetrend = await routeTrend(Tickets);
+    bustrend = await busTrend(Tickets);
+  }
+
   return res.status(200).json({
     success: true,
     message: "detail fetched successfully",
@@ -768,10 +927,10 @@ export const getReport = asynchandller(async (req, res) => {
     totalBookiings,
     average,
     cancelRate,
-    revenueTrend: revenueTrend(),
-    bookingTrend: bookingTrend(),
-    routeTrend: await routeTrend(),
-    busTrend: await busTrend(),
+    revenuetrend,
+    bookingtrend,
+    routetrend,
+    bustrend,
   });
 });
 
