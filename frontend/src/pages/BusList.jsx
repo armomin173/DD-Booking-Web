@@ -74,23 +74,26 @@ const BusList = () => {
 
   useEffect(() => {
   if (!source || !destination || !date) return;
+  getBus();
+}, [source,destination,date]);   
 
-  const getBus = async () => {
-    try {
+const getBus = async () => {
+    try {  
+      console.log(source,destination);
+      
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/user/search`,
         { from: source, to: destination, traveldate: date }
       );
-
-      setbus(res.data.buses);
+        setbus(res.data.buses);
+     console.log(res.data);
     } catch (err) {
       console.error(err);
+      setbus([])
       toast.error(err.response?.data?.message || "Failed to fetch bus data");
     }
   };
 
-  getBus();
-}, [source, destination, date]);   
 
   const handleSeatNavigation = (busId, bus) => {
     if (role == "user") {

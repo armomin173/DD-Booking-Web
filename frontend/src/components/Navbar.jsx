@@ -13,7 +13,6 @@ import {
 import axios from "axios";
 import { UserContext } from "../context/UserContext";
 import { AuthAdminContext } from "../context/AuthAdminContext";
-// import { use } from "react";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,28 +30,18 @@ const Navbar = () => {
         {},
         { withCredentials: true }
       )
-      .then((res) => {
+      .finally(()=>{
         setUser(null);
         setRole(null);
         setAdmin(null);
-
         sessionStorage.clear();
         sessionStorage.clear();
-
+        localStorage.clear()
+        localStorage.clear()
         setProfileDropdownOpen(false);
         setMobileMenuOpen(false);
-
         navigate("/");
       })
-      .catch((err) => {
-        console.error("LOGOUT ERROR:", err);
-
-        setUser(null);
-        setRole(null);
-        sessionStorage.clear();
-        sessionStorage.clear();
-        navigate("/");
-      });
   };
   const userInitial = admin?.name
     ? admin.name.charAt(0).toUpperCase()
