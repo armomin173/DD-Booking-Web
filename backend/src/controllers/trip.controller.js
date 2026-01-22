@@ -1,5 +1,6 @@
 import { Bus } from "../models/bus.model.js";
 import { Route } from "../models/route.model.js";
+import { Ticket } from "../models/ticket.model.js";
 import { Trip } from "../models/trip.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { getArrivalTime } from "./admin.controller.js";
@@ -70,6 +71,12 @@ export const getAllTrip = asynchandller(async (req, res) => {
     trips.map(async (trip) => {
       const route = await Route.findById(trip.routeId);
       const bus = await Bus.findById(trip.busId);
+      const tickets = await Ticket.find({ trip: trip.id });
+      let generatedRevenue = 0;
+      tickets.forEach((ticket) => {
+        generatedRevenue += ticket.totalamount;
+      });
+
       return {
         tripId: trip.id,
         tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`,
@@ -78,6 +85,7 @@ export const getAllTrip = asynchandller(async (req, res) => {
         arrivalTime: trip.arrivalTime,
         minimumRevenue: trip.minimumRevenue,
         days: trip.days,
+        generatedRevenue: generatedRevenue,
       };
     }),
   );
