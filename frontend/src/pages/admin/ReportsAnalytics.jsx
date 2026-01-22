@@ -80,11 +80,11 @@ const ReportsAnalytics = () => {
     },
     revenueByRoute: {
       labels: Object.keys(routeTrend),
-      data: Object.keys(routeTrend).map(route=>routeTrend[route].revenue),
+      data: Object.keys(routeTrend).map(route=>routeTrend[route].revenue).sort((a,b)=>b-a).slice(0,5),
     },
     revenueByBus: {
       labels: Object.keys(busTrend),
-      data: Object.keys(busTrend).map(bus=>busTrend[bus].revenue),
+      data: Object.keys(busTrend).map(bus=>busTrend[bus].revenue).sort((a,b)=>b-a).slice(0,5),
     },
     topTrips: Object.keys(routeTrend).map((route) => {
       return {
@@ -414,7 +414,7 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {dummyData.topTrips.map((trip, index) => (
+                  {dummyData.topTrips.sort((a,b)=>b.revenue-a.revenue).slice(0,3).map((trip, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
@@ -450,7 +450,7 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {dummyData.topBuses.map((bus, index) => (
+                  {dummyData.topBuses.sort((a,b)=>b.revenue-a.revenue).slice(0,3).map((bus, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
