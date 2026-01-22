@@ -78,7 +78,7 @@ const SeatSelection = () => {
       }
      
       if (prev.length >= MAX_SEATS) {
-      toast.error("You can select a maximum of 5 seats only");
+      toast("You can select a maximum of 5 seats only");
       return prev;
     }
       return [...prev, seatNo];
