@@ -66,16 +66,25 @@ export const createTrip = asynchandller(async (req, res) => {
 
 export const getAllTrip = asynchandller(async (req, res) => {
   const trips = await Trip.find({});
-
   const trip = await Promise.all(
     trips.map(async (trip) => {
+      const now = new Date();
+      now.setDate(now.getDate() - 6);
       const route = await Route.findById(trip.routeId);
       const bus = await Bus.findById(trip.busId);
-      const tickets = await Ticket.find({ trip: trip.id });
+      const tickets = await Ticket.find({
+        trip: trip.id,
+        createdAt: { $gte: now },
+      });
       let generatedRevenue = 0;
+      let inLoss = false;
       tickets.forEach((ticket) => {
         generatedRevenue += ticket.totalamount;
       });
+
+      if (generatedRevenue < trip.minimumRevenue) {
+        inLoss = true;
+      }
 
       return {
         tripId: trip.id,
@@ -85,7 +94,7 @@ export const getAllTrip = asynchandller(async (req, res) => {
         arrivalTime: trip.arrivalTime,
         minimumRevenue: trip.minimumRevenue,
         days: trip.days,
-        generatedRevenue: generatedRevenue,
+        inLoss: inLoss,
       };
     }),
   );

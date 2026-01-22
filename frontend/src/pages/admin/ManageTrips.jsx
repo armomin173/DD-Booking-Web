@@ -83,8 +83,7 @@ const ManageTrips = () => {
   const [timeInput, setTimeInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
-
+  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
 
   const [filterDay, setFilterDay] = useState("");
   const [filterRoute, setFilterRoute] = useState("");
@@ -96,7 +95,7 @@ const ManageTrips = () => {
   const [confirmTripId, setConfirmTripId] = useState(null);
 
   const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
- 
+
   const filteredTrips = alltrips
     .filter((trip) => {
       if (filterDay && !trip.days.includes(parseInt(filterDay))) return false;
@@ -169,7 +168,7 @@ const ManageTrips = () => {
       );
 
       if (res?.data?.success === true) {
-        setShowSuccess(true)
+        setShowSuccess(true);
         setEditingTrip(null);
         setCount(count + 1);
       } else {
@@ -208,8 +207,8 @@ const ManageTrips = () => {
       )
       .then((res) => {
         if (res.data.success === true) {
-          setCount(count+1)
-          setshowDeleteSuccess(true)
+          setCount(count + 1);
+          setshowDeleteSuccess(true);
         } else {
           toast.error(`${res.data.message}`);
         }
@@ -223,7 +222,9 @@ const ManageTrips = () => {
       })
       .finally(() => {
         setShowConfirmModal(false);
-        setTimeout(()=>{ setshowDeleteSuccess(false)},3000)
+        setTimeout(() => {
+          setshowDeleteSuccess(false);
+        }, 3000);
       });
   };
 
@@ -251,7 +252,9 @@ const ManageTrips = () => {
       {showSuccess && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">Trip updated successfully!</p>
+          <p className="text-emerald-700 font-medium">
+            Trip updated successfully!
+          </p>
         </div>
       )}
 
@@ -327,9 +330,7 @@ const ManageTrips = () => {
           <div
             key={trip.tripId}
             className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
-              trip.status === "cancelled"
-                ? "border-rose-200 opacity-75"
-                : "border-slate-100"
+              trip.inLoss === true ? "border-red-200" : "border-slate-100"
             }`}
           >
             {editingTrip === trip.tripId ? (
