@@ -49,7 +49,7 @@ const Payment = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [paymentResult, setPaymentResult] = useState(null); // 'success' | 'failure' | null
-  const [updatedTicket, setupdatedTicket] = useState([])
+  const [updatedTicket, setupdatedTicket] = useState([]);
   const expiryTimerRef = useRef(null);
   const isPaymentCompletedRef = useRef(false);
 
@@ -91,55 +91,57 @@ const Payment = () => {
   };
 
   useEffect(() => {
-  if (!bookingData?.ticket?._id) return;
+    if (!bookingData?.ticket?._id) return;
 
-  expiryTimerRef.current = setTimeout(async () => {
-    if (isPaymentCompletedRef.current) return;
+    expiryTimerRef.current = setTimeout(
+      async () => {
+        if (isPaymentCompletedRef.current) return;
+
+        try {
+          await axios.delete(
+            `${import.meta.env.VITE_BASE_URI}/api/ticket/delete/${bookingData.ticket._id}`,
+            { withCredentials: true },
+          );
+
+          toast.error("Payment time expired. Ticket cancelled.");
+
+          navigate("/", { replace: true });
+        } catch (error) {
+          console.error("Auto delete failed", error);
+        }
+      },
+      2 * 60 * 1000,
+    ); // 2 minutes
+
+    return () => clearTimeout(expiryTimerRef.current);
+  }, []);
+
+  const handleConfirmPayment = async () => {
+    setShowConfirmModal(false);
+    setIsProcessing(true);
 
     try {
-      await axios.delete(
-        `${import.meta.env.VITE_BASE_URI}/api/ticket/delete/${bookingData.ticket._id}`,
-        { withCredentials: true }
+      const res = await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/ticket/update/payment/${bookingData.ticket._id}`,
+        { price: totalPayable },
+        { withCredentials: true },
       );
+      if (res.data.success === true) {
+        isPaymentCompletedRef.current = true;
+        clearTimeout(expiryTimerRef.current);
 
-      toast.error("Payment time expired. Ticket cancelled.");
-
-      navigate("/", { replace: true });
+        setupdatedTicket(res.data.updatedTicket);
+        setPaymentResult("success");
+      } else {
+        setPaymentResult("failure");
+      }
     } catch (error) {
-      console.error("Auto delete failed", error);
-    }
-  }, 2 * 60 * 1000); // 2 minutes
-
-  return () => clearTimeout(expiryTimerRef.current);
-}, []);
-
-
- const handleConfirmPayment = async () => {
-  setShowConfirmModal(false);
-  setIsProcessing(true);
-
-  try {
-    const res = await axios.put(
-      `${import.meta.env.VITE_BASE_URI}/api/ticket/update/payment/${bookingData.ticket._id}`,
-      {},
-      { withCredentials: true }
-    );
-    if (res.data.success === true) {
-      isPaymentCompletedRef.current = true;
-      clearTimeout(expiryTimerRef.current);
-
-      setupdatedTicket(res.data.updatedTicket);
-      setPaymentResult("success");
-    } else {
+      toast.error("Payment failed", error.message);
       setPaymentResult("failure");
+    } finally {
+      setIsProcessing(false);
     }
-  } catch (error) {
-    toast.error("Payment failed",error.message);
-    setPaymentResult("failure");
-  } finally {
-    setIsProcessing(false);
-  }
-};
+  };
 
   const handleSuccessRedirect = () => {
     const confirmationData = {
@@ -151,10 +153,10 @@ const Payment = () => {
       totalAmount: updatedTicket.totalamount,
       paymentStatus: "Paid",
     };
-    navigate("/booking-confirmation", { state: { booking: bookingData.ticket._id } });
+    navigate("/booking-confirmation", {
+      state: { booking: bookingData.ticket._id },
+    });
   };
- 
-  
 
   const handleRetryPayment = () => {
     setPaymentResult(null);

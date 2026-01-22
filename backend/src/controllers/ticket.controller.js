@@ -411,6 +411,7 @@ export const ticketCancel = asynchandller(async (req, res) => {
 
 export const ticketUpdate = asynchandller(async (req, res) => {
   const { id } = req.params;
+  const {price} = req.body;
   if (!id) {
     return res.status(400).json({
       success: false,
@@ -421,6 +422,7 @@ export const ticketUpdate = asynchandller(async (req, res) => {
   const updatedTicket = await Ticket.findByIdAndUpdate(
     id,
     {
+      totalamount:price,
       paymentstatus: "completed",
     },
     { new: true },
