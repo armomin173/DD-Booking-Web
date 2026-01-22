@@ -40,7 +40,7 @@ const ReportsAnalytics = () => {
   const [routeTrend, setrouteTrend] = useState({});
   const [busTrend, setbusTrend] = useState({});
 
-   useEffect(() => {
+  useEffect(() => {
     loadreport();
   }, [scope]);
 
@@ -53,7 +53,7 @@ const ReportsAnalytics = () => {
         },
         { withCredentials: true },
       );
-      console.log(response.data)
+      console.log(response.data);
       setDashboard(response.data);
       setrevenueTrend(response.data?.revenuetrend);
       setbookingTrend(response.data?.bookingtrend);
@@ -80,11 +80,17 @@ const ReportsAnalytics = () => {
     },
     revenueByRoute: {
       labels: Object.keys(routeTrend),
-      data: Object.keys(routeTrend).map(route=>routeTrend[route].revenue).sort((a,b)=>b-a).slice(0,5),
+      data: Object.keys(routeTrend)
+        .map((route) => routeTrend[route].revenue)
+        .sort((a, b) => b - a)
+        .slice(0, 5),
     },
     revenueByBus: {
       labels: Object.keys(busTrend),
-      data: Object.keys(busTrend).map(bus=>busTrend[bus].revenue).sort((a,b)=>b-a).slice(0,5),
+      data: Object.keys(busTrend)
+        .map((bus) => busTrend[bus].revenue)
+        .sort((a, b) => b - a)
+        .slice(0, 5),
     },
     topTrips: Object.keys(routeTrend).map((route) => {
       return {
@@ -101,7 +107,6 @@ const ReportsAnalytics = () => {
       };
     }),
   };
-
 
   // Report Cards Data
   const reportCards = [
@@ -330,7 +335,7 @@ const ReportsAnalytics = () => {
             {reportCards.map((item, index) => (
               <div
                 key={index}
-                className="bg-white rounded-xl p-6 shadow-sm border border-slate-100"
+                className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -414,31 +419,34 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {dummyData.topTrips.sort((a,b)=>b.revenue-a.revenue).slice(0,3).map((trip, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-sky-100 text-sky-700 rounded-full flex items-center justify-center font-bold text-sm">
-                          {index + 1}
+                  {dummyData.topTrips
+                    .sort((a, b) => b.revenue - a.revenue)
+                    .slice(0, 3)
+                    .map((trip, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-sky-100 text-sky-700 rounded-full flex items-center justify-center font-bold text-sm">
+                            {index + 1}
+                          </div>
+                          <div>
+                            <p className="font-medium text-slate-800">
+                              {trip.name}
+                            </p>
+                            <p className="text-sm text-slate-500">
+                              {trip.bookings} bookings
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium text-slate-800">
-                            {trip.name}
-                          </p>
-                          <p className="text-sm text-slate-500">
-                            {trip.bookings} bookings
+                        <div className="text-right">
+                          <p className="font-semibold text-emerald-600">
+                            {trip.revenue}
                           </p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-emerald-600">
-                          {trip.revenue}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
 
@@ -450,31 +458,34 @@ const ReportsAnalytics = () => {
                   </h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {dummyData.topBuses.sort((a,b)=>b.revenue-a.revenue).slice(0,3).map((bus, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-violet-100 text-violet-700 rounded-full flex items-center justify-center font-bold text-sm">
-                          {index + 1}
+                  {dummyData.topBuses
+                    .sort((a, b) => b.revenue - a.revenue)
+                    .slice(0, 3)
+                    .map((bus, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-4 bg-slate-50 rounded-lg"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-violet-100 text-violet-700 rounded-full flex items-center justify-center font-bold text-sm">
+                            {index + 1}
+                          </div>
+                          <div>
+                            <p className="font-medium text-slate-800">
+                              {bus.name}
+                            </p>
+                            <p className="text-sm text-slate-500">
+                              {bus.trips} trips
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium text-slate-800">
-                            {bus.name}
-                          </p>
-                          <p className="text-sm text-slate-500">
-                            {bus.trips} trips
+                        <div className="text-right">
+                          <p className="font-semibold text-emerald-600">
+                            {bus.revenue}
                           </p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-emerald-600">
-                          {bus.revenue}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             </div>
