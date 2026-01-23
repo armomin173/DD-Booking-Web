@@ -330,7 +330,7 @@ const ManageTrips = () => {
           <div
             key={trip.tripId}
             className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
-              trip.inLoss === true ? "border-red-200" : "border-slate-100"
+              trip.inLoss === true ? "border-red-400" : "border-slate-100"
             }`}
           >
             {editingTrip === trip.tripId ? (
