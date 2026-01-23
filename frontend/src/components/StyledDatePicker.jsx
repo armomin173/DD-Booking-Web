@@ -58,7 +58,7 @@ const StyledDatePicker = ({
   };
 
   return (
-    <div className="relative w-full mt-[2px]">
+    <div className="relative w-full datepicker-container">
       <DatePicker
         id={id}
         selected={selectedDate}
@@ -67,30 +67,23 @@ const StyledDatePicker = ({
         dateFormat="dd MMM yyyy"
         placeholderText={placeholder}
         customInput={<CustomInput placeholder={placeholder} hasError={hasError} />}
-        popperClassName="styled-datepicker-popper !z-[100]"
+        popperClassName="styled-datepicker-popper"
         calendarClassName="styled-datepicker-calendar"
         wrapperClassName="w-full"
         showPopperArrow={false}
         popperPlacement="bottom-start"
-        portalId=""
         popperModifiers={[
           {
             name: 'offset',
             options: {
-              offset: [0, 14],
+              offset: [0, 4],
             },
           },
           {
             name: 'preventOverflow',
             options: {
-              rootBoundary: 'viewport',
+              boundary: 'clippingParents',
               padding: 8,
-            },
-          },
-          {
-            name: 'flip',
-            options: {
-              fallbackPlacements: ['top-start', 'bottom-end'],
             },
           },
         ]}
