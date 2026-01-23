@@ -6,8 +6,8 @@ import AuthAdminProvider from "./context/AuthAdminContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <AuthAdminProvider>
-      <UserProvider>
-            <App />
-      </UserProvider>
-  </AuthAdminProvider>
+    <UserProvider>
+      <App />
+    </UserProvider>
+  </AuthAdminProvider>,
 );

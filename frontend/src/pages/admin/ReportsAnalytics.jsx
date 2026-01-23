@@ -5,6 +5,7 @@ import {
   TrendingUp,
   XCircle,
   Printer,
+  Loader2,
 } from "lucide-react";
 import {
   Chart as ChartJS,
@@ -39,6 +40,7 @@ const ReportsAnalytics = () => {
   const [bookingTrend, setbookingTrend] = useState([]);
   const [routeTrend, setrouteTrend] = useState({});
   const [busTrend, setbusTrend] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadreport();
@@ -53,7 +55,7 @@ const ReportsAnalytics = () => {
         },
         { withCredentials: true },
       );
-      console.log(response.data);
+
       setDashboard(response.data);
       setrevenueTrend(response.data?.revenuetrend);
       setbookingTrend(response.data?.bookingtrend);
@@ -61,6 +63,8 @@ const ReportsAnalytics = () => {
       setbusTrend(response.data?.bustrend);
     } catch (error) {
       console.error(error);
+    }finally{
+      setLoading(false)
     }
   };
 
@@ -250,6 +254,15 @@ const ReportsAnalytics = () => {
       day: "numeric",
     });
   };
+
+   if (loading) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-muted-foreground text-sm">Loading Report...</p>
+    </div>
+  );
+}
 
   return (
     <>
