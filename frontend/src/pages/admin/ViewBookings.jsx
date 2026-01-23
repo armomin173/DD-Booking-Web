@@ -52,9 +52,9 @@ const ViewBookings = () => {
   // Sort
   filteredBookings.sort((a, b) => {
     if (sortBy === "date_desc")
-      return new Date(b.bookedAt) - new Date(a.bookedAt);
+      return new Date(b.bookedon) - new Date(a.bookedon);
     if (sortBy === "date_asc")
-      return new Date(a.bookedAt) - new Date(b.bookedAt);
+      return new Date(a.bookedon) - new Date(b.bookedon);
     if (sortBy === "status") return a.status.localeCompare(b.status);
     return 0;
   });
@@ -121,7 +121,7 @@ const ViewBookings = () => {
             className="px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
           >
             <option value="all">All Status</option>
-            <option value="current">Booked</option>
+            <option value="booked">Booked</option>
             <option value="cancelled">Cancelled</option>
             <option value="expired">Expired</option>
           </select>
@@ -143,7 +143,7 @@ const ViewBookings = () => {
       <div className="space-y-4">
         {paginatedBookings.map((booking) => (
           <div
-            key={booking.id}
+            key={booking.ticketid}
             className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
           >
             {/* Main Card Content */}
@@ -205,10 +205,10 @@ const ViewBookings = () => {
 
                   {/* Expand Button */}
                   <button
-                    onClick={() => toggleExpand(booking.id)}
+                    onClick={() => toggleExpand(booking.ticketid)}
                     className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                   >
-                    {expandedBooking === booking.id ? (
+                    {expandedBooking === booking.ticketid ? (
                       <ChevronUp className="w-5 h-5" />
                     ) : (
                       <ChevronDown className="w-5 h-5" />
@@ -219,7 +219,7 @@ const ViewBookings = () => {
             </div>
 
             {/* Expanded Content */}
-            {expandedBooking === booking.id && (
+            {expandedBooking === booking.ticketid && (
               <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-0 border-t border-slate-100">
                 <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   <div>

@@ -203,7 +203,7 @@ const AddBus = () => {
             name="busNumber"
             value={formData.busNumber}
             onChange={handleChange}
-            placeholder="e.g., TX-1234"
+            placeholder="e.g., GJ05LT1234"
             className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
               errors.busNumber
                 ? "border-rose-300 bg-rose-50"
