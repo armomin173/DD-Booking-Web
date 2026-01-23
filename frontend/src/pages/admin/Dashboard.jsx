@@ -134,7 +134,7 @@ const Dashboard = () => {
     ],
   };
 
-  // Dummy chart data - Bookings Trend (This Week)
+
   const bookingsTrendData = {
     labels: bookingTrend?.map((day)=>day.day),
     datasets: [
@@ -149,7 +149,7 @@ const Dashboard = () => {
     ],
   };
 
-  // Dummy chart data - Revenue by Route (This Week)
+  
   const revenueByRouteData = {
     labels: Object.keys(routeTrend),
     datasets: [
