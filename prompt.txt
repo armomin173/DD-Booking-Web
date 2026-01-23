@@ -2117,3 +2117,57 @@ Restrictions:
 - Do NOT modify existing menu items.
 - Do NOT touch profile dropdown logic.
 - Do NOT change desktop sidebar behavior.
+
+
+<---------------------- GLOBAL DATE PICKER – STYLED & CONSISTENT CALENDAR UPGRADE ------------------------------>
+
+Replace ALL native <input type="date"> fields across the entire project with a styled and consistent date picker using a lightweight library.
+
+IMPORTANT RULES:
+- Replace date inputs EVERYWHERE in the project where a calendar is used.
+- Do NOT keep any native <input type="date">.
+- Use a lightweight library such as react-datepicker.
+- Do NOT use heavy UI frameworks.
+- Keep existing form logic, validation, and state handling unchanged.
+
+Library:
+- Use react-datepicker.
+
+Custom Input Styling (VERY IMPORTANT):
+- Render the date picker using a CUSTOM input component.
+- The input must reuse the SAME Tailwind CSS classes as the city autocomplete inputs.
+- Height, padding, border, font size, and focus ring must match Source and Destination inputs exactly.
+- Add a small calendar (📅) icon inside the input on the right side.
+
+Layout:
+- Date input appears in the SAME ROW as Source and Destination.
+- All three inputs must be perfectly aligned vertically and horizontally.
+
+Behavior:
+- Disable all past dates.
+- Default selected date = current search / selected date.
+- Date format displayed in the input must be:
+  - DD MM YYYY (example: 24 Jan 2026)
+
+Calendar Popup:
+- White background
+- Rounded corners
+- Shadow
+- Theme color highlight to match existing blue theme
+- Opens directly below the date input
+- Proper z-index so it does not go behind dropdowns or other UI
+
+Animation:
+- Add smooth open / close animation for the calendar popup.
+
+Scope:
+- Apply this styled date picker to:
+  - Home page search
+  - Bus List Modify Search
+  - Any admin or booking page where date input exists
+
+Restrictions:
+- Do NOT change backend APIs.
+- Do NOT change form submission logic.
+- Do NOT break validation.
+- Do NOT change layout structure other than replacing the date input UI.
