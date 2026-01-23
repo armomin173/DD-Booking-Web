@@ -2068,3 +2068,52 @@ Restrictions:
 - Do NOT navigate away from this page.
 - Do NOT change backend APIs.
 - Do NOT change bus card layout or result rendering.
+
+
+
+<---------------------- ADMIN PANEL – RESPONSIVE SIDEBAR WITH HAMBURGER MENU ------------------------------>
+
+Fix the Admin sidebar so it works properly on mobile and smaller screens by adding a responsive hamburger menu with a slide‑in sidebar.
+
+IMPORTANT RULES:
+- Do NOT remove the existing sidebar layout on desktop.
+- Do NOT break existing navigation or profile menu logic.
+- Do NOT use external UI libraries.
+- Use only React state, Tailwind CSS, and existing layout structure.
+
+Current Problem:
+- Sidebar disappears completely on mobile and small screens.
+- No way to navigate in admin on mobile.
+
+New Responsive Behavior:
+
+Desktop (large screens):
+- Sidebar must remain always visible.
+- No hamburger button should be shown.
+
+Tablet / Mobile (small and medium screens):
+- Sidebar must be hidden by default.
+- Add a NEW hamburger (☰) button on the LEFT side of the top navbar, just BEFORE the logo.
+- Keep the existing profile menu / avatar on the RIGHT side unchanged.
+
+Sidebar Toggle:
+- Clicking the left hamburger button should:
+  - Slide the sidebar in from the LEFT.
+  - Show a dark semi‑transparent overlay behind the sidebar.
+- Sidebar should close when:
+  - Clicking outside on the overlay.
+  - Clicking any sidebar menu item.
+
+Animation:
+- Use smooth slide‑in / slide‑out animation for the sidebar.
+
+Styling & Layout:
+- Sidebar width and content must remain unchanged.
+- Overlay should cover the full screen behind the sidebar.
+- Ensure proper z‑index so sidebar appears above page content.
+
+Restrictions:
+- Do NOT add new routes.
+- Do NOT modify existing menu items.
+- Do NOT touch profile dropdown logic.
+- Do NOT change desktop sidebar behavior.
