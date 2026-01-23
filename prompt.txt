@@ -2171,3 +2171,88 @@ Restrictions:
 - Do NOT change form submission logic.
 - Do NOT break validation.
 - Do NOT change layout structure other than replacing the date input UI.
+
+<---------------------- DATE PICKER – FIX POPUP POSITION (TOP LEFT BUG) ------------------------------>
+
+Fix the react-datepicker popup positioning so the calendar opens correctly below the input instead of appearing at the top‑left corner of the screen.
+
+IMPORTANT RULES:
+- Do NOT change existing form logic or validation.
+- Do NOT remove react-datepicker.
+- Do NOT change input styling.
+- Only fix positioning and rendering behavior.
+
+Current Problem:
+- Calendar popup opens at the top‑left corner of the screen instead of below the date input.
+
+Required Fix:
+
+Rendering:
+- Disable portal rendering:
+  - Set withPortal={false}
+- Ensure the date picker renders relative to the input container.
+
+Positioning:
+- Set:
+  - popperPlacement="bottom-start"
+- Ensure the input wrapper container has:
+  - position: relative
+
+Z‑Index:
+- Add proper z-index to the calendar popup so it appears above:
+  - Autocomplete dropdowns
+  - Other form elements
+
+Layout Safety:
+- Calendar must open directly BELOW the date input.
+- Must work correctly when inputs are in the SAME ROW (From, To, Date).
+- Must not be clipped by parent containers.
+
+Restrictions:
+- Do NOT change backend APIs.
+- Do NOT change date format or disabled date logic.
+- Do NOT change animations.
+
+
+<---------------------- ADMIN NAVBAR – FIX DOUBLE HAMBURGER CONFLICT ON MOBILE ------------------------------>
+
+Fix the mobile navbar so there is no confusion between the sidebar hamburger and the profile menu.
+
+IMPORTANT RULES:
+- Do NOT change desktop navbar behavior.
+- Do NOT break existing profile dropdown logic.
+- Do NOT remove sidebar toggle feature.
+- Use only responsive Tailwind / React conditional rendering.
+
+Current Problem:
+- On mobile there are TWO hamburger icons:
+  - Left hamburger = sidebar
+  - Right hamburger = profile menu
+- This causes confusion and bad UX.
+
+Required Behavior (MOBILE ONLY):
+
+Left Side:
+- Keep the LEFT hamburger button to toggle the SIDEBAR.
+
+Right Side (Profile):
+- REMOVE the profile hamburger icon on mobile.
+- Replace it with:
+  - A user avatar icon (or user circle icon).
+- Clicking the avatar should open the SAME existing profile dropdown menu.
+
+Desktop Behavior:
+- Keep the navbar EXACTLY the same as before.
+- Keep profile menu and layout unchanged on large screens.
+
+Responsive Rules:
+- On small screens:
+  - Show sidebar hamburger on LEFT.
+  - Show avatar icon on RIGHT.
+- On large screens:
+  - Show original layout (no changes).
+
+Restrictions:
+- Do NOT remove profile menu.
+- Do NOT move sidebar toggle to the right.
+- Do NOT change routes or navigation logic.
