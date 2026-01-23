@@ -58,7 +58,7 @@ const StyledDatePicker = ({
   };
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full mt-[2px]">
       <DatePicker
         id={id}
         selected={selectedDate}
@@ -77,7 +77,7 @@ const StyledDatePicker = ({
           {
             name: 'offset',
             options: {
-              offset: [0, 8],
+              offset: [0, 14],
             },
           },
           {

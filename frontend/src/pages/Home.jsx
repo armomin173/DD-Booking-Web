@@ -13,6 +13,8 @@ import {
 import axios from "axios";
 import CityAutocomplete from '../components/CityAutocomplete';
 
+import StyledDatePicker from '../components/StyledDatePicker';
+
 const Home = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -170,7 +172,7 @@ const Home = () => {
                     >
                       Travel Date
                     </label>
-                    <div className="relative">
+                    {/* <div className="relative">
                       <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                       <input
                         type="date"
@@ -186,7 +188,15 @@ const Home = () => {
                             : "border-gray-200"
                         } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
                       />
-                    </div>
+                    </div> */}
+                    <StyledDatePicker
+                        id="modify-date"
+                        name="travelDate"
+                        value={formData.travelDate}
+                        onChange={handleInputChange}
+                        placeholder="Select date"
+                        hasError={!!errors.travelDate}
+                      />
                     {errors.travelDate && (
                       <p className="text-sm text-red-500">
                         {errors.travelDate}

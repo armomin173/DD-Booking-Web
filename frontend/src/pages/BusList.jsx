@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import CityAutocomplete from "../components/CityAutocomplete";
+import StyledDatePicker from '../components/StyledDatePicker';
 
 const BusList = () => {
   const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -292,21 +293,14 @@ const getBus = async () => {
                     >
                       Travel Date
                     </label>
-                    <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <input
-                        type="date"
+                    <StyledDatePicker
                         id="modify-date"
                         name="travelDate"
                         value={modifyForm.travelDate}
                         onChange={handleModifyInputChange}
-                        min={today}
-                        className={`w-full pl-10 pr-4 py-3 rounded-xl border ${modifyErrors.travelDate
-                            ? "border-red-500"
-                            : "border-gray-200"
-                          } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                        placeholder="Select date"
+                        hasError={!!modifyErrors.travelDate}
                       />
-                    </div>
                     {modifyErrors.travelDate && (
                       <p className="text-sm text-destructive">
                         {modifyErrors.travelDate}
