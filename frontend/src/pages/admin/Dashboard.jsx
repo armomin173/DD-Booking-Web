@@ -21,6 +21,8 @@ import {
   Legend,
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
+import { DashboardSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
 
 // Register Chart.js components
 ChartJS.register(
@@ -43,6 +45,8 @@ const Dashboard = () => {
   const [revenueTrend,setrevenueTrend] = useState([])
   const [bookingTrend,setbookingTrend] = useState([])
   const [routeTrend,setrouteTrend] = useState({})
+  const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     fetchDashboard();
@@ -54,6 +58,12 @@ const Dashboard = () => {
 
   const fetchDashboard = async () => {
     try {
+
+      setIsLoading(true);          //tart loader
+
+      await waitForLoader();      // fake delay delay
+
+
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/home`,
         { withCredentials: true },
@@ -66,7 +76,9 @@ const Dashboard = () => {
       
     } catch (error) {
       console.error(error);
-    }
+    } finally {
+    setIsLoading(false);        //stop loader always
+  }
   };
 
   const summaryData = [
@@ -190,14 +202,9 @@ const Dashboard = () => {
     },
   };
 
-  if (Object.keys(dashboard).length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground text-sm">Loading dashboard...</p>
-      </div>
-    );
-  }
+  if (isLoading) {
+  return <DashboardSkeleton />;
+}
   return (
     <div className="space-y-6">
       {/* Page Header */}
