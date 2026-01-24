@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 import CityAutocomplete from "../components/CityAutocomplete";
 import StyledDatePicker from '../components/StyledDatePicker';
 import { BusListSkeleton } from '../components/skeletons';
+import { waitForLoader } from "../helpers/loaderDelay";
 
 const BusList = () => {
   const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -55,8 +56,6 @@ const BusList = () => {
   });
   const [modifyErrors, setModifyErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
-  const LOADER_DELAY = Number(import.meta.env.VITE_LOADER_DELAY) // loader delay for testin in milliseconds @prit keep in mind to remove this later once testing 
-  // const LOADER_DELAY = Number(import.meta.env.VITE_LOADER_DELAY) || 0 ; // loader delay for testin in milliseconds @prit keep in mind to remove this later once testing 
 
 const [isLoading, setIsLoading] = useState(false);
 
@@ -87,10 +86,8 @@ const getBus = async () => {
     try {  
       setIsLoading(true);          // starting loader
 
-    // Artificial delay for testing the implementattion 
-    if (LOADER_DELAY > 0) {
-      await new Promise((resolve) => setTimeout(resolve, LOADER_DELAY));
-    }
+    // fake delay for testing the implementattion 
+    await waitForLoader();
 
       console.log(source,destination);
       
