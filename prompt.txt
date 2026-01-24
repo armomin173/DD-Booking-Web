@@ -2326,3 +2326,152 @@ Also mention clearly:
 - What specifically fixed the calendar table overflow
 
 This summary is REQUIRED so I can review and track the exact changes.
+
+
+<---------------------- GLOBAL SKELETON LOADER SYSTEM – ALL MAJOR API PAGES (ARCHITECTURE + INTEGRATION) ------------------------------>
+
+Design and implement a GLOBAL loading / skeleton loader system for the QuickBus project and integrate it into ALL major pages that use or simulate API calls.
+
+This must be a scalable, professional loading architecture that can later be reused with real backend APIs.
+
+GOAL:
+- Provide consistent, modern loading UX across the app.
+- Use skeleton loaders for data‑heavy pages.
+- Use simple spinner / fallback loader for simple transitions.
+- Use timeout‑based loading for now (since dummy data is used).
+- Keep code clean, readable, and easy to extend in the future.
+
+--------------------
+LOADER ARCHITECTURE (VERY IMPORTANT)
+--------------------
+
+Create a BASE skeleton system:
+
+- Create a reusable base skeleton component / utility that controls:
+  - Shimmer animation (left → right)
+  - Colors
+  - Timing
+  - Common styles
+
+On top of this base system, create PAGE‑SPECIFIC skeleton loaders such as:
+
+- Bus List Skeleton (matches bus result cards layout)
+- Dashboard Skeleton (matches KPI cards / charts layout)
+- Table / List Skeleton (for tables or lists if present)
+
+All skeleton loaders must:
+- Share the SAME animation style
+- Share the SAME color theme
+- Only differ in layout shape
+
+--------------------
+PAGES TO APPLY LOADERS
+--------------------
+
+Apply loading simulation and skeleton loaders on:
+
+- All MAJOR pages that use or simulate API calls, such as:
+  - Bus List / Search Results page
+  - Admin Dashboard
+  - Any page where data is fetched or simulated
+
+Do NOT apply loaders on:
+- Static pages
+- Pages without API / data loading behavior
+
+--------------------
+LOADER TYPE STRATEGY
+--------------------
+
+Use TWO types of loaders:
+
+1. Skeleton loaders:
+   - For data‑heavy pages (Bus List, Dashboard, tables, cards)
+
+2. Simple spinner / fallback loader:
+   - For light transitions or simple loading states
+
+--------------------
+ANIMATION & THEME
+--------------------
+
+Animation:
+- Use shimmer animation moving LEFT → RIGHT (professional standard)
+
+Theme:
+- Use neutral grey skeleton colors
+- Must subtly match the QuickBus theme
+- Must NOT look too dark, flashy, or stand out from UI
+
+--------------------
+INTEGRATION MODE (TEMPORARY – DUMMY DATA)
+--------------------
+
+Since the project currently uses DUMMY DATA:
+
+- Use timeout‑based loading simulation on all applicable pages.
+- Example behavior:
+  - Show skeleton loader when page loads
+  - Wait 1.5 – 2 seconds using setTimeout
+  - Then hide loader and show real content
+
+IMPORTANT:
+- Structure the code so that:
+  - setTimeout can later be easily replaced with real API loading state
+  - No refactor should be needed when backend is connected
+
+--------------------
+CODE QUALITY REQUIREMENTS
+--------------------
+
+- Keep components small and readable
+- Use clear naming:
+  - BaseSkeleton
+  - BusListSkeleton
+  - DashboardSkeleton
+  etc.
+- Avoid duplicated animation logic
+- Make it easy to add new skeleton loaders for future pages
+
+--------------------
+RESTRICTIONS
+--------------------
+
+- Do NOT change routing logic
+- Do NOT change API logic
+- Do NOT redesign existing layouts
+- Only wrap existing content with loading states and skeleton loaders
+
+--------------------
+FINAL RESULT MUST BE
+--------------------
+
+- Global skeleton loader system implemented
+- Skeleton loaders visible on all major API / simulated API pages
+- Shimmer animation consistent across app
+- Timeout‑based loading working correctly
+- Clean structure ready for real API integration
+- Professional booking‑app style UX
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add a section titled:
+
+"CHANGES MADE SUMMARY"
+
+In this section, clearly list:
+
+1. All files created or modified  
+2. For each file:
+   - What was added or changed (base skeleton, page skeleton, page integration, timeout logic, CSS, etc.)
+   - WHY it was changed  
+
+Also mention clearly:
+- Which pages now use skeleton loaders
+- Which pages use spinner loader
+- How timeout‑based loading is implemented
+- How this can later be replaced with real API loading state
+
+This summary is REQUIRED so the changes can be reviewed and tracked.
