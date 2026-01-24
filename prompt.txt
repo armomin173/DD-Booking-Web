@@ -2256,3 +2256,73 @@ Restrictions:
 - Do NOT remove profile menu.
 - Do NOT move sidebar toggle to the right.
 - Do NOT change routes or navigation logic.
+
+
+<---------------------- STYLED DATE PICKER – FIX CALENDAR TABLE OVERFLOW (FINAL LAYOUT + CHANGE SUMMARY) ------------------------------>
+
+The popup positioning and color issues are FIXED and correct now.  
+The ONLY remaining issue is the INNER CALENDAR TABLE overflowing to the right.
+
+CURRENT BUG:
+- The calendar popup container is aligned correctly under the input.
+- But the inner dates table is wider than the container.
+- Result:
+  - Dates grid goes OUTSIDE the popup on the right side.
+
+ROOT CAUSE:
+- The calendar table has a fixed natural width.
+- The popup container is being forced narrower than the calendar content.
+
+REQUIREMENT (IMPORTANT DESIGN DECISION):
+
+We ACCEPT a size compromise.
+
+FINAL BEHAVIOR MUST BE:
+- The popup must remain:
+  - Anchored directly below the input
+  - Left edge aligned with the input
+- BUT:
+  - The popup container is ALLOWED to be WIDER than the input
+  - The popup width must EXPAND to fully contain the calendar table
+  - NO inner table should ever overflow outside the popup
+
+RULES:
+- Do NOT force the calendar table to shrink or scale.
+- Do NOT cut or hide columns.
+- Do NOT allow overflow outside the popup.
+
+LAYOUT GOAL:
+- Left edges of input and popup aligned
+- Popup may extend slightly to the RIGHT if needed
+- Calendar table must fit completely inside the popup
+- No horizontal overflow, no clipping, no broken grid
+
+FINAL RESULT MUST BE:
+- Calendar fully visible inside popup
+- No overflow on right side
+- Clean alignment under input
+- Professional booking‑style date picker behavior
+
+--------------------
+MANDATORY CHANGE SUMMARY (VERY IMPORTANT)
+--------------------
+
+Along with fixing the issue, you MUST clearly document what you changed.
+
+At the END of your response, add a section titled:
+
+"CHANGES MADE SUMMARY"
+
+In this section, list:
+
+1. All files you modified  
+2. For each file:
+   - What part was changed (wrapper / popper / calendar container / CSS etc.)
+   - WHY it was changed (width control, anchoring, overflow fix, etc.)
+
+Also mention clearly:
+- What now controls the popup width
+- What element is now used as the anchor reference
+- What specifically fixed the calendar table overflow
+
+This summary is REQUIRED so I can review and track the exact changes.

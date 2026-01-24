@@ -480,22 +480,24 @@ body {
 .datepicker-container .react-datepicker-popper {
   z-index: 100 !important;
   position: absolute !important;
-  top: 100% !important;
+  top: 123% !important;
   left: 0 !important;
-  right: 0 !important;
+  /* right: 0 !important; */
   transform: none !important;
-  width: 100% !important;
+  width: auto !important;
+  min-width: 280px !important;
   padding-top: 4px !important;
 }
 
 .datepicker-container .react-datepicker {
-  width: 100% !important;
-  max-width: 100% !important;
+  width: auto !important;
+  min-width: 280px !important;
   box-sizing: border-box !important;
 }
 
 .datepicker-container .react-datepicker__month-container {
-  width: 100% !important;
+  width: auto !important;
+  float: none !important;
 }
 
 .styled-datepicker-calendar {
