@@ -6,12 +6,15 @@ import {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
-  Loader2,
 } from "lucide-react";
 import axios from "axios";
+import BookingListSkeleton from "../../components/skeletons/TableSkeleton";
+import { waitForLoader } from "../../helpers/loaderDelay";
 
 const ViewBookings = () => {
   const [allBookings, setAllBookings] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     fetchBookings();
@@ -22,6 +25,13 @@ const ViewBookings = () => {
   };
   const fetchBookings = async () => {
     try {
+
+
+      setIsLoading(true);        //start skeleton
+
+      await waitForLoader();    //fake artificial delay
+
+
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/ticket/admin/get`,
         { withCredentials: true },
@@ -29,7 +39,9 @@ const ViewBookings = () => {
       setAllBookings(response.data.allticket);
     } catch (error) {
       console.error(error);
-    }
+    }finally {
+    setIsLoading(false);      // 🔹 stop skeleton always
+  }
   };
   const [searchPnr, setSearchPnr] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -71,14 +83,20 @@ const ViewBookings = () => {
     setExpandedBooking(expandedBooking === id ? null : id);
   };
 
-  if (allBookings.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground text-sm">Loading Buses...</p>
-      </div>
-    );
+  // if (allBookings.length === 0) {
+  //   return (
+  //     <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+  //       <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  //       <p className="text-muted-foreground text-sm">Loading Buses...</p>
+  //     </div>
+  //   );
+  // }
+
+  // 🔹 Show skeleton while loading bookings
+  if (isLoading) {
+    return <BookingListSkeleton count={5} />;
   }
+
 
   return (
     <div className="space-y-6">
@@ -160,11 +178,10 @@ const ViewBookings = () => {
 
                   {/* Status */}
                   <span
-                    className={`inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium ${
-                      booking.status === "booked"
+                    className={`inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium ${booking.status === "booked"
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-rose-100 text-rose-700"
-                    }`}
+                      }`}
                   >
                     {capitalizeFirstLetter(booking.status)}
                   </span>
@@ -252,7 +269,7 @@ const ViewBookings = () => {
           </div>
         ))}
 
-        {paginatedBookings.length === 0 && (
+        {!isLoading && paginatedBookings.length === 0 && (
           <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
             <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <p className="text-slate-500">No bookings found.</p>

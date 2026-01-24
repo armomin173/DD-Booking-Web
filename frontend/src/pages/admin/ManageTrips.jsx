@@ -7,10 +7,12 @@ import {
   Ban,
   Clock,
   Calendar,
-  Loader2,
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
+import { TripGridSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
+
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -46,16 +48,19 @@ const ManageTrips = () => {
   const [allbuses, setallBuses] = useState([]);
   const [alltrips, setalltrips] = useState([]);
   const [count, setCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     getBus();
   }, [count]);
-  useEffect(() => {
-    getBus();
-  }, []);
 
   const getBus = async () => {
     try {
+      setIsLoading(true);        // start skeleton
+
+      await waitForLoader();    // fake delay
+
       const resbus = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
         { withCredentials: true },
@@ -70,7 +75,9 @@ const ManageTrips = () => {
       setallBuses(resbus.data.busInfo);
     } catch (error) {
       toast.error(`${error.message}`);
-    }
+    }finally {
+    setIsLoading(false);      // 🔹 stop skeleton always
+  }
   };
 
   const buses = allbuses.map((bus) => ({
@@ -177,8 +184,8 @@ const ManageTrips = () => {
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          error?.message ||
-          "Something went wrong",
+        error?.message ||
+        "Something went wrong",
       );
     } finally {
       setIsSubmitting(false);
@@ -216,8 +223,8 @@ const ManageTrips = () => {
       .catch((error) => {
         toast.error(
           error?.response?.data?.message ||
-            error?.message ||
-            "Something went wrong",
+          error?.message ||
+          "Something went wrong",
         );
       })
       .finally(() => {
@@ -228,14 +235,21 @@ const ManageTrips = () => {
       });
   };
 
-  if (alltrips.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground text-sm">Loading Trips...</p>
-      </div>
-    );
-  }
+  // if (alltrips.length === 0) {
+  //   return (
+  //     <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+  //       <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  //       <p className="text-muted-foreground text-sm">Loading Trips...</p>
+  //     </div>
+  //   );
+  // }
+
+
+  //show skeleton while loading trips
+if (isLoading) {
+  return <TripGridSkeleton count={4} />;
+}
+
   return (
     <div className="space-y-6">
       <Toaster />
@@ -329,9 +343,8 @@ const ManageTrips = () => {
         {filteredTrips.map((trip) => (
           <div
             key={trip.tripId}
-            className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
-              trip.inLoss === true ? "border-red-400" : "border-slate-100"
-            }`}
+            className={`bg-white rounded-xl shadow-sm border overflow-hidden ${trip.inLoss === true ? "border-red-400" : "border-slate-100"
+              }`}
           >
             {editingTrip === trip.tripId ? (
               // Edit Form (Inline Expanded)
@@ -356,7 +369,7 @@ const ManageTrips = () => {
                   <input
                     type="text"
                     value={trip.tripname}
-                    onChange={() => {}}
+                    onChange={() => { }}
                     disabled
                     className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
                   />
@@ -423,11 +436,10 @@ const ManageTrips = () => {
                         key={day.index}
                         type="button"
                         onClick={() => handleDayToggle(day.index)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
-                          editForm.operatingDays.includes(day.index)
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${editForm.operatingDays.includes(day.index)
                             ? "bg-sky-600 border-sky-600 text-white"
                             : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                        }`}
+                          }`}
                       >
                         {day.short}
                       </button>
@@ -569,7 +581,7 @@ const ManageTrips = () => {
         ))}
       </div>
 
-      {filteredTrips.length === 0 && (
+      {!isLoading && filteredTrips.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
           <RouteIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-slate-500">
@@ -593,11 +605,10 @@ const ManageTrips = () => {
             <div className="flex gap-3">
               <button
                 onClick={handleConfirmAction}
-                className={`flex-1 py-2 font-medium rounded-lg transition-colors ${
-                  confirmAction === "delete"
+                className={`flex-1 py-2 font-medium rounded-lg transition-colors ${confirmAction === "delete"
                     ? "bg-rose-600 text-white hover:bg-rose-700"
                     : "bg-amber-600 text-white hover:bg-amber-700"
-                }`}
+                  }`}
               >
                 {confirmAction === "cancel" ? "Yes, Cancel" : "Yes, Delete"}
               </button>
