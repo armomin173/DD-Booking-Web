@@ -7,49 +7,40 @@ import BaseSkeleton, { SkeletonBadge } from './BaseSkeleton';
 
 const BusManageCardSkeleton = () => (
   <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
-    <div className="flex items-start justify-between mb-4">
-      <div className="space-y-2">
-        <BaseSkeleton height={22} width={140} />
-        <BaseSkeleton height={14} width={80} />
-      </div>
-      <SkeletonBadge width={70} />
+  {/* Header: Name + number + badge */}
+  <div className="flex items-start justify-between mb-4">
+    <div className="space-y-2">
+      <BaseSkeleton height={22} width={140} />
+      <BaseSkeleton height={14} width={90} />
     </div>
-    <div className="mb-3 space-y-1">
+    <SkeletonBadge width={70} />
+  </div>
+
+  {/* Seats + Price */}
+  <div className="grid grid-cols-2 gap-4 mb-4">
+    <div className="space-y-1">
+      <BaseSkeleton height={12} width={80} />
+      <BaseSkeleton height={14} width={60} />
+    </div>
+    <div className="space-y-1">
       <BaseSkeleton height={12} width={100} />
-      <BaseSkeleton height={14} width={160} />
-    </div>
-    <div className="grid grid-cols-2 gap-4 mb-4">
-      <div className="space-y-1">
-        <BaseSkeleton height={12} width={60} />
-        <BaseSkeleton height={14} width={120} />
-        <BaseSkeleton height={12} width={70} />
-      </div>
-      <div className="space-y-1">
-        <BaseSkeleton height={12} width={60} />
-        <BaseSkeleton height={14} width={120} />
-        <BaseSkeleton height={12} width={70} />
-      </div>
-    </div>
-    <div className="grid grid-cols-2 gap-4 mb-4">
-      <div className="space-y-1">
-        <BaseSkeleton height={12} width={70} />
-        <BaseSkeleton height={14} width={40} />
-      </div>
-      <div className="space-y-1">
-        <BaseSkeleton height={12} width={80} />
-        <BaseSkeleton height={14} width={50} />
-      </div>
-    </div>
-    <div className="flex items-center gap-2 mb-4">
-      <BaseSkeleton height={24} width={60} rounded="rounded" />
-      <BaseSkeleton height={24} width={50} rounded="rounded" />
-      <BaseSkeleton height={24} width={70} rounded="rounded" />
-    </div>
-    <div className="flex gap-2">
-      <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
-      <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
+      <BaseSkeleton height={14} width={70} />
     </div>
   </div>
+
+  {/* Amenities */}
+  <div className="flex items-center gap-2 mb-4">
+    <BaseSkeleton height={24} width={60} rounded="rounded" />
+    <BaseSkeleton height={24} width={50} rounded="rounded" />
+    <BaseSkeleton height={24} width={70} rounded="rounded" />
+  </div>
+
+  {/* Buttons */}
+  <div className="flex gap-2">
+    <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
+    <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
+  </div>
+</div>
 );
 
 const RouteCardSkeleton = () => (

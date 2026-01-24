@@ -12,6 +12,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast, Toaster } from "react-hot-toast";
+import { BusGridSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
+
 
 const ManageBuses = () => {
   const [buses, setBuses] = useState([]);
@@ -25,6 +28,8 @@ const ManageBuses = () => {
   const [isreload,setIsreload] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
+  const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     loadbuses();
@@ -35,6 +40,12 @@ const ManageBuses = () => {
 }
   const loadbuses = async () => {
     try {
+
+      setIsLoading(true);          //start loader
+
+    await waitForLoader();      // fake artificial delay
+
+
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
         { withCredentials: true }
@@ -42,7 +53,9 @@ const ManageBuses = () => {
       setBuses(response.data.busInfo);
     } catch (error) {
       console.error(error);
-    }
+    }finally {
+    setIsLoading(false);        //stop loader 
+  }
   };
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
@@ -157,13 +170,9 @@ const ManageBuses = () => {
 
   const isReverseMode = editMode === "reverse";
 
-  if (buses.length === 0) {
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-muted-foreground text-sm">Loading Buses...</p>
-    </div>
-  );
+  // Show skeleton while loading buses
+if (isLoading) {
+  return <BusGridSkeleton count={4} />;
 }
 
   return (
@@ -389,7 +398,7 @@ const ManageBuses = () => {
           </div>
         ))}
       </div>
-       {buses.length === 0 && (
+       {!isLoading && buses.length === 0 && (
           <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
             <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <p className="text-slate-500">Bus not found.</p>
