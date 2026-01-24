@@ -5,10 +5,16 @@ import { Route, Pencil, Trash2, Check, X, MapPin, Loader2 } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
+import { RouteGridSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
+
+
 const ManageRoutes = () => {
   const navigate = useNavigate();
   const [route, setroute] = useState({});
   const [isreload, setIsreload] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     getRoutes()
@@ -20,6 +26,11 @@ const capitalizeFirstLetter= (string) => {
 
   const getRoutes = async ()=>{
     try {
+
+       setIsLoading(true);          //start loader
+
+    await waitForLoader();      // fake artificial delay
+
       await axios
         .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
           withCredentials: true,
@@ -31,7 +42,9 @@ const capitalizeFirstLetter= (string) => {
         });
     } catch (error) {
       console.error(error);
-    }
+    } finally {
+    setIsLoading(false);        // 🔹 stop loader always
+  }
   }
 
   const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
@@ -78,15 +91,10 @@ const capitalizeFirstLetter= (string) => {
     setRouteToDelete(null);
   };
 
-  if (!route.routeInfo) {
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-muted-foreground text-sm">Loading routes...</p>
-    </div>
-  );
+// 🔹 Show skeleton while loading routes
+if (isLoading) {
+  return <RouteGridSkeleton count={4} />;
 }
-
   return (
     <div className="space-y-6">
       <Toaster />
@@ -179,7 +187,7 @@ const capitalizeFirstLetter= (string) => {
         ))}
       </div>
 
-      {routes.length === 0 && (
+      {!isLoading && routes.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
           <Route className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-slate-500">No routes found.</p>
