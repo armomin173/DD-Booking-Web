@@ -18,7 +18,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import CityAutocomplete from "../components/CityAutocomplete";
 import StyledDatePicker from '../components/StyledDatePicker';
-import { BusListSkeleton } from '../components/skeletons';
+import { BusResultsSkeleton } from '../components/skeletons';
 import { waitForLoader } from "../helpers/loaderDelay";
 
 const BusList = () => {
@@ -57,7 +57,7 @@ const BusList = () => {
   const [modifyErrors, setModifyErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
 
-const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     fetchStops();
@@ -78,30 +78,30 @@ const [isLoading, setIsLoading] = useState(false);
   };
 
   useEffect(() => {
-  if (!source || !destination || !date) return;
-  getBus();
-}, [source,destination,date]);   
+    if (!source || !destination || !date) return;
+    getBus();
+  }, [source, destination, date]);
 
-const getBus = async () => {
-    try {  
+  const getBus = async () => {
+    try {
       setIsLoading(true);          // starting loader
 
-    // fake delay for testing the implementattion 
-    await waitForLoader();
+      // fake delay for testing the implementattion 
+      await waitForLoader();
 
-      console.log(source,destination);
-      
+      console.log(source, destination);
+
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/user/search`,
         { from: source, to: destination, traveldate: date }
       );
-        setbus(res.data.buses);
-     console.log(res.data);
+      setbus(res.data.buses);
+      console.log(res.data);
     } catch (err) {
       console.error(err);
       setbus([])
       toast.error(err.response?.data?.message || "Failed to fetch bus data");
-    }finally{
+    } finally {
       setIsLoading(false);         //stopping loader 
     }
   };
@@ -186,10 +186,6 @@ const getBus = async () => {
   };
   const today = new Date().toISOString().split("T")[0];
 
-  if (isLoading && source && destination && date) {
-  return <BusListSkeleton count={5} />;
-}
-
   if (!source || !destination || !date) {
     return (
       <div className="container mx-auto px-4 py-16">
@@ -243,8 +239,8 @@ const getBus = async () => {
       {/* Modify Search Form */}
       <div
         className={`transition-all duration-300 ease-in-out ${showModifySearch
-            ? "max-h-[500px] opacity-100 pointer-events-auto"
-            : "max-h-0 opacity-0 pointer-events-none"
+          ? "max-h-[500px] opacity-100 pointer-events-auto"
+          : "max-h-0 opacity-0 pointer-events-none"
           }`}
       >
         <div className="container mx-auto px-4 py-6">
@@ -309,13 +305,13 @@ const getBus = async () => {
                       Travel Date
                     </label>
                     <StyledDatePicker
-                        id="modify-date"
-                        name="travelDate"
-                        value={modifyForm.travelDate}
-                        onChange={handleModifyInputChange}
-                        placeholder="Select date"
-                        hasError={!!modifyErrors.travelDate}
-                      />
+                      id="modify-date"
+                      name="travelDate"
+                      value={modifyForm.travelDate}
+                      onChange={handleModifyInputChange}
+                      placeholder="Select date"
+                      hasError={!!modifyErrors.travelDate}
+                    />
                     {modifyErrors.travelDate && (
                       <p className="text-sm text-destructive">
                         {modifyErrors.travelDate}
@@ -362,7 +358,7 @@ const getBus = async () => {
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-xl font-bold text-foreground">
-            {bus.length} Buses Found
+            {isLoading ? "Searching buses..." : `${bus.length} Buses Found`}
           </h1>
           {!showModifySearch && (
             <button
@@ -375,7 +371,9 @@ const getBus = async () => {
         </div>
 
         {/* Bus Cards */}
-        <div className="space-y-4">
+        {isLoading ? (
+          <BusResultsSkeleton count={5} />
+        ) : (<div className="space-y-4">
           {bus.map((bus) => {
             return (
               <div
@@ -506,7 +504,7 @@ const getBus = async () => {
               </div>
             );
           })}
-        </div>
+        </div>)}
       </div>
       {!isLoading && bus.length === 0 && (
         <div className="text-center py-12  rounded-xl border border-slate-100">
