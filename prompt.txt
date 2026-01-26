@@ -2475,3 +2475,83 @@ Also mention clearly:
 - How this can later be replaced with real API loading state
 
 This summary is REQUIRED so the changes can be reviewed and tracked.
+
+<---------------------- SKELETON LOADER – LIMIT LOADING TO API DATA SECTIONS (UX FIX) ------------------------------>
+
+The skeleton loaders are working, but they are currently applied at the PAGE LEVEL, which is incorrect UX.
+
+CURRENT PROBLEM:
+- Loader replaces the ENTIRE page.
+- Header, search bar, filters, and static layout disappear during loading.
+
+REQUIREMENT (VERY IMPORTANT):
+
+Loaders must ONLY replace the sections that depend on API / simulated API data.
+
+DO NOT block or replace:
+- Page header
+- Navbar / sidebar
+- Search summary
+- Filters
+- Any static layout elements
+
+ONLY replace:
+- Bus results list area (on Bus List page)
+- KPI / charts section (on Dashboard)
+- Table body / data rows
+- Any component whose data comes from API / simulated API
+
+DESIGN RULE:
+- Keep the page layout ALWAYS visible.
+- When loading:
+  - Show skeleton ONLY inside the data container
+  - Keep surrounding UI unchanged
+
+INTEGRATION STRATEGY:
+
+For each page:
+- Move loading logic from PAGE component to the DATA COMPONENT.
+
+Example behavior:
+- Page renders normally
+- Inside the data section:
+  - If loading → show corresponding Skeleton component
+  - Else → show real data
+
+IMPORTANT:
+- Do NOT use:
+  if (loading) return <Skeleton /> at the page root.
+
+- Instead:
+  - Wrap only the API‑driven section with loading condition.
+
+FUTURE‑READY REQUIREMENT:
+- Keep the timeout‑based loading logic
+- Structure it so it can later be replaced by real API loading flags easily.
+
+FINAL RESULT MUST BE:
+- Layout always visible during loading
+- Only data sections show skeleton loaders
+- No full‑page blocking loaders
+- Professional booking‑app style behavior
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add a section titled:
+
+"CHANGES MADE SUMMARY"
+
+In this section, clearly list:
+
+1. All files modified  
+2. For each file:
+   - What loading logic was moved or changed  
+   - Which section now shows skeleton instead of whole page  
+   - WHY this change was made  
+
+Also mention:
+- Which components now control loading
+- Which sections are skeleton‑wrapped
+- How this prepares the app for real API integration
