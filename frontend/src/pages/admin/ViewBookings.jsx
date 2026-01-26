@@ -8,7 +8,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import axios from "axios";
-import BookingListSkeleton from "../../components/skeletons/TableSkeleton";
+import { AdminBookingDataSkeleton } from "../../components/skeletons";
+
 import { waitForLoader } from "../../helpers/loaderDelay";
 
 const ViewBookings = () => {
@@ -92,11 +93,6 @@ const ViewBookings = () => {
   //   );
   // }
 
-  // 🔹 Show skeleton while loading bookings
-  if (isLoading) {
-    return <BookingListSkeleton count={5} />;
-  }
-
 
   return (
     <div className="space-y-6">
@@ -157,8 +153,11 @@ const ViewBookings = () => {
         </div>
       </div>
 
+
       {/* Booking Cards */}
-      <div className="space-y-4">
+      {isLoading ? (
+  <AdminBookingDataSkeleton count={5} />
+) : (<div className="space-y-4">
         {paginatedBookings.map((booking) => (
           <div
             key={booking.ticketid}
@@ -275,10 +274,10 @@ const ViewBookings = () => {
             <p className="text-slate-500">No bookings found.</p>
           </div>
         )}
-      </div>
+      </div>)}
 
       {/* Pagination */}
-      {totalPages > 1 && (
+      {!isLoading && totalPages > 1 && (
         <div className="flex items-center justify-between bg-white rounded-xl shadow-sm border border-slate-100 p-4">
           <p className="text-sm text-slate-600">
             Showing {startIndex + 1}-

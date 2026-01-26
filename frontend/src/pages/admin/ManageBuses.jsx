@@ -1,4 +1,4 @@
-import {  useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import {
   Bus,
@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast, Toaster } from "react-hot-toast";
-import { BusGridSkeleton } from "../../components/skeletons";
+import { BusDataSkeleton } from '../../components/skeletons';
 import { waitForLoader } from "../../helpers/loaderDelay";
 
 
@@ -25,7 +25,7 @@ const ManageBuses = () => {
   const [editMode, setEditMode] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isreload,setIsreload] = useState(false)
+  const [isreload, setIsreload] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(true);
@@ -34,16 +34,16 @@ const ManageBuses = () => {
   useEffect(() => {
     loadbuses();
   }, [isreload]);
- const capitalizeFirstLetter= (string) => {
-  
-  return string.charAt(0).toUpperCase() + string.slice(1);
-}
+  const capitalizeFirstLetter = (string) => {
+
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
   const loadbuses = async () => {
     try {
 
       setIsLoading(true);          //start loader
 
-    await waitForLoader();      // fake artificial delay
+      await waitForLoader();      // fake artificial delay
 
 
       const response = await axios.get(
@@ -53,9 +53,9 @@ const ManageBuses = () => {
       setBuses(response.data.busInfo);
     } catch (error) {
       console.error(error);
-    }finally {
-    setIsLoading(false);        //stop loader 
-  }
+    } finally {
+      setIsLoading(false);        //stop loader 
+    }
   };
 
   const amenitiesList = ["WiFi", "AC", "Charging"];
@@ -87,10 +87,10 @@ const ManageBuses = () => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/${routeToDelete.id}`,
         { withCredentials: true }
       );
-      if(res.data.success === true){
+      if (res.data.success === true) {
         setShowDeleteModal(false);
         setshowDeleteSuccess(true)
-      }else{
+      } else {
         toast(`${res.data.message}`)
       }
     } catch (err) {
@@ -151,9 +151,9 @@ const ManageBuses = () => {
         { withCredentials: true }
       );
 
-      if(response.data.success === true){
+      if (response.data.success === true) {
         setShowSuccess(true)
-      }else{
+      } else {
         toast.error(response?.data?.message);
       }
     } catch (error) {
@@ -164,21 +164,18 @@ const ManageBuses = () => {
       setEditingBus(null);
       setEditMode(null);
       setIsreload(!isreload)
-      setTimeout(()=>{setShowSuccess(false)},3000)
+      setTimeout(() => { setShowSuccess(false) }, 3000)
     }
   };
 
   const isReverseMode = editMode === "reverse";
 
-  // Show skeleton while loading buses
-if (isLoading) {
-  return <BusGridSkeleton count={4} />;
-}
+
 
   return (
     <div className="space-y-6">
       <Toaster />
-        {showSuccess && (
+      {showSuccess && (
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
@@ -187,7 +184,7 @@ if (isLoading) {
         </div>
       )}
 
-          {showDeleteSuccess && (
+      {showDeleteSuccess && (
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
@@ -205,205 +202,205 @@ if (isLoading) {
           View and manage all buses in the system.
         </p>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {buses.map((bus) => (
-          <div
-            key={bus.id}
-            className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
-          >
-            {editingBus === bus.id ? (
-              <div className="p-6 space-y-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-800">
-                      Edit Bus
-                    </h3>
+      {isLoading ? (
+        <BusDataSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {buses.map((bus) => (
+            <div
+              key={bus.id}
+              className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
+            >
+              {editingBus === bus.id ? (
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-800">
+                        Edit Bus
+                      </h3>
+                    </div>
+                    <button
+                      onClick={handleCancel}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
-                  <button
-                    onClick={handleCancel}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Bus Name
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        value={editForm.name}
+                        onChange={handleFormChange}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 text-sm "
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Bus Number
+                      </label>
+                      <input
+                        type="text"
+                        value={bus.busnumber}
+                        disabled
+                        className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Total Seats
+                      </label>
+                      <input
+                        type="number"
+                        value={bus.totalseats}
+                        disabled
+                        className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                        Bus Type
+                      </label>
+                      <input
+                        type="text"
+                        value={bus.type}
+                        disabled
+                        className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm"
+                      />
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Bus Name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={editForm.name}
-                      onChange={handleFormChange}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 text-sm "
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Bus Number
-                    </label>
-                    <input
-                      type="text"
-                      value={bus.busnumber}
-                      disabled
-                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Total Seats
+                      Base Price/KM
                     </label>
                     <input
                       type="number"
-                      value={bus.totalseats}
-                      disabled
-                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
+                      name="baseprice"
+                      value={editForm.baseprice}
+                      onChange={(e) => handleFormChange(e)}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
-                      Bus Type
+                    <label className="block text-xs font-medium text-slate-500 mb-2">
+                      Amenities
                     </label>
-                    <input
-                      type="text"
-                      value={bus.type}
-                      disabled
-                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm"
-                    />
+                    <div className="flex flex-wrap gap-2">
+                      {bus.amenties.map((amenity) => (
+                        <label
+                          key={amenity}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed text-sm"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={amenitiesList.includes(amenity)}
+                            disabled
+                            className="sr-only"
+                          />
+                          {getAmenityIcon(amenity)}
+                          <span>{amenity}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      onClick={handleSave}
+                      disabled={isSubmitting}
+                      className={`flex-1 py-2 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 ${isReverseMode
+                          ? "bg-amber-600 hover:bg-amber-700 disabled:bg-amber-400"
+                          : "bg-sky-600 hover:bg-sky-700 disabled:bg-sky-400"
+                        }`}
+                    >
+                      {isSubmitting ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Check className="w-4 h-4" />
+                      )}
+                      {isReverseMode ? "Save REV Changes" : "Save Changes"}
+                    </button>
+                    <button
+                      onClick={handleCancel}
+                      className="px-4 py-2 border border-slate-300 text-slate-600 font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Base Price/KM
-                  </label>
-                  <input
-                    type="number"
-                    name="baseprice"
-                    value={editForm.baseprice}
-                    onChange={(e) => handleFormChange(e)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-2">
-                    Amenities
-                  </label>
-                  <div className="flex flex-wrap gap-2">
+              ) : (
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-800">
+                        {bus.name}
+                      </h3>
+                      <p className="text-sm text-slate-500">{bus.busnumber}</p>
+                    </div>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${bus.type === "seating"
+                          ? "bg-sky-100 text-sky-700"
+                          : "bg-violet-100 text-violet-700"
+                        }`}
+                    >
+                      {capitalizeFirstLetter(bus.type)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-xs text-slate-500">Total Seats</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {bus.totalseats}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Base Price/KM</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        ₹{bus.baseprice}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mb-4">
                     {bus.amenties.map((amenity) => (
-                      <label
+                      <span
                         key={amenity}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed text-sm"
+                        className="flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs"
                       >
-                        <input
-                          type="checkbox"
-                          checked={amenitiesList.includes(amenity)}
-                          disabled
-                          className="sr-only"
-                        />
                         {getAmenityIcon(amenity)}
-                        <span>{amenity}</span>
-                      </label>
+                        {amenity}
+                      </span>
                     ))}
                   </div>
-                </div>
-                <div className="flex gap-3 pt-2">
-                  <button
-                    onClick={handleSave}
-                    disabled={isSubmitting}
-                    className={`flex-1 py-2 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                      isReverseMode
-                        ? "bg-amber-600 hover:bg-amber-700 disabled:bg-amber-400"
-                        : "bg-sky-600 hover:bg-sky-700 disabled:bg-sky-400"
-                    }`}
-                  >
-                    {isSubmitting ? (
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    {isReverseMode ? "Save REV Changes" : "Save Changes"}
-                  </button>
-                  <button
-                    onClick={handleCancel}
-                    className="px-4 py-2 border border-slate-300 text-slate-600 font-medium rounded-lg hover:bg-slate-50 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-800">
-                      {bus.name}
-                    </h3>
-                    <p className="text-sm text-slate-500">{bus.busnumber}</p>
-                  </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      bus.type === "seating"
-                        ? "bg-sky-100 text-sky-700"
-                        : "bg-violet-100 text-violet-700"
-                    }`}
-                  >
-                    {capitalizeFirstLetter(bus.type)}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <p className="text-xs text-slate-500">Total Seats</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      {bus.totalseats}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500">Base Price/KM</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      ₹{bus.baseprice}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 mb-4">
-                  {bus.amenties.map((amenity) => (
-                    <span
-                      key={amenity}
-                      className="flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs"
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(bus)}
+                      className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
                     >
-                      {getAmenityIcon(amenity)}
-                      {amenity}
-                    </span>
-                  ))}
+                      <Pencil className="w-4 h-4" />
+                      Edit Bus
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(bus)}
+                      className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Remove Bus
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(bus)}
-                    className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Pencil className="w-4 h-4" />
-                    Edit Bus
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(bus)}
-                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Remove Bus
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-       {!isLoading && buses.length === 0 && (
-          <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
-            <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500">Bus not found.</p>
-          </div>
-        )}
+              )}
+            </div>
+          ))}
+        </div>)}
+      {!isLoading && buses.length === 0 && (
+        <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
+          <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500">Bus not found.</p>
+        </div>
+      )}
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
