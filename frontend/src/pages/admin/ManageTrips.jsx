@@ -246,9 +246,9 @@ const ManageTrips = () => {
 
 
   //show skeleton while loading trips
-if (isLoading) {
-  return <TripGridSkeleton count={4} />;
-}
+// if (isLoading) {
+//   return <TripGridSkeleton count={4} />;
+// }
 
   return (
     <div className="space-y-6">
@@ -339,7 +339,10 @@ if (isLoading) {
       </div>
 
       {/* Trip Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {isLoading ? (
+              <TripGridSkeleton count={4} />
+            ) : 
+            (<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filteredTrips.map((trip) => (
           <div
             key={trip.tripId}
@@ -579,7 +582,7 @@ if (isLoading) {
             )}
           </div>
         ))}
-      </div>
+      </div>)}
 
       {!isLoading && filteredTrips.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
