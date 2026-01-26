@@ -5,7 +5,8 @@ import { Route, Pencil, Trash2, Check, X, MapPin, Loader2 } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
-import { RouteGridSkeleton } from "../../components/skeletons";
+import { RouteDataSkeleton } from "../../components/skeletons";
+
 import { waitForLoader } from "../../helpers/loaderDelay";
 
 
@@ -20,16 +21,16 @@ const ManageRoutes = () => {
     getRoutes()
   }, [isreload]);
 
-const capitalizeFirstLetter= (string) => {
-  return string.charAt(0).toUpperCase() + string.slice(1);
-}
+  const capitalizeFirstLetter = (string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
 
-  const getRoutes = async ()=>{
+  const getRoutes = async () => {
     try {
 
-       setIsLoading(true);          //start loader
+      setIsLoading(true);          //start loader
 
-    await waitForLoader();      // fake artificial delay
+      await waitForLoader();      // fake artificial delay
 
       await axios
         .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
@@ -43,8 +44,8 @@ const capitalizeFirstLetter= (string) => {
     } catch (error) {
       console.error(error);
     } finally {
-    setIsLoading(false);        // 🔹 stop loader always
-  }
+      setIsLoading(false);        // 🔹 stop loader always
+    }
   }
 
   const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
@@ -73,8 +74,8 @@ const capitalizeFirstLetter= (string) => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeToDelete.id}`,
         { withCredentials: true }
       );
-      if(res.data.success === true){setShowSuccess(true);}
-      else{toast.error(res.data.message);}
+      if (res.data.success === true) { setShowSuccess(true); }
+      else { toast.error(res.data.message); }
     } catch (error) {
       console.error(error)
     } finally {
@@ -91,10 +92,7 @@ const capitalizeFirstLetter= (string) => {
     setRouteToDelete(null);
   };
 
-// 🔹 Show skeleton while loading routes
-if (isLoading) {
-  return <RouteGridSkeleton count={4} />;
-}
+
   return (
     <div className="space-y-6">
       <Toaster />
@@ -119,81 +117,86 @@ if (isLoading) {
         </div>
       )}
 
-      {/* Route Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {routes.map((route) => (
-          <div
-            key={route.id}
-            className="bg-white rounded-xl shadow-sm border border-slate-100 p-6"
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-semibold text-slate-800">
-                  {route.route}
-                </h3>
-                <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
-                  <MapPin className="w-4 h-4" />
-                  {route.numberofstops} stops
-                </p>
-              </div>
-            </div>
-
-            {/* Stops Preview */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              {route.stops.map((stop, index) => (
-                <span
-                  key={index}
-                  className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium"
-                >
-                  {capitalizeFirstLetter(stop)}
-                </span>
-              ))}
-            </div>
-
-            {/* Route Stats */}
-            <div className="flex gap-6 mb-4 text-sm">
-              <div>
-                <span className="text-slate-500">Distance:</span>
-                <span className="ml-1 font-semibold text-slate-700">
-                  {route.distance} km
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500">Duration:</span>
-                <span className="ml-1 font-semibold text-slate-700">
-                  {route.time} hrs
-                </span>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-3">
-              <button
-                onClick={() => handleEditClick(route)}
-                className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
+      {isLoading ? (
+        <RouteDataSkeleton count={4} />
+      ) : (
+        <>
+          {/* Route Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {routes.map((route) => (
+              <div
+                key={route.id}
+                className="bg-white rounded-xl shadow-sm border border-slate-100 p-6"
               >
-                <Pencil className="w-4 h-4" />
-                Edit Route
-              </button>
-              <button
-                onClick={() => handleDeleteClick(route)}
-                className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                Remove Route
-              </button>
-            </div>
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-800">
+                      {route.route}
+                    </h3>
+                    <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
+                      <MapPin className="w-4 h-4" />
+                      {route.numberofstops} stops
+                    </p>
+                  </div>
+                </div>
+
+                {/* Stops Preview */}
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {route.stops.map((stop, index) => (
+                    <span
+                      key={index}
+                      className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium"
+                    >
+                      {capitalizeFirstLetter(stop)}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Route Stats */}
+                <div className="flex gap-6 mb-4 text-sm">
+                  <div>
+                    <span className="text-slate-500">Distance:</span>
+                    <span className="ml-1 font-semibold text-slate-700">
+                      {route.distance} km
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Duration:</span>
+                    <span className="ml-1 font-semibold text-slate-700">
+                      {route.time} hrs
+                    </span>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => handleEditClick(route)}
+                    className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    Edit Route
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(route)}
+                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Remove Route
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {!isLoading && routes.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
-          <Route className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">No routes found.</p>
-        </div>
-      )}
+          {!isLoading && routes.length === 0 && (
+            <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
+              <Route className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <p className="text-slate-500">No routes found.</p>
+            </div>
+          )}
 
+        </>)}
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
