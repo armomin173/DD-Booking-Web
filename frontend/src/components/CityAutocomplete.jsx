@@ -18,22 +18,22 @@ const CityAutocomplete = ({
   const inputRef = useRef(null);
 
   useEffect(() => {
-  if (!isOpen) return;
+    if (!isOpen) return;
 
-  let list = cities;
+    let list = cities;
 
-  if (value.trim().length > 0) {
-    list = cities.filter(city =>
-      city.toLowerCase().includes(value.toLowerCase())
-    );
+    if (value.trim().length > 0) {
+      list = cities.filter(city =>
+        city.toLowerCase().includes(value.toLowerCase())
+      );
 
-    // while typing → only top 5
-    list = list.slice(0, 5);
-  }
+      // while typing → only top 5
+      list = list.slice(0, 5);
+    }
 
-  setFilteredCities(list);
-  setHighlightedIndex(-1);
-}, [value, cities, isOpen]);
+    setFilteredCities(list);
+    setHighlightedIndex(-1);
+  }, [value, cities, isOpen]);
 
 
 
@@ -52,17 +52,17 @@ const CityAutocomplete = ({
     setIsOpen(false);
     setHighlightedIndex(-1);
   };
-  
-useEffect(() => {
-  if (highlightedIndex < 0 || !listRef.current) return;
 
-  const item = listRef.current.children[highlightedIndex];
-  if (item) {
-    item.scrollIntoView({
-      block: "nearest",
-    });
-  }
-}, [highlightedIndex]);
+  useEffect(() => {
+    if (highlightedIndex < 0 || !listRef.current) return;
+
+    const item = listRef.current.children[highlightedIndex];
+    if (item) {
+      item.scrollIntoView({
+        block: "nearest",
+      });
+    }
+  }, [highlightedIndex]);
 
 
   const handleKeyDown = (e) => {
@@ -117,9 +117,15 @@ useEffect(() => {
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         onFocus={() => {
-  setFilteredCities(cities);   // show ALL cities first
-  setIsOpen(true);
-}}
+          setFilteredCities(cities);   // show ALL cities first
+          setIsOpen(true);
+
+          setTimeout(() => {
+            if (inputRef.current) {
+              inputRef.current.select();
+            }
+          }, 0);
+        }}
         placeholder={placeholder}
         autoComplete="off"
         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${hasError ? "border-red-500" : "border-gray-200"
@@ -128,8 +134,8 @@ focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`} />
 
 
       {isOpen && filteredCities.length > 0 && (
-        
-        <div   ref={listRef} className="absolute z-50 w-full mt-1 bg-card border border-border rounded-xl shadow-lg overflow-y-auto max-h-[240px]">
+
+        <div ref={listRef} className="absolute z-50 w-full mt-1 bg-card border border-border rounded-xl shadow-lg overflow-y-auto max-h-[240px]">
 
 
           {filteredCities.map((city, index) => (
@@ -137,8 +143,8 @@ focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`} />
               key={city}
               onClick={() => handleSelect(city)}
               className={`px-4 py-3 cursor-pointer flex items-center gap-2 transition-colors ${index === highlightedIndex
-                  ? 'bg-primary/10 text-primary'
-                  : 'hover:bg-secondary text-foreground'
+                ? 'bg-primary/10 text-primary'
+                : 'hover:bg-secondary text-foreground'
                 }`}
             >
               <MapPin className="h-4 w-4 text-muted-foreground" />
