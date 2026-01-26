@@ -89,14 +89,13 @@ const BusList = () => {
       // fake delay for testing the implementattion 
       await waitForLoader();
 
-      console.log(source, destination);
 
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/user/search`,
         { from: source, to: destination, traveldate: date }
       );
       setbus(res.data.buses);
-      console.log(res.data);
+
     } catch (err) {
       console.error(err);
       setbus([])
@@ -219,7 +218,7 @@ const BusList = () => {
   // Convert to lowercase to match keys and return icon or a default
   return iconMap[amenity.toLowerCase()] || <Zap className="h-4 w-4" />;
 };
-  console.log(bus);
+
   
   return (
     <div className="bg-secondary/30 min-h-screen bg-[#f7f8f9]">
