@@ -212,6 +212,19 @@ const getBus = async () => {
     );
   }
 
+  const getAmenityIcon = (amenity) => {
+  const iconMap = {
+    wifi: <Wifi className="h-4 w-4" />,
+    ac: <Wind className="h-4 w-4" />,
+    charging: <Zap className="h-4 w-4" />,
+   
+  };
+
+  // Convert to lowercase to match keys and return icon or a default
+  return iconMap[amenity.toLowerCase()] || <Zap className="h-4 w-4" />;
+};
+  console.log(bus);
+  
   return (
     <div className="bg-secondary/30 min-h-screen bg-[#f7f8f9]">
       {/* Search Summary */}
@@ -461,13 +474,13 @@ const getBus = async () => {
                           {formatOperatingDays(bus.days)}
                         </span>
                       </div>
-                      {/* {bus.amenities.length > 0 && (
+                      {bus.amenties && bus.amenties.length > 0 && (
                         <div className="flex items-center gap-3">
                           <span className="text-xs text-muted-foreground">
                             Amenities:
                           </span>
                           <div className="flex items-center gap-3">
-                            {bus.amenities.map((amenity) => (
+                            {bus.amenties.map((amenity) => (
                               <div
                                 key={amenity}
                                 className="flex items-center gap-1 text-muted-foreground text-xs capitalize"
@@ -478,7 +491,7 @@ const getBus = async () => {
                             ))}
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
                   {/* <div className="mt-4 pt-4 border-t border-border">

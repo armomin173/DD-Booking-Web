@@ -240,6 +240,7 @@ export const searchBus = asynchandller(async (req, res) => {
           bookedseat.length !== 0
             ? bus.totalSeats - bookedseat.length
             : bus.totalSeats,
+        amenties:bus.amenties
       });
     }
   }
