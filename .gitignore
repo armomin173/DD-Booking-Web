@@ -137,3 +137,4 @@ dist
 .pnp.*
 
 frontend/package-lock.json
+backend/package-lock.json
