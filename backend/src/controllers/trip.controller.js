@@ -5,6 +5,110 @@ import { Trip } from "../models/trip.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { getArrivalTime } from "./admin.controller.js";
 
+const minutesConverter = (time) => {
+  const [timePart, period] = time.split(" ");
+  let [hours, minutes] = timePart.split(":").map(Number);
+
+  if (period === "PM" && hours !== 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  return hours * 60 + minutes;
+}
+
+export const filterRoutes = asynchandller(async (req, res) => {
+  const { busId, departureTime, days } = req.body
+  if ([busId, departureTime].some((field) => field == '')) {
+    return res.status(401).json({
+      success: false,
+      message: 'Missing fields'
+    })
+  }
+
+  if (days.length == 0) {
+    return res.status(401).json({
+      success: false,
+      message: 'Operating days are required'
+    })
+  }
+
+  const bus = await Bus.findById(busId);
+  if (!bus) {
+    return res.status(400).json({
+      success: false,
+      message: "Bus not found",
+    });
+  }
+
+  const alreadyAssinged = await Trip.find({
+    busId: bus.id,
+    days: { $in: days }
+  }).lean()
+
+  let routes = []
+  if (alreadyAssinged.length > 0) {
+
+    for (const trip of alreadyAssinged) {
+      const route = await Route.findById(trip.routeId).lean()
+      const Routes = await Route.find({ $or: [{ ogroute: route._id }, { "stops[0].name": route.stops[route.stops.length - 1].name }] }).lean()
+      routes.push({
+        ...Routes,
+        days: trip.days.filter((day) => days.includes(day))
+      })
+    }
+    routes = routes.map((route) => {
+      return {
+        routeId: route['0']._id,
+        route: `${route['0'].stops[0].name} -> ${route['0'].stops[route['0'].stops.length - 1].name}`,
+        days: route.days
+      }
+    })
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: 'Filter route successfully',
+    routes
+  })
+})
+
+export const filterBus = asynchandller(async (req, res) => {
+  const { departureTime, days } = req.body
+  if (!departureTime || days.length == 0) {
+    return res.status(401).json({
+      success: false,
+      message: 'Missing fields'
+    })
+  }
+
+  const assignedTrip = await Trip.find({ days: { $in: days } }).lean()
+  const buses = await Promise.all(
+    assignedTrip.map(async (trip) => {
+      const bus = await Bus.findById(trip.busId).lean()
+      const conflictDepTime = minutesConverter(trip.departureTime)
+      const conflictArrTime = minutesConverter(trip.arrivalTime)
+      const nowDepTime = minutesConverter(departureTime)
+
+      if (!(conflictDepTime > nowDepTime || nowDepTime > conflictArrTime)) {
+        return res.status(400).json({
+          success: false,
+          message: "your departure time in unavailable for this bus please update bus or departure time"
+        })
+      }
+      return {
+        busId: bus._id,
+        busname: bus.name,
+        days: trip.days.filter((day) => days.includes(day))
+      }
+    })
+  )
+
+  return res.status(200).json({
+    success: true,
+    message: "filtered successfully",
+    buses
+  })
+})
+
 export const createTrip = asynchandller(async (req, res) => {
   const { routeId, busId, departureTime, minimumRevenue, days } = req.body;
 
@@ -34,22 +138,22 @@ export const createTrip = asynchandller(async (req, res) => {
     });
   }
 
-  const alreadyAssinged = await Trip.findOne({ busId: bus.id });
+  const trip = await Trip.findOne({ busId: bus.id , days:{$in:days}});
 
-  if (alreadyAssinged) {
-    days.forEach((day) => {
-      if (alreadyAssinged.days.includes(day)) {
-        return res.status(400).json({
-          success: false,
-          message: "Bus is already assinged on selected days",
-        });
-      }
-    });
+  const conflictDepTime = minutesConverter(trip.departureTime)
+  const conflictArrTime = minutesConverter(trip.arrivalTime)
+  const nowDepTime = minutesConverter(departureTime)
+
+  if (!(conflictDepTime > nowDepTime || nowDepTime > conflictArrTime)) {
+    return res.status(400).json({
+      success: false,
+      message: "your departure time in unavailable for this bus please update bus or departure time"
+    })
   }
 
   const arrivalTime = getArrivalTime(route, departureTime);
 
-  const trip = await Trip.create({
+  await Trip.create({
     routeId,
     busId,
     departureTime,
@@ -59,8 +163,7 @@ export const createTrip = asynchandller(async (req, res) => {
   });
   return res.status(200).json({
     success: true,
-    message: "Trip created successfully",
-    trip,
+    message: "Trip created successfully"
   });
 });
 
@@ -88,6 +191,8 @@ export const getAllTrip = asynchandller(async (req, res) => {
 
       return {
         tripId: trip.id,
+        routeId: trip.routeId,
+        busId: trip.busId,
         tripname: `${route.stops[0].name} -> ${route.stops[route.stops.length - 1].name}`,
         busname: bus.name,
         departureTime: trip.departureTime,
@@ -145,18 +250,6 @@ export const updateTrip = asynchandller(async (req, res) => {
     });
   }
 
-  const alreadyAssinged = await Trip.findOne({ busId: bus.id });
-
-  if (alreadyAssinged.id !== trip.id) {
-    days.forEach((day) => {
-      if (alreadyAssinged.days.includes(day)) {
-        return res.status(400).json({
-          success: false,
-          message: "Bus is already assinged on selected days",
-        });
-      }
-    });
-  }
   const updatedTrip = await Trip.findByIdAndUpdate(
     tripId,
     {

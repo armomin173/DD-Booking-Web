@@ -116,6 +116,7 @@ const ManageTrips = () => {
     setEditingTrip(trip.tripId);
 
     setEditForm({
+      routeId:trip.routeId,
       busId: trip.busId,
       departureTime: trip.departureTime,
       operatingDays: [...trip.days],
@@ -158,7 +159,7 @@ const ManageTrips = () => {
       return;
 
     const payload = {
-      routeId: trip.routeId,
+      routeId: editForm.routeId,
       tripId: editingTrip,
       busId: editForm.busId,
       departureTime: editForm.departureTime,
@@ -385,7 +386,7 @@ const ManageTrips = () => {
                   </label>
                   <select
                     name="busId"
-                    value={trip.busId}
+                    value={editForm.busId}
                     onChange={handleFormChange}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
                   >
