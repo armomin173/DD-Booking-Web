@@ -4,10 +4,28 @@ import { ContactUs } from "../models/contactus.model.js";
 import { asynchandller } from "../util/asynchandller.js";
 import { Bus } from "../models/bus.model.js";
 import bcrypt from "bcrypt";
-import {Trip} from '../models/trip.model.js'
+import { Trip } from '../models/trip.model.js'
 import { Ticket } from "../models/ticket.model.js";
 
-function convertToHourMinute(decimalTime) {
+export const getindividualtime = (departuretime, time) => {
+  const [timePart, period] = departuretime.split(" ");
+  let [hours, minutes] = timePart.split(":").map(Number);
+
+  if (period === "PM" && hours !== 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  let Minutes = hours * 60 + minutes + time * 60;
+  Minutes %= 1440;
+  let Hours = Math.floor(Minutes / 60);
+  let Mins = Math.floor(Minutes % 60);
+
+  const Period = Hours >= 12 ? "PM" : "AM";
+  Hours = Hours % 12 || 12;
+
+  return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
+};
+
+export const convertToHourMinute = (decimalTime) => {
   const hour = Math.floor(decimalTime);
   const minute = Math.floor((decimalTime - hour) * 60);
 
@@ -144,23 +162,6 @@ export const searchBus = asynchandller(async (req, res) => {
       message: "Route not found",
     });
 
-  const getindividualtime = (departuretime, time) => {
-    const [timePart, period] = departuretime.split(" ");
-    let [hours, minutes] = timePart.split(":").map(Number);
-
-    if (period === "PM" && hours !== 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0;
-
-    let Minutes = hours * 60 + minutes + time * 60;
-    Minutes %= 1440;
-    let Hours = Math.floor(Minutes / 60);
-    let Mins = Math.floor(Minutes % 60);
-
-    const Period = Hours >= 12 ? "PM" : "AM";
-    Hours = Hours % 12 || 12;
-
-    return `${Hours}:${Mins.toString().padStart(2, "0")} ${Period}`;
-  };
 
   const getArrivalTime = (departuretime, fromtime, totime) => {
     const userdeparturetime = getindividualtime(departuretime, fromtime);
@@ -172,11 +173,11 @@ export const searchBus = asynchandller(async (req, res) => {
   const getIndianDay = () => {
     const date = new Date(traveldate + "T00:00:00");
 
-    const day =  date.toLocaleDateString("en-IN", {
+    const day = date.toLocaleDateString("en-IN", {
       weekday: "long",
       timeZone: "Asia/Kolkata",
     });
-    return day == "Sunday" ? 0 : day=='Monday' ? 1 : day=='Tuesday' ? 2 : day=='Wednesday' ? 3 : day=='Thursday' ? 4 : day=='Friday' ? 5 : 6
+    return day == "Sunday" ? 0 : day == 'Monday' ? 1 : day == 'Tuesday' ? 2 : day == 'Wednesday' ? 3 : day == 'Thursday' ? 4 : day == 'Friday' ? 5 : 6
   };
 
   for (const { route, fromIndex, toIndex } of matches) {
@@ -192,30 +193,30 @@ export const searchBus = asynchandller(async (req, res) => {
       }
     });
 
-    const alltrips = await Trip.find({routeId:route.id})
+    const alltrips = await Trip.find({ routeId: route.id })
 
     for (const trip of alltrips.filter((trip) => trip.days.includes(getIndianDay()))) {
-      const [bus,tickets] = await Promise.all([
+      const [bus, tickets] = await Promise.all([
         Bus.findById(trip.busId),
-        Ticket.find({trip:trip.id,status:'booked',paymentstatus:'completed',ticketdate:traveldate})
+        Ticket.find({ trip: trip.id, status: 'booked', paymentstatus: 'completed', ticketdate: traveldate })
       ])
-       const giveindex = (from, to) => {
-         const fromIndex = route.stops.findIndex((stop) => stop.name === from);
-         const toIndex = route.stops.findIndex((stop) => stop.name === to);
-         return { fromIndex, toIndex };
-       };
-         const bookedseat = tickets.reduce((acc, ticket) => {
-           const tindexes = giveindex(ticket.from, ticket.to);
-           const nindexes = giveindex(from, to);
-           const isOverlapping =
-             tindexes.fromIndex < nindexes.toIndex &&
-             tindexes.toIndex > nindexes.fromIndex;
+      const giveindex = (from, to) => {
+        const fromIndex = route.stops.findIndex((stop) => stop.name === from);
+        const toIndex = route.stops.findIndex((stop) => stop.name === to);
+        return { fromIndex, toIndex };
+      };
+      const bookedseat = tickets.reduce((acc, ticket) => {
+        const tindexes = giveindex(ticket.from, ticket.to);
+        const nindexes = giveindex(from, to);
+        const isOverlapping =
+          tindexes.fromIndex < nindexes.toIndex &&
+          tindexes.toIndex > nindexes.fromIndex;
 
-           if (isOverlapping) {
-             acc.push(...ticket.seats);
-           }
-           return acc;
-         }, []);
+        if (isOverlapping) {
+          acc.push(...ticket.seats);
+        }
+        return acc;
+      }, []);
       const usertime = getArrivalTime(trip.departureTime, fromtime, totime);
       const timeObj = convertToHourMinute(Number(totime));
 
@@ -240,7 +241,7 @@ export const searchBus = asynchandller(async (req, res) => {
           bookedseat.length !== 0
             ? bus.totalSeats - bookedseat.length
             : bus.totalSeats,
-        amenties:bus.amenties
+        amenties: bus.amenties
       });
     }
   }
