@@ -39,11 +39,106 @@ const AddTrip = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [Rotes, setRotes] = useState([]);
   const [Bus, setBus] = useState([]);
+  const ALL_DAYS = DAYS_OF_WEEK.map((d) => d.index);
+
+  const [availableDays, setAvailableDays] = useState(ALL_DAYS);
 
   useEffect(() => {
     getRotes();
     getBus();
   }, []);
+
+  useEffect(() => {
+    if (!formData.operatingDays || !formData.departureTime || !formData.busId) {
+      return;
+    }
+
+    const getRouteCondinaly = async () => {
+      try {
+        const payload = {
+          busId: formData.busId,
+          departureTime: formData.departureTime,
+          days: formData.operatingDays,
+        };
+        const response = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filter`,
+          payload,
+          { withCredentials: true },
+        );
+        // setBus( response.data.buses.map((bus) => ({
+        //     id: bus.busId,
+        //     name: bus.busname,
+        //   })),)
+        setRotes(
+          response.data.Routes.map((route) => ({
+            id: route.routeId,
+            route: route.route,
+            days: route.days,
+          })),
+        );
+        if (response.data.Routes.length === 0) {
+          const res = await axios.get(
+            `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
+            { withCredentials: true },
+          );
+          setRotes(res.data.routeInfo);
+        }
+      } catch (error) {
+        console.log(error);
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      }
+    };
+    getRouteCondinaly();
+  }, [formData.busId, formData.operatingDays, formData.departureTime]);
+
+  useEffect(() => {
+    if (formData.routeId) {
+      setFormData((prev) => ({
+        ...prev,
+        routeId: "",
+      }));
+    }
+  }, [formData.busId, formData.departureTime]);
+
+  useEffect(() => {
+    if (!formData.routeId) {
+      setAvailableDays(ALL_DAYS);
+      setFormData((prev) => ({ ...prev, operatingDays: [] }));
+      return;
+    }
+
+    const selectedRoute = Rotes.find((route) => route.id === formData.routeId);
+
+    setAvailableDays(selectedRoute?.days || []);
+    // setAvailableDays(selectedRoute?.days || []);
+    //  const route =  Rotes.filter((route)=>( formData.routeId === route.id ))
+    //  setAvailableDays(route.flatMap((r) => r.days) || [])
+  }, [formData.routeId]);
+
+  useEffect(() => {
+    if (!availableDays || availableDays.length === 0) return;
+
+    const invalidDays = formData.operatingDays.filter(
+      (day) => !availableDays.includes(day),
+    );
+
+    if (invalidDays.length > 0) {
+      // Remove invalid days
+      setFormData((prev) => ({
+        ...prev,
+        operatingDays: prev.operatingDays.filter((day) =>
+          availableDays.includes(day),
+        ),
+      }));
+
+      const dayNames = DAYS_OF_WEEK.filter((d) => invalidDays.includes(d.index))
+        .map((d) => d.short)
+        .join(", ");
+
+      toast.error(`These days are unavailable: ${dayNames}`);
+    }
+  }, [availableDays]);
 
   const getRotes = async () => {
     try {
@@ -52,7 +147,7 @@ const AddTrip = () => {
         { withCredentials: true },
       );
       if (res.data.success === true) {
-        setRotes(res.data.routeInfo);
+        // setRotes(res.data.routeInfo);
       }
     } catch (error) {
       toast.error(`${error.message}`);
@@ -198,28 +293,37 @@ const AddTrip = () => {
         onSubmit={handleSubmit}
         className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6"
       >
-        {/* Route Selection */}
+        {/* Operating Days */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Select Route
+          <label className="block text-sm font-medium text-slate-700 mb-3">
+            Operating Days
           </label>
-          <select
-            name="routeId"
-            value={formData.routeId}
-            onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.routeId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
-          >
-            <option value="">Select a route</option>
-            {routes.map((route) => (
-              <option key={route.id} value={route.id}>
-                {route.name}
-              </option>
-            ))}
-          </select>
-          {errors.routeId && (
-            <p className="mt-1 text-sm text-rose-600">{errors.routeId}</p>
+          <div className="flex flex-wrap gap-2">
+            {" "}
+            {DAYS_OF_WEEK.map((day) => {
+              const isAvailable = availableDays?.includes(day.index);
+              const isSelected = formData?.operatingDays?.includes(day.index);
+
+              return (
+                <button
+                  key={day.index}
+                  type="button"
+                  disabled={!isAvailable}
+                  onClick={() => {
+                    if (!isAvailable) return;
+                    handleDayToggle(day.index);
+                  }}
+                  className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${!isAvailable ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed" : isSelected ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"} `}
+                >
+                  {" "}
+                  {day.short}{" "}
+                </button>
+              );
+            })}{" "}
+          </div>
+
+          {errors.operatingDays && (
+            <p className="mt-2 text-sm text-rose-600">{errors.operatingDays}</p>
           )}
         </div>
 
@@ -273,29 +377,28 @@ const AddTrip = () => {
           )}
         </div>
 
-        {/* Operating Days */}
+        {/* Route Selection */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-3">
-            Operating Days
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Select Route
           </label>
-          <div className="flex flex-wrap gap-2">
-            {DAYS_OF_WEEK.map((day) => (
-              <button
-                key={day.index}
-                type="button"
-                onClick={() => handleDayToggle(day.index)}
-                className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
-                  formData.operatingDays.includes(day.index)
-                    ? "bg-sky-600 border-sky-600 text-white"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
-              >
-                {day.short}
-              </button>
+          <select
+            name="routeId"
+            value={formData.routeId}
+            onChange={handleChange}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
+              errors.routeId ? "border-rose-300 bg-rose-50" : "border-slate-300"
+            }`}
+          >
+            <option value="">Select a route</option>
+            {routes.map((route) => (
+              <option key={route.id} value={route.id}>
+                {route.name}
+              </option>
             ))}
-          </div>
-          {errors.operatingDays && (
-            <p className="mt-2 text-sm text-rose-600">{errors.operatingDays}</p>
+          </select>
+          {errors.routeId && (
+            <p className="mt-1 text-sm text-rose-600">{errors.routeId}</p>
           )}
         </div>
 

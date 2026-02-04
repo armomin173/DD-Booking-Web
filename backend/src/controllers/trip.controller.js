@@ -80,7 +80,6 @@ export const filterRoutes = asynchandller(async (req, res) => {
       })
     }
   }
-
   return res.status(200).json({
     success: true,
     message: 'Filter route successfully',
@@ -113,7 +112,8 @@ export const filterBus = asynchandller(async (req, res) => {
       }
       return {
         busId: bus._id,
-        busname: bus.name,
+        name: bus.name,
+        busnumber:bus.busNumber,
         days: trip.days.filter((day) => days.includes(day))
       }
     })

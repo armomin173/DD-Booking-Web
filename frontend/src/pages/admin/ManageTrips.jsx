@@ -49,44 +49,79 @@ const ManageTrips = () => {
   const [alltrips, setalltrips] = useState([]);
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+   const [editForm, setEditForm] = useState({minimumRevenue:0,busId:'',departureTime:'',operatingDays:[],routeId:''});
 
 
   useEffect(() => {
+    const getBus = async () => {
+      try {
+        setIsLoading(true); // start skeleton
+
+        await waitForLoader(); // fake delay
+
+        // const resbus = await axios.get(
+        //   `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+        //   { withCredentials: true },
+        // );
+        const restrip = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
+          { withCredentials: true },
+        );
+
+        setalltrips(restrip.data.trip);
+
+        // setallBuses(resbus.data.busInfo);
+      } catch (error) {
+        toast.error(`${error.message}`);
+      } finally {
+        setIsLoading(false); // 🔹 stop skeleton always
+      }
+    };
     getBus();
   }, [count]);
 
-  const getBus = async () => {
-    try {
-      setIsLoading(true);        // start skeleton
-
-      await waitForLoader();    // fake delay
-
-      const resbus = await axios.get(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-        { withCredentials: true },
-      );
-      const restrip = await axios.get(
-        `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
-        { withCredentials: true },
-      );
-
-      setalltrips(restrip.data.trip);
-
-      setallBuses(resbus.data.busInfo);
-    } catch (error) {
-      toast.error(`${error.message}`);
-    }finally {
-    setIsLoading(false);      // 🔹 stop skeleton always
-  }
-  };
-
+  useEffect(() => {
+  if(!editForm.departureTime || !editForm.operatingDays) return
+   const getfilterBus = async ()=>{
+    const payload = {
+      departureTime:editForm.departureTime,
+      days:editForm.operatingDays,
+      routeId:editForm.routeId
+    }
+     try {
+        const response = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,payload,{withCredentials:true})
+       console.log(response);
+      //  if(response.data.buses.length === 0){
+      //   const res = await axios.get(
+      //     `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+      //     { withCredentials: true },
+      //   );
+      //    setallBuses(res.data.busInfo);
+      //  }else{
+        setallBuses(response.data.buses)
+      //  }
+     } catch (error) {
+      //  const res = await axios.get(
+      //     `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+      //     { withCredentials: true },
+      //   );
+      //    setallBuses(res.data.busInfo);
+      console.log(error);
+        const errorMessage = error.response.data.message || error.message
+        toast.error(`${errorMessage}`)
+     }
+   }
+   getfilterBus()
+  }, [editForm.departureTime,editForm.operatingDays])
+  
   const buses = allbuses.map((bus) => ({
     id: bus.id,
     name: bus.name,
     number: bus.busnumber,
   }));
+
+  
   const [editingTrip, setEditingTrip] = useState(null);
-  const [editForm, setEditForm] = useState({});
   const [timeInput, setTimeInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -157,7 +192,7 @@ const ManageTrips = () => {
     if (editForm.operatingDays.length === 0) return;
     if (!editForm.minimumRevenue || parseFloat(editForm.minimumRevenue) <= 0)
       return;
-
+ 
     const payload = {
       routeId: editForm.routeId,
       tripId: editingTrip,
@@ -341,249 +376,251 @@ const ManageTrips = () => {
 
       {/* Trip Cards */}
       {isLoading ? (
-              <TripGridSkeleton count={4} />
-            ) : 
-            (<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {filteredTrips.map((trip) => (
-          <div
-            key={trip.tripId}
-            className={`bg-white rounded-xl shadow-sm border overflow-hidden ${trip.inLoss === true ? "border-red-400" : "border-slate-100"
+        <TripGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {filteredTrips.map((trip) => (
+            <div
+              key={trip.tripId}
+              className={`bg-white rounded-xl shadow-sm border overflow-hidden ${
+                trip.inLoss === true ? "border-red-400" : "border-slate-100"
               }`}
-          >
-            {editingTrip === trip.tripId ? (
-              // Edit Form (Inline Expanded)
-              <div className="p-6 space-y-4">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-slate-800">
-                    Edit Trip
-                  </h3>
-                  <button
-                    onClick={handleCancel}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Trip Name (Read-only) */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Trip Name
-                  </label>
-                  <input
-                    type="text"
-                    value={trip.tripname}
-                    onChange={() => { }}
-                    disabled
-                    className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
-                  />
-                </div>
-
-                {/* Bus Selection */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Bus
-                  </label>
-                  <select
-                    name="busId"
-                    value={editForm.busId}
-                    onChange={handleFormChange}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-                  >
-                    {buses.map((bus) => (
-                      <option key={bus.id} value={bus.id}>
-                        {bus.name} ({bus.number})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Departure Time */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Departure Time
-                  </label>
-                  <input
-                    type="time"
-                    value={timeInput}
-                    onChange={handleTimeChange}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
-                  />
-                  {editForm.departureTime && (
-                    <p className="mt-1 text-xs text-slate-400">
-                      {editForm.departureTime}
-                    </p>
-                  )}
-                </div>
-
-                {/* Arrival Time (Read-only) */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Reaches At
-                  </label>
-                  <input
-                    type="text"
-                    value={trip.arrivalTime}
-                    disabled
-                    className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
-                  />
-                </div>
-
-                {/* Operating Days */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-2">
-                    Operating Days
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {DAYS_OF_WEEK.map((day) => (
-                      <button
-                        key={day.index}
-                        type="button"
-                        onClick={() => handleDayToggle(day.index)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${editForm.operatingDays.includes(day.index)
-                            ? "bg-sky-600 border-sky-600 text-white"
-                            : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                          }`}
-                      >
-                        {day.short}
-                      </button>
-                    ))}
-                  </div>
-                  {editForm.operatingDays.length === 0 && (
-                    <p className="mt-1 text-xs text-rose-600">
-                      At least one day required
-                    </p>
-                  )}
-                </div>
-
-                {/* Minimum Revenue */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Minimum Revenue (₹)
-                  </label>
-                  <input
-                    type="number"
-                    name="minimumRevenue"
-                    value={editForm.minimumRevenue}
-                    onChange={handleFormChange}
-                    min="1"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
-                  />
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-3 pt-2">
-                  <button
-                    onClick={() => {
-                      handleSave(trip);
-                    }}
-                    disabled={
-                      isSubmitting || editForm.operatingDays.length === 0
-                    }
-                    className="flex-1 py-2 bg-sky-600 text-white font-medium rounded-lg hover:bg-sky-700 disabled:bg-sky-400 transition-colors flex items-center justify-center gap-2"
-                  >
-                    {isSubmitting ? (
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    Save Changes
-                  </button>
-                  <button
-                    onClick={handleCancel}
-                    className="px-4 py-2 border border-slate-300 text-slate-600 font-medium rounded-lg hover:bg-slate-50 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              // Trip Card Display
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
+            >
+              {editingTrip === trip.tripId ? (
+                // Edit Form (Inline Expanded)
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-slate-800">
-                      {trip.tripname}
+                      Edit Trip
                     </h3>
-                    <p className="text-sm text-slate-500">{trip.busname}</p>
+                    <button
+                      onClick={handleCancel}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
-                  {trip.status === "cancelled" && (
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700">
-                      Cancelled
-                    </span>
-                  )}
-                </div>
 
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-sky-600" />
-                    <div>
-                      <p className="text-xs text-slate-500">Departure</p>
-                      <p className="text-sm font-medium text-slate-700">
-                        {trip.departureTime}
-                      </p>
-                    </div>
+                  {/* Trip Name (Read-only) */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                      Trip Name
+                    </label>
+                    <input
+                      type="text"
+                      value={trip.tripname}
+                      onChange={() => {}}
+                      disabled
+                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
+                    />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-emerald-600" />
-                    <div>
-                      <p className="text-xs text-slate-500">Reaches At</p>
-                      <p className="text-sm font-medium text-slate-700">
-                        {trip.arrivalTime}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Calendar className="w-4 h-4 text-slate-400" />
-                    <p className="text-xs text-slate-500">Operating Days</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {trip.days
-                      .sort((a, b) => a - b)
-                      .map((dayIndex) => (
-                        <span
-                          key={dayIndex}
-                          className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
+                  {/* Operating Days */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-2">
+                      Operating Days
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {DAYS_OF_WEEK.map((day) => (
+                        <button
+                          key={day.index}
+                          type="button"
+                          onClick={() => handleDayToggle(day.index)}
+                          className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+                            editForm.operatingDays.includes(day.index)
+                              ? "bg-sky-600 border-sky-600 text-white"
+                              : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                          }`}
                         >
-                          {DAYS_OF_WEEK[dayIndex]?.short}
-                        </span>
+                          {day.short}
+                        </button>
                       ))}
+                    </div>
+                    {editForm.operatingDays.length === 0 && (
+                      <p className="mt-1 text-xs text-rose-600">
+                        At least one day required
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Departure Time */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                      Departure Time
+                    </label>
+                    <input
+                      type="time"
+                      value={timeInput}
+                      onChange={handleTimeChange}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
+                    />
+                    {editForm.departureTime && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        {editForm.departureTime}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Arrival Time (Read-only) */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                      Reaches At
+                    </label>
+                    <input
+                      type="text"
+                      value={trip.arrivalTime}
+                      disabled
+                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm cursor-not-allowed"
+                    />
+                  </div>
+
+                  {/* Bus Selection */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                      Bus
+                    </label>
+                    <select
+                      name="busId"
+                      value={editForm.busId}
+                      onChange={handleFormChange}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
+                    >
+                      {buses.map((bus) => (
+                        <option key={bus.id} value={bus.id}>
+                          {bus.name} ({bus.number})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Minimum Revenue */}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                      Minimum Revenue (₹)
+                    </label>
+                    <input
+                      type="number"
+                      name="minimumRevenue"
+                      value={editForm.minimumRevenue}
+                      onChange={handleFormChange}
+                      min="1"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm"
+                    />
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      onClick={() => {
+                        handleSave(trip);
+                      }}
+                      disabled={
+                        isSubmitting || editForm.operatingDays.length === 0
+                      }
+                      className="flex-1 py-2 bg-sky-600 text-white font-medium rounded-lg hover:bg-sky-700 disabled:bg-sky-400 transition-colors flex items-center justify-center gap-2"
+                    >
+                      {isSubmitting ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Check className="w-4 h-4" />
+                      )}
+                      Save Changes
+                    </button>
+                    <button
+                      onClick={handleCancel}
+                      className="px-4 py-2 border border-slate-300 text-slate-600 font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
+              ) : (
+                // Trip Card Display
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-800">
+                        {trip.tripname}
+                      </h3>
+                      <p className="text-sm text-slate-500">{trip.busname}</p>
+                    </div>
+                    {trip.status === "cancelled" && (
+                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700">
+                        Cancelled
+                      </span>
+                    )}
+                  </div>
 
-                <div className="mb-4">
-                  <p className="text-xs text-slate-500">Minimum Revenue</p>
-                  <p className="text-sm font-semibold text-slate-700">
-                    ₹{trip.minimumRevenue.toLocaleString()}
-                  </p>
-                </div>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-sky-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Departure</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {trip.departureTime}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-emerald-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Reaches At</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {trip.arrivalTime}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(trip)}
-                    disabled={trip.status === "cancelled"}
-                    className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Pencil className="w-4 h-4" />
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => openConfirmModal("delete", trip.tripId)}
-                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Ban className="w-4 h-4" />
-                    Delete
-                  </button>
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Calendar className="w-4 h-4 text-slate-400" />
+                      <p className="text-xs text-slate-500">Operating Days</p>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {trip.days
+                        .sort((a, b) => a - b)
+                        .map((dayIndex) => (
+                          <span
+                            key={dayIndex}
+                            className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
+                          >
+                            {DAYS_OF_WEEK[dayIndex]?.short}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <p className="text-xs text-slate-500">Minimum Revenue</p>
+                    <p className="text-sm font-semibold text-slate-700">
+                      ₹{trip.minimumRevenue.toLocaleString()}
+                    </p>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(trip)}
+                      disabled={trip.status === "cancelled"}
+                      className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => openConfirmModal("delete", trip.tripId)}
+                      className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Ban className="w-4 h-4" />
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>)}
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {!isLoading && filteredTrips.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
@@ -609,10 +646,11 @@ const ManageTrips = () => {
             <div className="flex gap-3">
               <button
                 onClick={handleConfirmAction}
-                className={`flex-1 py-2 font-medium rounded-lg transition-colors ${confirmAction === "delete"
+                className={`flex-1 py-2 font-medium rounded-lg transition-colors ${
+                  confirmAction === "delete"
                     ? "bg-rose-600 text-white hover:bg-rose-700"
                     : "bg-amber-600 text-white hover:bg-amber-700"
-                  }`}
+                }`}
               >
                 {confirmAction === "cancel" ? "Yes, Cancel" : "Yes, Delete"}
               </button>
