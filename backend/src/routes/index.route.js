@@ -9,6 +9,7 @@ import {
 import { verifyAuth } from "../middlewares/verifyAuth.js";
 import ticketrouter from "./ticket.route.js";
 import triprouter from "./trip.route.js";
+import aiRouter from "./ai.route.js";
 
 const indexrouter = Router();
 
@@ -16,6 +17,7 @@ indexrouter.use("/user", userrouter);
 indexrouter.use("/admin", adminrouter);
 indexrouter.use("/ticket", ticketrouter);
 indexrouter.use('/trip',triprouter)
+indexrouter.use('/ai',aiRouter)
 indexrouter.route("/login").post(login);
 indexrouter.route("/forgetPassword").put(forgotPassword);
 indexrouter.route("/logout").post(verifyAuth, logout);
