@@ -184,6 +184,14 @@ export const createTicket = asynchandller(async (req, res) => {
     });
   }
 
+  const bookedseat = await Ticket.findOne({$and:[{trip:tripId},{from:from},{to:to},{ticketdate:ticketdate},{seats:seats}]})
+  if(bookedseat){
+    return res.status(400).json({
+      success:false,
+      message:`${seats.join()} Seats already booked`
+    })
+  }
+ 
   const ticket = await Ticket.create({
     user: userid,
     trip: tripId,
