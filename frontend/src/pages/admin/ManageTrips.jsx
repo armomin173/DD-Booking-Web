@@ -79,14 +79,15 @@ const ManageTrips = () => {
     };
     getBus();
   }, [count]);
-
+ 
   useEffect(() => {
   if(!editForm.departureTime || !editForm.operatingDays) return
    const getfilterBus = async ()=>{
     const payload = {
       departureTime:editForm.departureTime,
       days:editForm.operatingDays,
-      routeId:editForm.routeId
+      routeId:editForm.routeId,
+      tripId:editingTrip
     }
      try {
         const response = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,payload,{withCredentials:true})
