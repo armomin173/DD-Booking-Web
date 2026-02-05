@@ -66,6 +66,7 @@ export const login = asynchandller(async (req, res) => {
         phone: user.phone,
         role: user.role,
       },
+      token:accessToken
     });
 });
 

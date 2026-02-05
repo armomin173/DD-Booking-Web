@@ -88,33 +88,30 @@ export const filterRoutes = asynchandller(async (req, res) => {
 })
 
 export const filterBus = asynchandller(async (req, res) => {
-  const { routeId, departureTime, days } = req.body
-  if (!departureTime || !routeId || days.length == 0) {
+  const { tripId,departureTime, days } = req.body
+  if (!departureTime || !tripId || days.length == 0) {
     return res.status(401).json({
       success: false,
       message: 'Missing fields'
     })
   }
 
-  const assignedTrip = await Trip.find({ routeId: routeId, days: { $in: days } }).lean()
+  const assignedTrip = await Trip.find({ days: { $in: days } }).lean()
+  const Trips = assignedTrip.filter((trip)=>trip._id!=tripId)
   const buses = await Promise.all(
-    assignedTrip.map(async (trip) => {
+    Trips.map(async (trip) => {
       const bus = await Bus.findById(trip.busId).lean()
       const conflictDepTime = minutesConverter(trip.departureTime)
       const conflictArrTime = minutesConverter(trip.arrivalTime)
       const nowDepTime = minutesConverter(departureTime)
 
-      if (!(conflictDepTime > nowDepTime || nowDepTime > conflictArrTime)) {
-        return res.status(400).json({
-          success: false,
-          message: "your departure time in unavailable for this bus please update bus or departure time"
-        })
-      }
-      return {
-        busId: bus._id,
-        name: bus.name,
-        busnumber:bus.busNumber,
-        days: trip.days.filter((day) => days.includes(day))
+      if ((conflictDepTime > nowDepTime || nowDepTime > conflictArrTime)) {
+        return {
+          busId: bus._id,
+          name: bus.name,
+          busnumber:bus.busNumber,
+          days: trip.days.filter((day) => days.includes(day))
+        }
       }
     })
   )
@@ -122,7 +119,7 @@ export const filterBus = asynchandller(async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "filtered successfully",
-    buses
+    buses:buses.filter((bus)=>bus)
   })
 })
 

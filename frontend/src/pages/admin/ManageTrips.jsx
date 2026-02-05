@@ -49,7 +49,7 @@ const ManageTrips = () => {
   const [alltrips, setalltrips] = useState([]);
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-   const [editForm, setEditForm] = useState({minimumRevenue:0,busId:'',departureTime:'',operatingDays:[],routeId:''});
+  const [editForm, setEditForm] = useState({minimumRevenue:0,busId:'',departureTime:'',operatingDays:[],routeId:''});
 
 
   useEffect(() => {
@@ -86,21 +86,19 @@ const ManageTrips = () => {
     const payload = {
       departureTime:editForm.departureTime,
       days:editForm.operatingDays,
-      routeId:editForm.routeId,
       tripId:editingTrip
     }
      try {
         const response = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,payload,{withCredentials:true})
-       console.log(response);
-      //  if(response.data.buses.length === 0){
-      //   const res = await axios.get(
-      //     `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-      //     { withCredentials: true },
-      //   );
-      //    setallBuses(res.data.busInfo);
-      //  }else{
+       if(response.data.buses.length === 0){
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+          { withCredentials: true },
+        );
+         setallBuses(res.data.busInfo);
+       }else{
         setallBuses(response.data.buses)
-      //  }
+       }
      } catch (error) {
       //  const res = await axios.get(
       //     `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
@@ -116,7 +114,7 @@ const ManageTrips = () => {
   }, [editForm.departureTime,editForm.operatingDays])
   
   const buses = allbuses.map((bus) => ({
-    id: bus.id,
+    id: bus.busId,
     name: bus.name,
     number: bus.busnumber,
   }));
