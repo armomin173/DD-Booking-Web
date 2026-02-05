@@ -73,7 +73,7 @@ const AddTrip = () => {
           response.data.Routes.map((route) => ({
             id: route.routeId,
             route: route.route,
-            days: route.days,
+            days:route.days
           })),
         );
         if (response.data.Routes.length === 0) {
@@ -84,6 +84,7 @@ const AddTrip = () => {
           setRotes(res.data.routeInfo);
         }
       } catch (error) {
+        setRotes([])
         console.log(error);
         const errorMessage = error.response.data.message || error.message;
         toast.error(`${errorMessage}`);
@@ -154,8 +155,6 @@ const AddTrip = () => {
     }
   };
 
-  const routes = Rotes.map((route) => ({ id: route.id, name: route.route }));
-
   const getBus = async () => {
     try {
       const res = await axios.get(
@@ -167,7 +166,7 @@ const AddTrip = () => {
       toast.error(`${error.message}`);
     }
   };
-
+ 
   const buses = Bus.map((bus) => ({
     id: bus.id,
     name: bus.name,
@@ -391,9 +390,13 @@ const AddTrip = () => {
             }`}
           >
             <option value="">Select a route</option>
-            {routes.map((route) => (
+            {Rotes.map((route) => (
               <option key={route.id} value={route.id}>
-                {route.name}
+                {route.route} -{" "}
+                {route.days
+                  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
+                  .filter(Boolean)
+                  .join(", ")}
               </option>
             ))}
           </select>
