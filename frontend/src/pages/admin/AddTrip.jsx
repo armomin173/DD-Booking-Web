@@ -73,7 +73,7 @@ const AddTrip = () => {
           response.data.Routes.map((route) => ({
             id: route.routeId,
             route: route.route,
-            days:route.days
+            days: route.days,
           })),
         );
         if (response.data.Routes.length === 0) {
@@ -84,8 +84,7 @@ const AddTrip = () => {
           setRotes(res.data.routeInfo);
         }
       } catch (error) {
-        setRotes([])
-        console.log(error);
+        setRotes([]);
         const errorMessage = error.response.data.message || error.message;
         toast.error(`${errorMessage}`);
       }
@@ -103,19 +102,18 @@ const AddTrip = () => {
   }, [formData.busId, formData.departureTime]);
 
   useEffect(() => {
-    if (!formData.routeId) {
+    // If a route is selected, we restrict days to that route's capability
+    if (formData.routeId) {
+      const selectedRoute = Rotes.find(
+        (route) => route.id === formData.routeId,
+      );
+      setAvailableDays(selectedRoute?.days || []);
+    } else {
+      // If NO route is selected, all days are available to be clicked
+      // to help filter the routes!
       setAvailableDays(ALL_DAYS);
-      setFormData((prev) => ({ ...prev, operatingDays: [] }));
-      return;
     }
-
-    const selectedRoute = Rotes.find((route) => route.id === formData.routeId);
-
-    setAvailableDays(selectedRoute?.days || []);
-    // setAvailableDays(selectedRoute?.days || []);
-    //  const route =  Rotes.filter((route)=>( formData.routeId === route.id ))
-    //  setAvailableDays(route.flatMap((r) => r.days) || [])
-  }, [formData.routeId]);
+  }, [formData.routeId, Rotes]);
 
   useEffect(() => {
     if (!availableDays || availableDays.length === 0) return;
@@ -166,7 +164,7 @@ const AddTrip = () => {
       toast.error(`${error.message}`);
     }
   };
- 
+
   const buses = Bus.map((bus) => ({
     id: bus.id,
     name: bus.name,
@@ -298,27 +296,20 @@ const AddTrip = () => {
             Operating Days
           </label>
           <div className="flex flex-wrap gap-2">
-            {" "}
-            {DAYS_OF_WEEK.map((day) => {
-              const isAvailable = availableDays?.includes(day.index);
-              const isSelected = formData?.operatingDays?.includes(day.index);
-
-              return (
-                <button
-                  key={day.index}
-                  type="button"
-                  disabled={!isAvailable}
-                  onClick={() => {
-                    if (!isAvailable) return;
-                    handleDayToggle(day.index);
-                  }}
-                  className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${!isAvailable ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed" : isSelected ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"} `}
-                >
-                  {" "}
-                  {day.short}{" "}
-                </button>
-              );
-            })}{" "}
+            {DAYS_OF_WEEK.map((day) => (
+              <button
+                key={day.index}
+                type="button"
+                onClick={() => handleDayToggle(day.index)}
+                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${
+                  formData.operatingDays.includes(day.index)
+                    ? "bg-sky-600 border-sky-600 text-white"
+                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                }`}
+              >
+                {day.short}
+              </button>
+            ))}
           </div>
 
           {errors.operatingDays && (
@@ -393,10 +384,10 @@ const AddTrip = () => {
             {Rotes.map((route) => (
               <option key={route.id} value={route.id}>
                 {route.route} -{" "}
-                {route.days
-                  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
-                  .filter(Boolean)
-                  .join(", ")}
+                {(route?.days ?? [])
+  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
+  .filter(Boolean)
+  .join(", ")}
               </option>
             ))}
           </select>
