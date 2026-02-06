@@ -115,7 +115,7 @@ const ManageTrips = () => {
       }
     };
     getfilterBus();
-  }, [editForm.departureTime, editForm.operatingDays, editingTrip]);
+  }, [editForm.departureTime, editForm.operatingDays]);
 
   const buses = allbuses.map((bus) => ({
     id: bus.busId,
@@ -217,7 +217,8 @@ const ManageTrips = () => {
       minimumRevenue: editForm.minimumRevenue,
       days: editForm.operatingDays,
     };
-
+   console.log(payload);
+   
     try {
       setIsSubmitting(true);
       const res = await axios.put(`${import.meta.env.VITE_BASE_URI}/api/trip/update`, payload, { withCredentials: true });
@@ -225,7 +226,7 @@ const ManageTrips = () => {
       if (res?.data?.success) {
         setShowSuccess(true);
         setEditingTrip(null);
-        setCount(prev => prev + 1);
+        setCount(count+1)
         setTimeout(() => setShowSuccess(false), 3000);
       } else {
         toast.error(res?.data?.message || "Failed to update trip");
