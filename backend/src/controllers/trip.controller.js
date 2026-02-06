@@ -94,13 +94,13 @@ const minutesConverter = (time) => {
 
 export const filterBus = asynchandller(async (req, res) => {
   const { tripId, departureTime, days, routeId } = req.body;
-  if (!departureTime || !tripId || days.length == 0) {
+  if (!departureTime || days.length == 0) {
     return res.status(401).json({
       success: false,
       message: "Missing fields",
     });
   }
-  if (!routeId || routeId == "" || routeId == undefined) {
+  if ((!routeId || routeId == "" || routeId == undefined) && tripId) {
     const assignedTrip = await Trip.find({ days: { $in: days } }).lean();
     const buses = await Promise.all(
       assignedTrip.map(async (trip) => {
