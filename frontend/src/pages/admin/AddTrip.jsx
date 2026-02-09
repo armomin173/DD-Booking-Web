@@ -48,49 +48,49 @@ const AddTrip = () => {
     getBus();
   }, []);
 
-  useEffect(() => {
-    if (!formData.operatingDays || !formData.departureTime || !formData.busId) {
-      return;
-    }
+  // useEffect(() => {
+  //   if (!formData.operatingDays || !formData.departureTime || !formData.busId) {
+  //     return;
+  //   }
 
-    const getRouteCondinaly = async () => {
-      try {
-        const payload = {
-          busId: formData.busId,
-          departureTime: formData.departureTime,
-          days: formData.operatingDays,
-        };
-        const response = await axios.post(
-          `${import.meta.env.VITE_BASE_URI}/api/trip/filter`,
-          payload,
-          { withCredentials: true },
-        );
-        // setBus( response.data.buses.map((bus) => ({
-        //     id: bus.busId,
-        //     name: bus.busname,
-        //   })),)
-        setRotes(
-          response.data.Routes.map((route) => ({
-            id: route.routeId,
-            route: route.route,
-            days: route.days,
-          })),
-        );
-        if (response.data.Routes.length === 0) {
-          const res = await axios.get(
-            `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
-            { withCredentials: true },
-          );
-          setRotes(res.data.routeInfo);
-        }
-      } catch (error) {
-        setRotes([]);
-        const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
-      }
-    };
-    getRouteCondinaly();
-  }, [formData.busId, formData.operatingDays, formData.departureTime]);
+  //   const getRouteCondinaly = async () => {
+  //     try {
+  //       const payload = {
+  //         busId: formData.busId,
+  //         departureTime: formData.departureTime,
+  //         days: formData.operatingDays,
+  //       };
+  //       const response = await axios.post(
+  //         `${import.meta.env.VITE_BASE_URI}/api/trip/filter`,
+  //         payload,
+  //         { withCredentials: true },
+  //       );
+  //       // setBus( response.data.buses.map((bus) => ({
+  //       //     id: bus.busId,
+  //       //     name: bus.busname,
+  //       //   })),)
+  //       setRotes(
+  //         response.data.Routes.map((route) => ({
+  //           id: route.routeId,
+  //           route: route.route,
+  //           days: route.days,
+  //         })),
+  //       );
+  //       if (response.data.Routes.length === 0) {
+  //         const res = await axios.get(
+  //           `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
+  //           { withCredentials: true },
+  //         );
+  //         setRotes(res.data.routeInfo);
+  //       }
+  //     } catch (error) {
+  //       setRotes([]);
+  //       const errorMessage = error.response.data.message || error.message;
+  //       toast.error(`${errorMessage}`);
+  //     }
+  //   };
+  //   getRouteCondinaly();
+  // }, [formData.busId, formData.operatingDays, formData.departureTime]);
 
   useEffect(() => {
     if (formData.routeId) {
@@ -146,7 +146,7 @@ const AddTrip = () => {
         { withCredentials: true },
       );
       if (res.data.success === true) {
-        // setRotes(res.data.routeInfo);
+        setRotes(res.data.routeInfo);
       }
     } catch (error) {
       toast.error(`${error.message}`);
@@ -159,7 +159,7 @@ const AddTrip = () => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
         { withCredentials: true },
       );
-      setBus(res.data.busInfo);
+      // setBus(res.data.busInfo);
     } catch (error) {
       toast.error(`${error.message}`);
     }
@@ -317,32 +317,8 @@ const AddTrip = () => {
           )}
         </div>
 
-        {/* Bus Selection */}
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Select Bus
-          </label>
-          <select
-            name="busId"
-            value={formData.busId}
-            onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.busId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
-          >
-            <option value="">Select a bus</option>
-            {buses.map((bus) => (
-              <option key={bus.id} value={bus.id}>
-                {bus.name} ({bus.number})
-              </option>
-            ))}
-          </select>
-          {errors.busId && (
-            <p className="mt-1 text-sm text-rose-600">{errors.busId}</p>
-          )}
-        </div>
 
-        {/* Departure Time */}
+{/* Departure Time */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Departure Time
@@ -393,6 +369,31 @@ const AddTrip = () => {
           </select>
           {errors.routeId && (
             <p className="mt-1 text-sm text-rose-600">{errors.routeId}</p>
+          )}
+        </div>
+
+        {/* Bus Selection */}
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Select Bus
+          </label>
+          <select
+            name="busId"
+            value={formData.busId}
+            onChange={handleChange}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
+              errors.busId ? "border-rose-300 bg-rose-50" : "border-slate-300"
+            }`}
+          >
+            <option value="">Select a bus</option>
+            {buses.map((bus) => (
+              <option key={bus.id} value={bus.id}>
+                {bus.name} ({bus.number})
+              </option>
+            ))}
+          </select>
+          {errors.busId && (
+            <p className="mt-1 text-sm text-rose-600">{errors.busId}</p>
           )}
         </div>
 
