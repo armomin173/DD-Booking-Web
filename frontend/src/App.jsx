@@ -32,6 +32,7 @@ import ManageRoutes from "./pages/admin/ManageRoutes";
 import ViewBookings from "./pages/admin/ViewBookings";
 import ContactRequests from "./pages/admin/ContactRequests";
 import ReportsAnalytics from './pages/admin/ReportsAnalytics';
+import ManageEmployee from './pages/admin/ManageEmployee';
 
 // Public Pages
 import ContactUs from "./pages/ContactUs";
@@ -117,6 +118,7 @@ const AppRoutes = () => {
           <Route path="/admin/add-route" element={<AddRoute />} />
           <Route path="/admin/manage-routes" element={<ManageRoutes />} />
           <Route path="/admin/bookings" element={<ViewBookings />} />
+          <Route path="/admin/manage-employees" element={<ManageEmployee />} />
           <Route path="/admin/contact-requests" element={<ContactRequests />} />
           <Route path="/admin/reports" element={<ReportsAnalytics />} />
         </Route>
