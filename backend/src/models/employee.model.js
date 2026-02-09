@@ -1,21 +1,23 @@
 import mongoose from "mongoose";
 
-
-const employeeSchema = new mongoose.Schema({
+const employeeSchema = new mongoose.Schema(
+  {
     name: {
-        type: String
+      type: String,
     },
     phone: {
-        type: String
+      type: Number,
+      unique: true,
     },
     city: {
-        type: String
+      type: String,
     },
     role: {
-        type: String,
-        enum: ['driver', 'conductor']
-    }
-}, { timestamps: true })
+      type: String,
+      enum: ["driver", "conductor"],
+    },
+  },
+  { timestamps: true },
+);
 
-
-export const Employee = mongoose.model('Employee', employeeSchema)
+export const Employee = mongoose.model("Employee", employeeSchema);
