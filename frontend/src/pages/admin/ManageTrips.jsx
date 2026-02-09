@@ -12,6 +12,11 @@ import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 import { TripGridSkeleton } from "../../components/skeletons";
 import { waitForLoader } from "../../helpers/loaderDelay";
+import { useMemo } from "react";
+import EmployeeSearchDropdown from "../../components/admin/EmployeeSearchDropdown";
+import { employeeData, getDrivers, getConductors } from "../../data/employees";
+import { User } from "lucide-react";
+
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -60,14 +65,25 @@ const ManageTrips = () => {
   const [confirmTripId, setConfirmTripId] = useState(null);
   const [availableDays, setAvailableDays] = useState([])
   const [allBusesforFilter, setallBusesforFilter] = useState([])
+  const [employees, setEmployees] = useState([]);
 
   const [editForm, setEditForm] = useState({
     minimumRevenue: 0,
     busId: "",
+    conductorId : "",
+    driverId: "",
     departureTime: "",
     operatingDays: [],
     routeId: "",
   });
+
+  useEffect(() => {
+  setEmployees(employeeData); // replace later with API
+}, []);
+
+const drivers = useMemo(() => getDrivers(employees), [employees]);
+const conductors = useMemo(() => getConductors(employees), [employees]);
+
 
   // Fetch all trips on mount or count change
   useEffect(() => {
@@ -171,6 +187,8 @@ const ManageTrips = () => {
     setEditForm({
       routeId: trip.routeId,
       busId: trip.busId,
+      driverId: trip.driverId || "not known ",
+    conductorId: trip.conductorId || "not known",
       departureTime: trip.departureTime,
       operatingDays: [...trip.days],
       minimumRevenue: trip.minimumRevenue,
@@ -457,6 +475,28 @@ const getAvailableDayIndexes = (busDays = []) => {
                     </select>
                   </div>
 
+<EmployeeSearchDropdown
+  label="Driver"
+  employees={drivers}
+  value={editForm.driverId}
+  onChange={(id) =>
+    setEditForm((prev) => ({ ...prev, driverId: id }))
+  }
+  placeholder="Search and select a driver..."
+  emptyMessage="No drivers available"
+/>
+
+<EmployeeSearchDropdown
+  label="Conductor"
+  employees={conductors}
+  value={editForm.conductorId}
+  onChange={(id) =>
+    setEditForm((prev) => ({ ...prev, conductorId: id }))
+  }
+  placeholder="Search and select a conductor..."
+  emptyMessage="No conductors available"
+/>
+
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">
                       Minimum Revenue (₹)
@@ -549,6 +589,30 @@ const getAvailableDayIndexes = (busDays = []) => {
                         ))}
                     </div>
                   </div>
+
+
+<div className="grid grid-cols-2 gap-4 mb-4">
+  <div className="flex items-center gap-2">
+    <User className="w-4 h-4 text-blue-600" />
+    <div>
+      <p className="text-xs text-slate-500">Driver</p>
+      <p className="text-sm font-medium text-slate-700">
+        {employees.find(e => e.id === trip.driverId)?.name || "not known"}
+      </p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-2">
+    <User className="w-4 h-4 text-emerald-600" />
+    <div>
+      <p className="text-xs text-slate-500">Conductor</p>
+      <p className="text-sm font-medium text-slate-700">
+        {employees.find(e => e.id === trip.conductorId)?.name || "not known"}
+      </p>
+    </div>
+  </div>
+</div>
+
 
                   <div className="mb-4">
                     <p className="text-xs text-slate-500">Minimum Revenue</p>

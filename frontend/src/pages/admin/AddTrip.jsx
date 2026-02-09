@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Route as RouteIcon, Check } from "lucide-react";
+import { employeeData, getDrivers, getConductors } from "../../data/employees";
+import { useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
+import EmployeeSearchDropdown from "../../components/admin/EmployeeSearchDropdown";
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -25,10 +28,15 @@ const DAYS_OF_WEEK = [
 
 const AddTrip = () => {
   const navigate = useNavigate();
+  const [employees, setEmployees] = useState([]);
+  const drivers = useMemo(() => getDrivers(employees), [employees]);
+  const conductors = useMemo(() => getConductors(employees), [employees]);
 
   const [formData, setFormData] = useState({
     routeId: "",
     busId: "",
+    driverId: "",
+    conductorId: "",
     departureTime: "",
     operatingDays: [],
     minimumRevenue: "",
@@ -43,9 +51,12 @@ const AddTrip = () => {
 
   const [availableDays, setAvailableDays] = useState(ALL_DAYS);
 
+
   useEffect(() => {
     getRotes();
     // getBus();
+
+    setEmployees(employeeData);
   }, []);
 
   useEffect(() => {
@@ -66,13 +77,13 @@ const AddTrip = () => {
           { withCredentials: true },
         );
         console.log(response.data);
-        
-        setBus( response.data.buses.map((bus) => ({
-            id: bus.busId,
-            name: bus.name,
-            days:bus.days,
-            number:bus.busnumber
-          })),)
+
+        setBus(response.data.buses.map((bus) => ({
+          id: bus.busId,
+          name: bus.name,
+          days: bus.days,
+          number: bus.busnumber
+        })),)
         // setRotes(
         //   response.data.Routes.map((route) => ({
         //     id: route.routeId,
@@ -95,7 +106,7 @@ const AddTrip = () => {
     };
     getBusCondinaly();
   }, [formData.routeId, formData.operatingDays, formData.departureTime]);
-console.log(Bus);
+  console.log(Bus);
 
   // useEffect(() => {
   //   if (formData.routeId) {
@@ -214,6 +225,9 @@ console.log(Bus);
     if (!formData.minimumRevenue || parseFloat(formData.minimumRevenue) <= 0) {
       newErrors.minimumRevenue = "Valid minimum revenue is required";
     }
+    if (!formData.driverId) newErrors.driverId = "Please select a driver";
+    if (!formData.conductorId) newErrors.conductorId = "Please select a conductor";
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -246,13 +260,15 @@ console.log(Bus);
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          error?.message ||
-          "Something went wrong",
+        error?.message ||
+        "Something went wrong",
       );
     } finally {
       setFormData({
         routeId: "",
         busId: "",
+        driverId: "",
+        conductorId: "",
         departureTime: "",
         operatingDays: [],
         minimumRevenue: "",
@@ -264,6 +280,8 @@ console.log(Bus);
   const isFormValid =
     formData.routeId &&
     formData.busId &&
+    formData.driverId &&
+    formData.conductorId &&
     formData.departureTime &&
     formData.operatingDays.length > 0 &&
     formData.minimumRevenue &&
@@ -306,11 +324,10 @@ console.log(Bus);
                 key={day.index}
                 type="button"
                 onClick={() => handleDayToggle(day.index)}
-                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${
-                  formData.operatingDays.includes(day.index)
-                    ? "bg-sky-600 border-sky-600 text-white"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${formData.operatingDays.includes(day.index)
+                  ? "bg-sky-600 border-sky-600 text-white"
+                  : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                  }`}
               >
                 {day.short}
               </button>
@@ -331,11 +348,10 @@ console.log(Bus);
             type="time"
             value={timeInput}
             onChange={handleTimeChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.departureTime
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.departureTime
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
+              }`}
           />
           {formData.departureTime && (
             <p className="mt-1 text-xs text-slate-500">
@@ -356,14 +372,13 @@ console.log(Bus);
             name="routeId"
             value={formData.routeId}
             onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.routeId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${errors.routeId ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           >
             <option value="">Select a route</option>
             {Rotes.map((route) => (
               <option key={route.id} value={route.id}>
-                {route.route} 
+                {route.route}
                 {/* {(route?.days ?? [])
                   .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
                   .filter(Boolean)
@@ -385,9 +400,8 @@ console.log(Bus);
             name="busId"
             value={formData.busId}
             onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.busId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${errors.busId ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           >
             <option value="">Select a bus</option>
             {Bus.map((bus) => (
@@ -402,6 +416,34 @@ console.log(Bus);
           )}
         </div>
 
+        <EmployeeSearchDropdown
+          label="Select Driver"
+          employees={drivers}
+          value={formData.driverId}
+          onChange={(id) => {
+            setFormData(prev => ({ ...prev, driverId: id }));
+            if (errors.driverId) setErrors(prev => ({ ...prev, driverId: "" }));
+          }}
+          placeholder="Search and select a driver..."
+          emptyMessage="No drivers available"
+          hasError={!!errors.driverId}
+          errorMessage={errors.driverId}
+        />
+
+        <EmployeeSearchDropdown
+          label="Select Conductor"
+          employees={conductors}
+          value={formData.conductorId}
+          onChange={(id) => {
+            setFormData(prev => ({ ...prev, conductorId: id }));
+            if (errors.conductorId) setErrors(prev => ({ ...prev, conductorId: "" }));
+          }}
+          placeholder="Search and select a conductor..."
+          emptyMessage="No conductors available"
+          hasError={!!errors.conductorId}
+          errorMessage={errors.conductorId}
+        />
+
         {/* Minimum Revenue */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
@@ -415,11 +457,10 @@ console.log(Bus);
             placeholder="e.g., 5000"
             min="1"
             step="1"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.minimumRevenue
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.minimumRevenue
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
+              }`}
           />
           <p className="mt-1 text-xs text-slate-500">
             Minimum revenue threshold for profit comparison
