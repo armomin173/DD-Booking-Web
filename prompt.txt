@@ -2555,3 +2555,151 @@ Also mention:
 - Which components now control loading
 - Which sections are skeleton‑wrapped
 - How this prepares the app for real API integration
+
+
+<---------------------- EMPLOYEE MANAGEMENT – SINGLE PAGE WITH ADD/EDIT MODAL CRUD ------------------------------>
+
+Implement an Employee Management module using a SINGLE PAGE approach with a modal form for Add and Edit.
+
+Do NOT create separate pages for add or modify.
+
+GOAL:
+Since Employee has only 4 simple fields, use a lightweight, modern admin UX:
+- Single page listing employees
+- Add/Edit inside a modal
+- No full-page forms
+
+--------------------
+PAGE STRUCTURE
+--------------------
+
+Create one page:
+- ManageEmployee
+
+This page must include:
+- Header with title "Manage Employees"
+- "+ Add Employee" button
+- Search / filter bar
+- Employee list (card layout)
+- Modal form for add/edit
+
+--------------------
+LAYOUT & UI
+--------------------
+
+Use CARD layout (NOT tables).
+
+Each Employee card must display:
+- Name (bold)
+- Phone
+- City
+- Role badge
+- Edit button
+- Delete button
+
+Role badge colors:
+- driver → blue
+- conductor → green
+
+--------------------
+FORM (MODAL ONLY)
+--------------------
+
+Create ONE reusable modal component:
+EmployeeFormModal
+
+This same component must handle:
+- Add mode (empty fields)
+- Edit mode (prefilled fields)
+
+Fields:
+- Name (text)
+- Phone (number, unique)
+- City (text)
+- Role (dropdown: driver | conductor)
+
+Buttons:
+- Save
+- Cancel
+
+Behavior:
+- Save → close modal → refresh list
+
+--------------------
+FUNCTIONALITY
+--------------------
+
+Add:
+- Create employee
+
+Edit:
+- Update employee
+
+Delete:
+- Confirm before deleting
+
+Search/Filter:
+- Search by name or phone
+- Filter by role (All / Driver / Conductor)
+
+--------------------
+LOADING BEHAVIOR (IMPORTANT)
+--------------------
+
+Project uses dummy data for now.
+
+Implement:
+- Timeout-based loading simulation
+
+Show:
+- Skeleton loader ONLY for employee list section
+- Do NOT block entire page
+
+Later:
+- This timeout should be easily replaceable with real API loading state
+
+--------------------
+CODE QUALITY RULES
+--------------------
+
+- Use reusable components
+- Do NOT duplicate form code
+- Keep logic readable
+- Separate:
+  - Page logic
+  - Card component
+  - Modal form
+- Avoid large monolithic files
+
+--------------------
+FINAL RESULT MUST BE
+--------------------
+
+- Single ManageEmployee page
+- Card-based list
+- Modal for Add/Edit
+- Delete support
+- Search & filter
+- Timeout-based loading skeleton only for list
+- Clean, maintainable structure
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add a section titled:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+
+1. Files created/modified
+2. For each file:
+   - What was added/changed
+   - Why
+
+Also mention:
+- Where modal is implemented
+- How add/edit share same form
+- How loading simulation works
+- How it can later connect to real API

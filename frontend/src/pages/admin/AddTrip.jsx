@@ -106,43 +106,43 @@ console.log(Bus);
   //   }
   // }, [formData.busId, formData.departureTime]);
 
-  useEffect(() => {
-    // If a route is selected, we restrict days to that route's capability
-    if (formData.routeId) {
-      const selectedRoute = Rotes.find(
-        (route) => route.id === formData.routeId,
-      );
-      setAvailableDays(selectedRoute?.days || []);
-    } else {
-      // If NO route is selected, all days are available to be clicked
-      // to help filter the routes!
-      setAvailableDays(ALL_DAYS);
-    }
-  }, [formData.routeId, Rotes]);
+  // useEffect(() => {
+  //   // If a route is selected, we restrict days to that route's capability
+  //   if (formData.routeId) {
+  //     const selectedRoute = Rotes.find(
+  //       (route) => route.id === formData.routeId,
+  //     );
+  //     setAvailableDays(selectedRoute?.days || []);
+  //   } else {
+  //     // If NO route is selected, all days are available to be clicked
+  //     // to help filter the routes!
+  //     setAvailableDays(ALL_DAYS);
+  //   }
+  // }, [formData.routeId, Rotes]);
 
-  useEffect(() => {
-    if (!availableDays || availableDays.length === 0) return;
+  // useEffect(() => {
+  //   if (!availableDays || availableDays.length === 0) return;
 
-    const invalidDays = formData.operatingDays.filter(
-      (day) => !availableDays.includes(day),
-    );
+  //   const invalidDays = formData.operatingDays.filter(
+  //     (day) => !availableDays.includes(day),
+  //   );
 
-    if (invalidDays.length > 0) {
-      // Remove invalid days
-      setFormData((prev) => ({
-        ...prev,
-        operatingDays: prev.operatingDays.filter((day) =>
-          availableDays.includes(day),
-        ),
-      }));
+  //   if (invalidDays.length > 0) {
+  //     // Remove invalid days
+  //     setFormData((prev) => ({
+  //       ...prev,
+  //       operatingDays: prev.operatingDays.filter((day) =>
+  //         availableDays.includes(day),
+  //       ),
+  //     }));
 
-      const dayNames = DAYS_OF_WEEK.filter((d) => invalidDays.includes(d.index))
-        .map((d) => d.short)
-        .join(", ");
+  //     const dayNames = DAYS_OF_WEEK.filter((d) => invalidDays.includes(d.index))
+  //       .map((d) => d.short)
+  //       .join(", ");
 
-      toast.error(`These days are unavailable: ${dayNames}`);
-    }
-  }, [availableDays]);
+  //     toast.error(`These days are unavailable: ${dayNames}`);
+  //   }
+  // }, [availableDays]);
 
   const getRotes = async () => {
     try {

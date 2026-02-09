@@ -20,3 +20,4 @@ export { default as BusResultsSkeleton } from './BusResultsSkeleton';
 export { default as DashboardDataSkeleton, KpiCardsSkeleton, ChartsSkeleton, RecentBookingsTableSkeleton } from './DashboardDataSkeleton';
 export { default as BusDataSkeleton, RouteDataSkeleton, TripDataSkeleton } from './CardDataSkeleton';
 export { default as AdminBookingDataSkeleton, UserBookingDataSkeleton } from './BookingDataSkeleton';
+export { default as EmployeeDataSkeleton } from './EmployeeDataSkeleton';
