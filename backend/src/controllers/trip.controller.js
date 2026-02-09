@@ -100,61 +100,67 @@ export const filterBus = asynchandller(async (req, res) => {
       message: "Missing fields",
     });
   }
-  if ((!routeId || routeId == "" || routeId == undefined) && tripId) {
-    const assignedTrip = await Trip.find({ days: { $in: days } }).lean();
-    const buses = await Promise.all(
-      assignedTrip.map(async (trip) => {
-        const bus = await Bus.findById(trip.busId).lean();
-        const conflictDepTime = minutesConverter(trip.departureTime);
-        const conflictArrTime = minutesConverter(trip.arrivalTime);
-        const nowDepTime = minutesConverter(departureTime);
 
-        if (trip._id != tripId) {
-          if (conflictDepTime > nowDepTime || nowDepTime > conflictArrTime) {
-            return {
-              busId: bus._id,
-              name: bus.name,
-              busnumber: bus.busNumber,
-              days: trip.days.filter((day) => days.includes(day)),
-            };
-          }
-        } else {
-          return {
-            busId: bus._id,
-            name: bus.name,
-            busnumber: bus.busNumber,
-            days: trip.days.filter((day) => days.includes(day)),
-          };
-        }
-      }),
-    );
-  } else {
+  const route = await Route.findById(routeId).lean()
+  const filteredBus = async (tripId) => {
+    const buses = await Bus.find({}).lean();
     const assignedTrip = await Trip.find({
-      routeId: routeId,
       days: { $in: days },
     }).lean();
-    const buses = await Promise.all(
-      assignedTrip.map(async (trip) => {
-        const bus = await Bus.findById(trip.busId).lean();
-        const conflictDepTime = minutesConverter(trip.departureTime);
+
+    const busTripMap = {};
+
+    assignedTrip.forEach((trip) => {
+      const busId = trip.busId.toString();
+      if (!busTripMap[busId]) {
+        busTripMap[busId] = [];
+      }
+      busTripMap[busId].push(trip);
+    });
+
+    const availableBuses = buses.map((bus) => {
+      const busTrips = busTripMap[bus._id.toString()];
+      if (!busTrips) {
+        return {
+          busId: bus._id,
+          name: bus.name,
+          busnumber: bus.busNumber,
+          days,
+        };
+      }
+
+      for (const trip of busTrips) {
+        if (tripId && trip._id.toString() === tripId) continue;
+
+        const conflictDepTime = minutesConverter(trip.departureTime)
         const conflictArrTime = minutesConverter(trip.arrivalTime);
         const nowDepTime = minutesConverter(departureTime);
+        const nowArrivalTime = minutesConverter(
+          getArrivalTime(route, departureTime),
+        );
 
-        if (conflictDepTime > nowDepTime || nowDepTime > conflictArrTime) {
+        if (nowDepTime > conflictArrTime || nowArrivalTime < conflictDepTime) {
+          const freedays = days.filter((day) => !trip.days.includes(day));
           return {
             busId: bus._id,
             name: bus.name,
             busnumber: bus.busNumber,
-            days: trip.days.filter((day) => days.includes(day)),
+            days: [
+              ...trip.days.filter((day) => days.includes(day)),
+              ...freedays,
+            ],
           };
-        }
-      }),
-    );
-  }
+        } else return null;
+      }
+    });
+    return availableBuses;
+  };
 
+  const buses = await filteredBus(routeId, tripId);
   return res.status(200).json({
     success: true,
     message: "filtered successfully",
+    buses,
   });
 });
 
@@ -186,8 +192,6 @@ export const createTrip = asynchandller(async (req, res) => {
       message: "Please select a day",
     });
   }
-
-  const trip = await Trip.findOne({ busId: bus.id, days: { $in: days } });
 
   const arrivalTime = getArrivalTime(route, departureTime);
 

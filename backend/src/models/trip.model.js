@@ -20,6 +20,14 @@ const tripSchema = new mongoose.Schema(
       type: Number,
     },
     days: [Number],
+    driver: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
+    },
+    conductor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
+    },
   },
   {
     timestamps: true,
