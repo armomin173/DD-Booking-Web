@@ -45,61 +45,66 @@ const AddTrip = () => {
 
   useEffect(() => {
     getRotes();
-    getBus();
+    // getBus();
   }, []);
 
-  // useEffect(() => {
-  //   if (!formData.operatingDays || !formData.departureTime || !formData.busId) {
-  //     return;
-  //   }
-
-  //   const getRouteCondinaly = async () => {
-  //     try {
-  //       const payload = {
-  //         busId: formData.busId,
-  //         departureTime: formData.departureTime,
-  //         days: formData.operatingDays,
-  //       };
-  //       const response = await axios.post(
-  //         `${import.meta.env.VITE_BASE_URI}/api/trip/filter`,
-  //         payload,
-  //         { withCredentials: true },
-  //       );
-  //       // setBus( response.data.buses.map((bus) => ({
-  //       //     id: bus.busId,
-  //       //     name: bus.busname,
-  //       //   })),)
-  //       setRotes(
-  //         response.data.Routes.map((route) => ({
-  //           id: route.routeId,
-  //           route: route.route,
-  //           days: route.days,
-  //         })),
-  //       );
-  //       if (response.data.Routes.length === 0) {
-  //         const res = await axios.get(
-  //           `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
-  //           { withCredentials: true },
-  //         );
-  //         setRotes(res.data.routeInfo);
-  //       }
-  //     } catch (error) {
-  //       setRotes([]);
-  //       const errorMessage = error.response.data.message || error.message;
-  //       toast.error(`${errorMessage}`);
-  //     }
-  //   };
-  //   getRouteCondinaly();
-  // }, [formData.busId, formData.operatingDays, formData.departureTime]);
-
   useEffect(() => {
-    if (formData.routeId) {
-      setFormData((prev) => ({
-        ...prev,
-        routeId: "",
-      }));
+    if (!formData.operatingDays || !formData.departureTime || !formData.routeId) {
+      return;
     }
-  }, [formData.busId, formData.departureTime]);
+
+    const getBusCondinaly = async () => {
+      try {
+        const payload = {
+          routeId: formData.routeId,
+          departureTime: formData.departureTime,
+          days: formData.operatingDays,
+        };
+        const response = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
+          payload,
+          { withCredentials: true },
+        );
+        console.log(response.data);
+        
+        setBus( response.data.buses.map((bus) => ({
+            id: bus.busId,
+            name: bus.name,
+            days:bus.days,
+            number:bus.busnumber
+          })),)
+        // setRotes(
+        //   response.data.Routes.map((route) => ({
+        //     id: route.routeId,
+        //     route: route.route,
+        //     days: route.days,
+        //   })),
+        // );
+        // if (response.data.Routes.length === 0) {
+        //   const res = await axios.get(
+        //     `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
+        //     { withCredentials: true },
+        //   );
+        //   setRotes(res.data.routeInfo);
+        // }
+      } catch (error) {
+        setRotes([]);
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      }
+    };
+    getBusCondinaly();
+  }, [formData.routeId, formData.operatingDays, formData.departureTime]);
+console.log(Bus);
+
+  // useEffect(() => {
+  //   if (formData.routeId) {
+  //     setFormData((prev) => ({
+  //       ...prev,
+  //       routeId: "",
+  //     }));
+  //   }
+  // }, [formData.busId, formData.departureTime]);
 
   useEffect(() => {
     // If a route is selected, we restrict days to that route's capability
@@ -153,23 +158,23 @@ const AddTrip = () => {
     }
   };
 
-  const getBus = async () => {
-    try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-        { withCredentials: true },
-      );
-      // setBus(res.data.busInfo);
-    } catch (error) {
-      toast.error(`${error.message}`);
-    }
-  };
+  // const getBus = async () => {
+  //   try {
+  //     const res = await axios.get(
+  //       `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+  //       { withCredentials: true },
+  //     );
+  //     // setBus(res.data.busInfo);
+  //   } catch (error) {
+  //     toast.error(`${error.message}`);
+  //   }
+  // };
 
-  const buses = Bus.map((bus) => ({
-    id: bus.id,
-    name: bus.name,
-    number: bus.busnumber,
-  }));
+  // const buses = Bus.map((bus) => ({
+  //   id: bus.id,
+  //   name: bus.name,
+  //   number: bus.busnumber,
+  // }));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -317,8 +322,7 @@ const AddTrip = () => {
           )}
         </div>
 
-
-{/* Departure Time */}
+        {/* Departure Time */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Departure Time
@@ -359,11 +363,11 @@ const AddTrip = () => {
             <option value="">Select a route</option>
             {Rotes.map((route) => (
               <option key={route.id} value={route.id}>
-                {route.route} -{" "}
-                {(route?.days ?? [])
-  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
-  .filter(Boolean)
-  .join(", ")}
+                {route.route} 
+                {/* {(route?.days ?? [])
+                  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
+                  .filter(Boolean)
+                  .join(", ")} */}
               </option>
             ))}
           </select>
@@ -386,9 +390,10 @@ const AddTrip = () => {
             }`}
           >
             <option value="">Select a bus</option>
-            {buses.map((bus) => (
+            {Bus.map((bus) => (
               <option key={bus.id} value={bus.id}>
-                {bus.name} ({bus.number})
+                {bus.name} ({bus.number}) {console.log(bus)
+                }
               </option>
             ))}
           </select>
