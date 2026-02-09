@@ -51,7 +51,7 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
       newErrors.name = 'Name is required';
     }
 
-    if (!formData.phone.trim()) {
+    if (!formData.phone) {
       newErrors.phone = 'Phone is required';
     } else if (!/^\d{10}$/.test(formData.phone)) {
       newErrors.phone = 'Phone must be 10 digits';

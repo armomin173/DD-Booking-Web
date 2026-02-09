@@ -99,6 +99,7 @@ const ManageTrips = () => {
         departureTime: editForm.departureTime,
         days: editForm.operatingDays,
         tripId: editingTrip,
+        routeId:editForm.routeId
       };
       try {
         const response = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`, payload, { withCredentials: true });
@@ -117,14 +118,14 @@ const ManageTrips = () => {
     getfilterBus();
   }, [editForm.departureTime, editForm.operatingDays]);
 
-  const buses = allbuses.map((bus) => ({
+  const buses = allbuses?.map((bus) => ({
     id: bus.busId,
     name: bus.name,
     number: bus.busnumber,
     days: bus.days,
   }));
 
-  const busesforfilter = allBusesforFilter.map((bus) => ({
+  const busesforfilter = allBusesforFilter?.map((bus) => ({
     id: bus.busId,
     name: bus.name,
     number: bus.busnumber,

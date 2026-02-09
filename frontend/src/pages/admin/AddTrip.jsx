@@ -88,7 +88,6 @@ const AddTrip = () => {
         //   setRotes(res.data.routeInfo);
         // }
       } catch (error) {
-        setRotes([]);
         const errorMessage = error.response.data.message || error.message;
         toast.error(`${errorMessage}`);
       }

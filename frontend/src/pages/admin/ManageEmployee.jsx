@@ -1,45 +1,56 @@
-import { useState, useEffect } from 'react';
-import { Users, Plus, Search } from 'lucide-react';
-import EmployeeCard from '../../components/admin/EmployeeCard';
-import EmployeeFormModal from '../../components/admin/EmployeeFormModal';
-import { EmployeeDataSkeleton } from '../../components/skeletons';
+import { useState, useEffect } from "react";
+import { Users, Plus, Search } from "lucide-react";
+import EmployeeCard from "../../components/admin/EmployeeCard";
+import EmployeeFormModal from "../../components/admin/EmployeeFormModal";
+import { EmployeeDataSkeleton } from "../../components/skeletons";
+import toast from "react-hot-toast";
+import axios from "axios";
 
 const ManageEmployee = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [employees, setEmployees] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [roleFilter, setRoleFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
-
-  // Initial dummy data
-  const initialEmployees = [
-    { id: 1, name: 'Rajesh Kumar', phone: '9876543210', city: 'Dallas', role: 'driver' },
-    { id: 2, name: 'Amit Singh', phone: '9876543211', city: 'Houston', role: 'conductor' },
-    { id: 3, name: 'Priya Sharma', phone: '9876543212', city: 'Austin', role: 'driver' },
-    { id: 4, name: 'Vikram Patel', phone: '9876543213', city: 'San Antonio', role: 'conductor' },
-    { id: 5, name: 'Suresh Reddy', phone: '9876543214', city: 'Dallas', role: 'driver' },
-    { id: 6, name: 'Anita Gupta', phone: '9876543215', city: 'Houston', role: 'conductor' },
-  ];
-
   // Simulate API loading
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setEmployees(initialEmployees);
-      setIsLoading(false);
-    }, 1600);
-    return () => clearTimeout(timer);
+    const getEmployee = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+          { withCredentials: true },
+        );
+        setEmployees(
+          response.data.emps.map((emp) => ({
+            id: emp._id,
+            name: emp.name,
+            phone: emp.phone,
+            city: emp.city,
+            role: emp.role,
+          })),
+        );
+      } catch (error) {
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    getEmployee();
   }, []);
+  console.log(employees);
 
   // Filter employees based on search and role
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
       emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       emp.phone.includes(searchQuery);
-    const matchesRole = roleFilter === 'all' || emp.role === roleFilter;
+    const matchesRole = roleFilter === "all" || emp.role === roleFilter;
     return matchesSearch && matchesRole;
   });
+  console.log(filteredEmployees);
 
   // Handle Add
   const handleAddClick = () => {
@@ -52,26 +63,63 @@ const ManageEmployee = () => {
     setEditingEmployee(employee);
     setIsModalOpen(true);
   };
+  console.log(editingEmployee);
 
   // Handle Save (Add or Edit)
-  const handleSave = (formData) => {
+  const handleSave = async (formData) => {
     if (editingEmployee) {
-      // Update existing employee
-      setEmployees((prev) =>
-        prev.map((emp) =>
-          emp.id === editingEmployee.id ? { ...emp, ...formData } : emp
-        )
-      );
-    } else {
-      // Add new employee
-      const newEmployee = {
-        id: Date.now(),
-        ...formData,
+      const payload = {
+        name: formData.name,
+        _id: editingEmployee.id,
+        role: formData.role,
+        city: formData.city,
+        phone: formData.phone,
       };
-      setEmployees((prev) => [newEmployee, ...prev]);
+      try {
+        await axios.put(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/update`,
+          payload,
+          { withCredentials: true },
+        );
+        // Update existing employee
+        setEmployees((prev) =>
+          prev.map((emp) =>
+            emp.id === editingEmployee.id ? { ...emp, ...formData } : emp,
+          ),
+        );
+      } catch (error) {
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      } finally {
+        setIsModalOpen(false);
+        setEditingEmployee(null);
+      }
+    } else {
+      const payload = {
+        name: formData.name,
+        role: formData.role,
+        phone: formData.phone,
+        city: formData.city,
+      };
+      try {
+        await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/create`,
+          payload,
+          { withCredentials: true },
+        );
+        // Add new employee
+        const newEmployee = {
+          id: Date.now(),
+          ...formData,
+        };
+        setEmployees((prev) => [newEmployee, ...prev]);
+      } catch (error) {
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      } finally {
+        setIsModalOpen(false);
+      }
     }
-    setIsModalOpen(false);
-    setEditingEmployee(null);
   };
 
   // Handle Delete
@@ -79,9 +127,19 @@ const ManageEmployee = () => {
     setShowDeleteConfirm(employeeId);
   };
 
-  const confirmDelete = () => {
-    setEmployees((prev) => prev.filter((emp) => emp.id !== showDeleteConfirm));
-    setShowDeleteConfirm(null);
+  const confirmDelete = async () => {
+    try {
+      await axios.delete(
+        `${import.meta.env.VITE_BASE_URI}/api/emp/delete/${showDeleteConfirm}`,
+        { withCredentials: true },
+      );
+      setEmployees((prev) => prev.filter((emp) => emp.id !== showDeleteConfirm));
+    } catch (error) {
+       const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+    }finally{
+      setShowDeleteConfirm(null);
+    }
   };
 
   const cancelDelete = () => {
@@ -97,7 +155,9 @@ const ManageEmployee = () => {
             <Users className="w-7 h-7 text-sky-600" />
             Manage Employees
           </h1>
-          <p className="text-slate-600 mt-1">View, add, and manage drivers and conductors.</p>
+          <p className="text-slate-600 mt-1">
+            View, add, and manage drivers and conductors.
+          </p>
         </div>
         <button
           onClick={handleAddClick}
@@ -156,7 +216,9 @@ const ManageEmployee = () => {
           ) : (
             <div className="text-center py-12 bg-white rounded-xl border border-slate-100">
               <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500">No employees found matching your criteria.</p>
+              <p className="text-slate-500">
+                No employees found matching your criteria.
+              </p>
             </div>
           )}
         </>
@@ -180,9 +242,12 @@ const ManageEmployee = () => {
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">Delete Employee?</h3>
+            <h3 className="text-lg font-semibold text-slate-800 mb-2">
+              Delete Employee?
+            </h3>
             <p className="text-slate-600 text-sm mb-6">
-              This employee will be permanently removed. This action cannot be undone.
+              This employee will be permanently removed. This action cannot be
+              undone.
             </p>
             <div className="flex gap-3">
               <button

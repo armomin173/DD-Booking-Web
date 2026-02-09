@@ -169,7 +169,7 @@ export const filterBus = asynchandller(async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "filtered successfully",
-    buses,
+    buses:buses.filter((bus)=>bus),
   });
 });
 
