@@ -3,7 +3,7 @@ import { User } from "../models/user.model.js";
 
 export const verifyAuth = async (req, res, next) => {
   try {
-    const token = req.cookies?.accesstoken;
+    const token = req.cookies?.accesstoken || req.header("Authorization")?.split(" ")[1];
     if (!token) {
       return res.status(400).json({
         success: false,
