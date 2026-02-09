@@ -44,6 +44,15 @@ export const getEmpByRole = asynchandller(async (req, res) => {
   });
 });
 
+export const getAllEmp = asynchandller(async (req, res) => {
+  const emps = await Employee.find({}).lean();
+  return res.status(200).json({
+    success: true,
+    message: "Details fetched successfully",
+    emps,
+  });
+});
+
 export const updateEmpById = asynchandller(async (req, res) => {
   const { name, _id, role, city } = req.body;
   if ([name, _id, role, city].some((field) => !field)) {

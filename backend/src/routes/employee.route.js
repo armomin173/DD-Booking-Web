@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createEmp,
   deleteEmpById,
+  getAllEmp,
   getEmpByRole,
   updateEmpById,
 } from "../controllers/employee.controller.js";
@@ -16,6 +17,10 @@ employeeRouter
 employeeRouter
   .route("/get")
   .post(verifyAuth, verifyRole(["admin"]), getEmpByRole);
+employeeRouter
+  .route("/getemps")
+  .get(verifyAuth, verifyRole(["admin"]), getAllEmp);
+
 employeeRouter
   .route("/update")
   .put(verifyAuth, verifyRole(["admin"]), updateEmpById);
