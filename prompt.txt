@@ -2703,3 +2703,106 @@ Also mention:
 - How add/edit share same form
 - How loading simulation works
 - How it can later connect to real API
+
+<---------------------- GLOBAL DROPDOWN STANDARDIZATION – REPLACE ALL NATIVE SELECTS WITH CUSTOM DROPDOWN ------------------------------>
+
+Standardize dropdown UI across the entire project.
+
+GOAL:
+Remove all native <select> elements and replace them with ONE reusable custom styled dropdown component to maintain consistent UI/UX.
+
+Current Issue:
+- Some pages use native browser <select>
+- Some use custom inputs
+- UI looks inconsistent (different height, borders, fonts, arrows)
+
+We want ONE consistent dropdown system everywhere.
+
+--------------------
+STEP 1 – CREATE GLOBAL COMPONENT
+--------------------
+
+Create a reusable component:
+AppDropdown (or CustomDropdown)
+
+This component must be used for ALL dropdowns in the project.
+
+It must:
+- Match existing input styling exactly (same height, padding, radius, border, focus ring)
+- Support full width (w-full)
+- Work inside forms, filters, and modals
+- Be lightweight (no heavy UI libraries)
+
+--------------------
+REQUIRED FEATURES
+--------------------
+
+Support:
+- options list
+- value
+- onChange
+- placeholder
+- disabled state
+- error state
+- keyboard navigation
+- mouse selection
+- optional searchable mode (for large lists like cities/employees)
+
+Behavior:
+- Smooth open/close
+- No layout shift
+- Consistent across browsers
+
+--------------------
+STEP 2 – REPLACE EVERYWHERE
+--------------------
+
+Find and replace ALL native <select> usage across the project, including:
+
+- Filters
+- Forms
+- Trip pages
+- Employee role selection
+- Status selectors
+- Any admin dropdown
+
+Replace them with AppDropdown.
+
+There must be ZERO native <select> elements left.
+
+--------------------
+RESTRICTIONS
+--------------------
+
+- Do NOT change business logic
+- Do NOT change API calls
+- Only change UI components
+- Keep layout intact
+
+--------------------
+FINAL RESULT MUST BE
+--------------------
+
+- One reusable dropdown component
+- Consistent look across entire app
+- No native selects remaining
+- Professional, modern UI
+- Easy to reuse for future forms
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files created
+2. Files modified
+3. What was replaced
+4. Why
+
+Also mention:
+- How many native selects were replaced
+- Where AppDropdown is used now
