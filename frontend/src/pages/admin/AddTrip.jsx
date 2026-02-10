@@ -49,6 +49,8 @@ const AddTrip = () => {
   const [Rotes, setRotes] = useState([]);
   const [Bus, setBus] = useState([]);
   const ALL_DAYS = DAYS_OF_WEEK.map((d) => d.index);
+  const [driver, setDrivers] = useState([])
+  const [conductor, setConductors] = useState([])
 
   const [availableDays, setAvailableDays] = useState(ALL_DAYS);
 
@@ -58,59 +60,79 @@ const AddTrip = () => {
     getEmployees()
     // setEmployees(employeeData);
   }, []);
-  
-  useEffect(() => {
-    if (
-      !formData.operatingDays ||
-      !formData.departureTime ||
-      !formData.routeId
-    ) {
-      return;
-    }
 
-    const getBusCondinaly = async () => {
-      try {
-        const payload = {
-          routeId: formData.routeId,
-          departureTime: formData.departureTime,
-          days: formData.operatingDays,
-        };
-        const response = await axios.post(
+  
+ useEffect(() => {
+  if (
+    !formData.routeId ||
+    !formData.departureTime ||
+    formData.operatingDays.length === 0
+  ) {
+    return;
+  }
+
+  const controller = new AbortController();
+
+  const fetchFilters = async () => {
+    try {
+      const payload = {
+        routeId: formData.routeId,
+        departureTime: formData.departureTime,
+        days: formData.operatingDays,
+      };
+
+      const [busRes, driverRes, conductorRes] = await Promise.all([
+        axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
           payload,
-          { withCredentials: true },
-        );
-        setBus(
-          response.data.buses.map((bus) => ({
+          { withCredentials: true }
+        ),
+        axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,
+          { ...payload, role: "driver" },
+          { withCredentials: true }
+        ),
+        axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,
+          { ...payload, role: "conductor" },
+          { withCredentials: true}
+        ),
+      ]);
+     
+      setBus(busRes.data.buses.map((bus) => ({
             id: bus.busId,
             name: bus.name,
-            days: bus.days,
-            number: bus.busnumber,
-          })),
-        );
-        // setRotes(
-        //   response.data.Routes.map((route) => ({
-        //     id: route.routeId,
-        //     route: route.route,
-        //     days: route.days,
-        //   })),
-        // );
-        // if (response.data.Routes.length === 0) {
-        //   const res = await axios.get(
-        //     `${import.meta.env.VITE_BASE_URI}/api/admin/route/get`,
-        //     { withCredentials: true },
-        //   );
-        //   setRotes(res.data.routeInfo);
-        // }
-      } catch (error) {
-        const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+            number:bus.busnumber
+          })) || []);
+      setDrivers(driverRes.data.employees.map((emp)=>({
+            id: emp.empId,
+            name: emp.empname,
+            phone: emp.phone,
+            city: emp.empcity,
+            role: emp.emprole,
+       })) || []);
+      setConductors(conductorRes.data.employees.map((emp)=>({
+            id: emp.empId,
+            name: emp.empname,
+            phone: emp.phone,
+            city: emp.empcity,
+            role: emp.emprole,
+       })) || []);
+    } catch (err) {
+      if (err.name !== "CanceledError") {
+        toast.error(err.response?.data?.message || err.message);
       }
-    };
-    getBusCondinaly();
-  }, [formData.routeId, formData.operatingDays, formData.departureTime]);
+    }
+  };
 
-  // useEffect(() => {
+  fetchFilters();
+
+  return () => controller.abort();
+}, [
+  formData.routeId,
+  formData.departureTime,
+  formData.operatingDays,
+]);
   //   if (formData.routeId) {
   //     setFormData((prev) => ({
   //       ...prev,
@@ -157,58 +179,60 @@ const AddTrip = () => {
   //   }
   // }, [availableDays]);
 
-  useEffect(() => {
-    if (!formData.operatingDays || !formData.departureTime || !formData.routeId) {
-      return;
-    }
+  // useEffect(() => {
+  //   if (!formData.operatingDays || !formData.departureTime || !formData.routeId) {
+  //     return;
+  //   }
 
-    const getRouteCondinaly = async () => {
-      try {
-        const payload = {
-          departureTime: formData.departureTime,
-          days: formData.operatingDays,
-          routeId:formData.routeId
-        };
-        const response = await axios.post(
-          `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
-          payload,
-          { withCredentials: true },
-        );
-        // setBus( response.data.buses.map((bus) => ({
-        //     id: bus.busId,
-        //     name: bus.busname,
-        //   })),)
-        setRotes(
-          response.data.routes.map((route) => ({
-            id: route.routeId,
-            route: route.route,
-            days: route.days,
-          })),
-        );
-      } catch (error) {
-        console.log(error);
+  //   const getRouteCondinaly = async () => {
+  //     try {
+  //       const payload = {
+  //         departureTime: formData.departureTime,
+  //         days: formData.operatingDays,
+  //         routeId:formData.routeId
+  //       };
+  //       const response = await axios.post(
+  //         `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
+  //         payload,
+  //         { withCredentials: true },
+  //       );
+  //       // setBus( response.data.buses.map((bus) => ({
+  //       //     id: bus.busId,
+  //       //     name: bus.busname,
+  //       //   })),)
+  //       setRotes(
+  //         response.data.routes.map((route) => ({
+  //           id: route.routeId,
+  //           route: route.route,
+  //           days: route.days,
+  //         })),
+  //       );
+  //     } catch (error) {
+  //       console.log(error);
 
-        const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
-      }
-    };
-    getRouteCondinaly();
-  }, [formData.routeId,formData.operatingDays, formData.departureTime]);
+  //       const errorMessage = error.response.data.message || error.message;
+  //       toast.error(`${errorMessage}`);
+  //     }
+  //   };
+  //   getRouteCondinaly();
+  //   getConductors()
+  //   getDrivers()
+  // }, [formData.routeId,formData.operatingDays, formData.departureTime]);
 
-  useEffect(() => {
-    if (!formData.routeId) {
-      setAvailableDays(ALL_DAYS);
-      setFormData((prev) => ({ ...prev, operatingDays: [] }));
-      return;
-    }
+  // useEffect(() => {
+  //   if (!formData.routeId) {
+  //     setAvailableDays(ALL_DAYS);
+  //     setFormData((prev) => ({ ...prev, operatingDays: [] }));
+  //     return;
+  //   }
 
-    const selectedRoute = Rotes.find((route) => route.id === formData.routeId);
+  //   const selectedRoute = Rotes.find((route) => route.id === formData.routeId);
 
-    setAvailableDays(selectedRoute?.days || []);
-    // setAvailableDays(selectedRoute?.days || []);
-    //  const route =  Rotes.filter((route)=>( formData.routeId === route.id ))
-    //  setAvailableDays(route.flatMap((r) => r.days) || [])
-  }, [formData.routeId]);
+  //   setAvailableDays(selectedRoute?.days || []);
+  //   // setAvailableDays(selectedRoute?.days || []);
+  //   //  const route =  Rotes.filter((route)=>( formData.routeId === route.id ))
+  //   //  setAvailableDays(route.flatMap((r) => r.days) || [])
+  // }, [formData.routeId]);
 
   const getRotes = async () => {
     try {
@@ -243,24 +267,6 @@ const AddTrip = () => {
       toast.error(`${errorMessage}`);
     }
   }
-
-  // const getBus = async () => {
-  //   try {
-  //     const res = await axios.get(
-  //       `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-  //       { withCredentials: true },
-  //     );
-  //     // setBus(res.data.busInfo);
-  //   } catch (error) {
-  //     toast.error(`${error.message}`);
-  //   }
-  // };
-
-  // const buses = Bus.map((bus) => ({
-  //   id: bus.id,
-  //   name: bus.name,
-  //   number: bus.busnumber,
-  // }));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -496,14 +502,16 @@ const AddTrip = () => {
 
         <EmployeeSearchDropdown
           label="Select Driver"
-          employees={drivers}
+          employees={driver}
           value={formData.driverId}
           onChange={(id) => {
             setFormData((prev) => ({ ...prev, driverId: id }));
             if (errors.driverId)
               setErrors((prev) => ({ ...prev, driverId: "" }));
           }}
-          placeholder="Search and select a driver..."
+          placeholder={!driver || driver.length === 0
+                ? "First select day, time , route"
+                : "Search and select a driver..."}
           emptyMessage="No drivers available"
           hasError={!!errors.driverId}
           errorMessage={errors.driverId}
@@ -511,14 +519,16 @@ const AddTrip = () => {
 
         <EmployeeSearchDropdown
           label="Select Conductor"
-          employees={conductors}
+          employees={conductor}
           value={formData.conductorId}
           onChange={(id) => {
             setFormData((prev) => ({ ...prev, conductorId: id }));
             if (errors.conductorId)
               setErrors((prev) => ({ ...prev, conductorId: "" }));
           }}
-          placeholder="Search and select a conductor..."
+          placeholder={!conductor || conductor.length === 0
+                ? "First select day, time and route"
+                : "Search and select a driver..."}
           emptyMessage="No conductors available"
           hasError={!!errors.conductorId}
           errorMessage={errors.conductorId}
