@@ -3,6 +3,8 @@ import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter, Loader2 } 
 import { useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
+import AppDropdown from "../../components/AppDropdown";
+
 
 const ContactRequests = () => {
   const [filter, setFilter] = useState('all');
@@ -112,13 +114,13 @@ const ContactRequests = () => {
   const unreadCount = requests.filter(r => !r.isRead).length;
 
   if (loading) {
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-muted-foreground text-sm">Loading contacts...</p>
-    </div>
-  );
-}
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Loading contacts...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -148,15 +150,18 @@ const ContactRequests = () => {
 
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-slate-400" />
-            <select
+            <AppDropdown
+              options={[
+                { value: "all", label: "All Requests" },
+                { value: "unread", label: "Unread Only" },
+                { value: "read", label: "Read Only" },
+              ]}
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-            >
-              <option value="all">All Requests</option>
-              <option value="unread">Unread Only</option>
-              <option value="read">Read Only</option>
-            </select>
+              onChange={(val) => setFilter(val)}
+              placeholder="All Requests"
+              size="sm"
+            />
+
           </div>
         </div>
       </div>

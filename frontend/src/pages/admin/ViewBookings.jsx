@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { AdminBookingDataSkeleton } from "../../components/skeletons";
-
 import { waitForLoader } from "../../helpers/loaderDelay";
+import AppDropdown from "../../components/AppDropdown";
 
 const ViewBookings = () => {
   const [allBookings, setAllBookings] = useState([]);
@@ -40,9 +40,9 @@ const ViewBookings = () => {
       setAllBookings(response.data.allticket);
     } catch (error) {
       console.error(error);
-    }finally {
-    setIsLoading(false);      // 🔹 stop skeleton always
-  }
+    } finally {
+      setIsLoading(false);      // 🔹 stop skeleton always
+    }
   };
   const [searchPnr, setSearchPnr] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -126,38 +126,42 @@ const ViewBookings = () => {
           </div>
 
           {/* Status Filter */}
-          <select
+          <AppDropdown
+            options={[
+              { value: "all", label: "All Status" },
+              { value: "booked", label: "Booked" },
+              { value: "cancelled", label: "Cancelled" },
+              { value: "expired", label: "Expired" },
+            ]}
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            onChange={(val) => {
+              setStatusFilter(val);
               setCurrentPage(1);
             }}
-            className="px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
-          >
-            <option value="all">All Status</option>
-            <option value="booked">Booked</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="expired">Expired</option>
-          </select>
+            placeholder="All Status"
+          />
+
 
           {/* Sort */}
-          <select
+          <AppDropdown
+            options={[
+              { value: "date_desc", label: "Latest First" },
+              { value: "date_asc", label: "Oldest First" },
+              { value: "status", label: "By Status" },
+            ]}
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
-          >
-            <option value="date_desc">Latest First</option>
-            <option value="date_asc">Oldest First</option>
-            <option value="status">By Status</option>
-          </select>
+            onChange={(val) => setSortBy(val)}
+            placeholder="Sort by"
+          />
+
         </div>
       </div>
 
 
       {/* Booking Cards */}
       {isLoading ? (
-  <AdminBookingDataSkeleton count={5} />
-) : (<div className="space-y-4">
+        <AdminBookingDataSkeleton count={5} />
+      ) : (<div className="space-y-4">
         {paginatedBookings.map((booking) => (
           <div
             key={booking.ticketid}
@@ -178,8 +182,8 @@ const ViewBookings = () => {
                   {/* Status */}
                   <span
                     className={`inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium ${booking.status === "booked"
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-rose-100 text-rose-700"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-rose-100 text-rose-700"
                       }`}
                   >
                     {capitalizeFirstLetter(booking.status)}

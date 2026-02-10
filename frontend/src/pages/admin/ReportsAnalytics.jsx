@@ -20,6 +20,8 @@ import {
 } from "chart.js";
 import { Bar, Line } from "react-chartjs-2";
 import axios from "axios";
+import AppDropdown from "../../components/AppDropdown";
+
 
 // Register Chart.js components
 ChartJS.register(
@@ -34,7 +36,7 @@ ChartJS.register(
 );
 
 const ReportsAnalytics = () => {
-  const [scope, setScope] = useState("Week");
+  const [scope, setScope] = useState("week");
   const [dashboard, setDashboard] = useState({});
   const [revenueTrend, setrevenueTrend] = useState([]);
   const [bookingTrend, setbookingTrend] = useState([]);
@@ -63,7 +65,7 @@ const ReportsAnalytics = () => {
       setbusTrend(response.data?.bustrend);
     } catch (error) {
       console.error(error);
-    }finally{
+    } finally {
       setLoading(false)
     }
   };
@@ -99,7 +101,7 @@ const ReportsAnalytics = () => {
         revenue: routeTrend[route].revenue,
       };
     }),
-    topBuses: Object.keys(busTrend).map((bus) => {  
+    topBuses: Object.keys(busTrend).map((bus) => {
       return {
         name: bus,
         trips: busTrend[bus].Totaltrip,
@@ -255,14 +257,14 @@ const ReportsAnalytics = () => {
     });
   };
 
-   if (loading) {
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-muted-foreground text-sm">Loading Report...</p>
-    </div>
-  );
-}
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Loading Report...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -305,15 +307,25 @@ const ReportsAnalytics = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <select
+            <AppDropdown
+              options={[
+                { value: "week", label: "This Week" },
+                { value: "month", label: "This Month" },
+                { value: "year", label: "Overall" },
+              ]}
               value={scope}
+              onChange={(val) => setScope(val)}
+              placeholder="Select scope"
+            />
+
+            {/* <select
               onChange={(e) => setScope(e.target.value)}
               className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
               <option value="Week">This Week</option>
               <option value="Month">This Month</option>
               <option value="Year">Overall</option>
-            </select>
+            </select> */}
             <button
               onClick={handlePrint}
               className="flex items-center gap-2 px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-medium hover:bg-sky-700 transition-colors"

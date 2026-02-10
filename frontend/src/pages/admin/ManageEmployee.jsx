@@ -5,6 +5,7 @@ import EmployeeFormModal from "../../components/admin/EmployeeFormModal";
 import { EmployeeDataSkeleton } from "../../components/skeletons";
 import toast from "react-hot-toast";
 import axios from "axios";
+import AppDropdown from "../../components/AppDropdown";
 
 const ManageEmployee = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -135,9 +136,9 @@ const ManageEmployee = () => {
       );
       setEmployees((prev) => prev.filter((emp) => emp.id !== showDeleteConfirm));
     } catch (error) {
-       const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
-    }finally{
+      const errorMessage = error.response.data.message || error.message;
+      toast.error(`${errorMessage}`);
+    } finally {
       setShowDeleteConfirm(null);
     }
   };
@@ -184,15 +185,17 @@ const ManageEmployee = () => {
           </div>
           {/* Role Filter */}
           <div className="sm:w-48">
-            <select
+            <AppDropdown
+              options={[
+                { value: "all", label: "All Roles" },
+                { value: "driver", label: "Driver" },
+                { value: "conductor", label: "Conductor" },
+              ]}
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-            >
-              <option value="all">All Roles</option>
-              <option value="driver">Driver</option>
-              <option value="conductor">Conductor</option>
-            </select>
+              onChange={(val) => setRoleFilter(val)}
+              placeholder="All Roles"
+            />
+
           </div>
         </div>
       </div>

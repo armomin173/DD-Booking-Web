@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Save } from 'lucide-react';
+import AppDropdown from "../AppDropdown";
 
 const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones = [] }) => {
   const [formData, setFormData] = useState({
@@ -74,7 +75,7 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
     setIsSubmitting(true);
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 500));
-    
+
     onSave(formData);
     setIsSubmitting(false);
   };
@@ -110,9 +111,8 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter employee name"
-              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                errors.name ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-              }`}
+              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${errors.name ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                }`}
             />
             {errors.name && (
               <p className="mt-1 text-xs text-rose-600">{errors.name}</p>
@@ -131,9 +131,8 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
               onChange={handleChange}
               placeholder="10-digit phone number"
               maxLength={10}
-              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                errors.phone ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-              }`}
+              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${errors.phone ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                }`}
             />
             {errors.phone && (
               <p className="mt-1 text-xs text-rose-600">{errors.phone}</p>
@@ -151,9 +150,8 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
               value={formData.city}
               onChange={handleChange}
               placeholder="Enter city"
-              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${
-                errors.city ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
-              }`}
+              className={`w-full px-3 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm ${errors.city ? 'border-rose-300 bg-rose-50' : 'border-slate-300'
+                }`}
             />
             {errors.city && (
               <p className="mt-1 text-xs text-rose-600">{errors.city}</p>
@@ -165,15 +163,18 @@ const EmployeeFormModal = ({ isOpen, onClose, onSave, employee, existingPhones =
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Role <span className="text-rose-500">*</span>
             </label>
-            <select
-              name="role"
+            <AppDropdown
+              options={[
+                { value: "driver", label: "Driver" },
+                { value: "conductor", label: "Conductor" },
+              ]}
               value={formData.role}
-              onChange={handleChange}
-              className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-            >
-              <option value="driver">Driver</option>
-              <option value="conductor">Conductor</option>
-            </select>
+              onChange={(val) =>
+                setFormData((prev) => ({ ...prev, role: val }))
+              }
+              placeholder="Select role"
+            />
+
           </div>
 
           {/* Buttons */}

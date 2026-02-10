@@ -1,11 +1,12 @@
-import {  useState } from "react";
+import { useState } from "react";
 import { Bus, Check } from "lucide-react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import AppDropdown from "../../components/AppDropdown";
 
 const AddBus = () => {
-   const navigate = useNavigate();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     busName: "",
     busNumber: "",
@@ -15,7 +16,7 @@ const AddBus = () => {
     amenities: [],
   });
 
- 
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -99,17 +100,17 @@ const AddBus = () => {
 
     setIsSubmitting(true);
     setShowSuccess(false);
-   
-    
+
+
     const payload = {
       name: formData.busName,
       busnumber: formData.busNumber,
       totalseats: Number(formData.totalSeats),
       type: formData.busType,
       baseprice: Number(formData.basePrice),
-      amenties:formData.amenities
-  };
-  
+      amenties: formData.amenities
+    };
+
     try {
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
@@ -128,7 +129,7 @@ const AddBus = () => {
       console.error("Bus create error:", error);
       toast.error(
         error.response?.data?.message ||
-          "Failed to create bus. Please try again."
+        "Failed to create bus. Please try again."
       );
     } finally {
       setFormData({
@@ -143,6 +144,12 @@ const AddBus = () => {
       setTimeout(() => setShowSuccess(false), 3000);
     }
   };
+
+  const busTypeOptions = [
+    { value: "seating", label: "Seating" },
+    { value: "sleeper", label: "Sleeper" },
+  ];
+
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -184,9 +191,8 @@ const AddBus = () => {
             value={formData.busName}
             onChange={handleChange}
             placeholder="Enter bus name"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busName ? "border-rose-300 bg-rose-50" : "border-slate-300"
+              }`}
           />
           {errors.busName && (
             <p className="mt-1 text-sm text-rose-600">{errors.busName}</p>
@@ -204,11 +210,10 @@ const AddBus = () => {
             value={formData.busNumber}
             onChange={handleChange}
             placeholder="e.g., GJ05LT1234"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-              errors.busNumber
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.busNumber
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
+              }`}
           />
           {errors.busNumber && (
             <p className="mt-1 text-sm text-rose-600">{errors.busNumber}</p>
@@ -228,11 +233,10 @@ const AddBus = () => {
               onChange={handleChange}
               placeholder="e.g., 40"
               min="1"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${
-                errors.totalSeats
-                  ? "border-rose-300 bg-rose-50"
-                  : "border-slate-300"
-              }`}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all ${errors.totalSeats
+                ? "border-rose-300 bg-rose-50"
+                : "border-slate-300"
+                }`}
             />
             {errors.totalSeats && (
               <p className="mt-1 text-sm text-rose-600">{errors.totalSeats}</p>
@@ -242,16 +246,20 @@ const AddBus = () => {
             <label className="block text-sm font-medium text-slate-700 mb-2">
               Bus Type
             </label>
-            <select
-              name="busType"
+            <AppDropdown
+              options={busTypeOptions}
               value={formData.busType}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
-            >
-              <option value="">Select bus type</option>
-              <option value="seating">Seating</option>
-              <option value="sleeper">Sleeper</option>
-            </select>
+              onChange={(val) => {
+                setFormData((prev) => ({ ...prev, busType: val }));
+                if (errors.busType) setErrors((prev) => ({ ...prev, busType: "" }));
+              }}
+              placeholder="Select bus type"
+              hasError={!!errors.busType}
+            />
+            {errors.busType && (
+              <p className="mt-1 text-sm text-rose-600">{errors.busType}</p>
+            )}
+
           </div>
         </div>
 
@@ -268,11 +276,10 @@ const AddBus = () => {
             placeholder="e.g., 2.5"
             min="0"
             step="0.1"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.basePrice
-                ? "border-rose-300 bg-rose-50"
-                : "border-slate-300"
-            }`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.basePrice
+              ? "border-rose-300 bg-rose-50"
+              : "border-slate-300"
+              }`}
           />
           {errors.basePrice && (
             <p className="mt-1 text-sm text-rose-600">{errors.basePrice}</p>
@@ -287,11 +294,10 @@ const AddBus = () => {
             {amenitiesList.map((amenity) => (
               <label
                 key={amenity}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
-                  formData.amenities.includes(amenity)
-                    ? "bg-sky-50 border-sky-300 text-sky-700"
-                    : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${formData.amenities.includes(amenity)
+                  ? "bg-sky-50 border-sky-300 text-sky-700"
+                  : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
+                  }`}
               >
                 <input
                   type="checkbox"

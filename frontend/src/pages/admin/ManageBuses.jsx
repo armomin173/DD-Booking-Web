@@ -14,6 +14,7 @@ import {
 import { toast, Toaster } from "react-hot-toast";
 import { BusDataSkeleton } from '../../components/skeletons';
 import { waitForLoader } from "../../helpers/loaderDelay";
+import AppDropdown from "../../components/AppDropdown";
 
 
 const ManageBuses = () => {
@@ -106,6 +107,9 @@ const ManageBuses = () => {
     }
   };
 
+  const formatBusType = (type = "") =>
+    type[0]?.toUpperCase() + type.slice(1);
+
   const handleCancelDelete = () => {
     setShowDeleteModal(false);
     setRouteToDelete(null);
@@ -170,7 +174,10 @@ const ManageBuses = () => {
 
   const isReverseMode = editMode === "reverse";
 
-
+const busTypeOptions = [
+  { value: "seating", label: "Seating" },
+  { value: "sleeper", label: "Sleeper" },
+];
 
   return (
     <div className="space-y-6">
@@ -267,7 +274,7 @@ const ManageBuses = () => {
                       </label>
                       <input
                         type="text"
-                        value={bus.type}
+                        value={formatBusType(bus.type)}
                         disabled
                         className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 text-sm"
                       />

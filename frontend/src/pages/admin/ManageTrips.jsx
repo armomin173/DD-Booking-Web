@@ -16,7 +16,7 @@ import { useMemo } from "react";
 import EmployeeSearchDropdown from "../../components/admin/EmployeeSearchDropdown";
 import { employeeData, getDrivers, getConductors } from "../../data/employees";
 import { User } from "lucide-react";
-
+import AppDropdown from "../../components/AppDropdown";
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -63,14 +63,14 @@ const ManageTrips = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTripId, setConfirmTripId] = useState(null);
-  const [availableDays, setAvailableDays] = useState([])
-  const [allBusesforFilter, setallBusesforFilter] = useState([])
+  const [availableDays, setAvailableDays] = useState([]);
+  const [allBusesforFilter, setallBusesforFilter] = useState([]);
   const [employees, setEmployees] = useState([]);
 
   const [editForm, setEditForm] = useState({
     minimumRevenue: 0,
     busId: "",
-    conductorId : "",
+    conductorId: "",
     driverId: "",
     departureTime: "",
     operatingDays: [],
@@ -78,12 +78,11 @@ const ManageTrips = () => {
   });
 
   useEffect(() => {
-  setEmployees(employeeData); // replace later with API
-}, []);
+    setEmployees(employeeData); // replace later with API
+  }, []);
 
-const drivers = useMemo(() => getDrivers(employees), [employees]);
-const conductors = useMemo(() => getConductors(employees), [employees]);
-
+  const drivers = useMemo(() => getDrivers(employees), [employees]);
+  const conductors = useMemo(() => getConductors(employees), [employees]);
 
   // Fetch all trips on mount or count change
   useEffect(() => {
@@ -95,8 +94,11 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
           `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
           { withCredentials: true },
         );
-         const res = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, { withCredentials: true });
-          setallBusesforFilter(res.data.busInfo);
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+          { withCredentials: true },
+        );
+        setallBusesforFilter(res.data.busInfo);
         setalltrips(restrip.data.trip);
       } catch (error) {
         toast.error(`${error.message}`);
@@ -115,12 +117,19 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
         departureTime: editForm.departureTime,
         days: editForm.operatingDays,
         tripId: editingTrip,
-        routeId:editForm.routeId
+        routeId: editForm.routeId,
       };
       try {
-        const response = await axios.post(`${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`, payload, { withCredentials: true });
+        const response = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
+          payload,
+          { withCredentials: true },
+        );
         if (response.data.buses.length === 0) {
-          const res = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, { withCredentials: true });
+          const res = await axios.get(
+            `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+            { withCredentials: true },
+          );
           setallBuses(res.data.busInfo);
         } else {
           setallBuses(response.data.buses);
@@ -149,28 +158,27 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
   }));
 
   useEffect(() => {
-  if (!editForm.busId) return;
+    if (!editForm.busId) return;
 
-  const selectedBus = buses.find((b) => b.id === editForm.busId);
-  if (!selectedBus) return;
+    const selectedBus = buses.find((b) => b.id === editForm.busId);
+    if (!selectedBus) return;
 
-  // Days that this bus allows
-  const availableDayIndexes = getAvailableDayIndexes(selectedBus.days);
+    // Days that this bus allows
+    const availableDayIndexes = getAvailableDayIndexes(selectedBus.days);
 
-  // Intersection: selected days ∩ available days
-  const intersectedDays = editForm.operatingDays.filter((day) =>
-    availableDayIndexes.includes(day)
-  );
- console.log(intersectedDays);
- 
-  setAvailableDays(availableDayIndexes);
- 
-  setEditForm((prev) => ({
-    ...prev,
-    operatingDays: intersectedDays,
-  }));
-}, [editForm.busId]);
+    // Intersection: selected days ∩ available days
+    const intersectedDays = editForm.operatingDays.filter((day) =>
+      availableDayIndexes.includes(day),
+    );
+    console.log(intersectedDays);
 
+    setAvailableDays(availableDayIndexes);
+
+    setEditForm((prev) => ({
+      ...prev,
+      operatingDays: intersectedDays,
+    }));
+  }, [editForm.busId]);
 
   const uniqueRoutes = [...new Set(alltrips.map((t) => t.tripname))];
 
@@ -189,7 +197,7 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
       routeId: trip.routeId,
       busId: trip.busId,
       driverId: trip.driverId || "not known ",
-    conductorId: trip.conductorId || "not known",
+      conductorId: trip.conductorId || "not known",
       departureTime: trip.departureTime,
       operatingDays: [...trip.days],
       minimumRevenue: trip.minimumRevenue,
@@ -199,7 +207,13 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
 
   const handleCancel = () => {
     setEditingTrip(null);
-    setEditForm({ minimumRevenue: 0, busId: "", departureTime: "", operatingDays: [], routeId: "" });
+    setEditForm({
+      minimumRevenue: 0,
+      busId: "",
+      departureTime: "",
+      operatingDays: [],
+      routeId: "",
+    });
     setTimeInput("");
   };
 
@@ -226,7 +240,12 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
   };
 
   const handleSave = async () => {
-    if (editForm.operatingDays.length === 0 || !editForm.minimumRevenue || parseFloat(editForm.minimumRevenue) <= 0) return;
+    if (
+      editForm.operatingDays.length === 0 ||
+      !editForm.minimumRevenue ||
+      parseFloat(editForm.minimumRevenue) <= 0
+    )
+      return;
 
     const payload = {
       routeId: editForm.routeId,
@@ -236,22 +255,30 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
       minimumRevenue: editForm.minimumRevenue,
       days: editForm.operatingDays,
     };
-   console.log(payload);
-   
+    console.log(payload);
+
     try {
       setIsSubmitting(true);
-      const res = await axios.put(`${import.meta.env.VITE_BASE_URI}/api/trip/update`, payload, { withCredentials: true });
+      const res = await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/update`,
+        payload,
+        { withCredentials: true },
+      );
 
       if (res?.data?.success) {
         setShowSuccess(true);
         setEditingTrip(null);
-        setCount(count+1)
+        setCount(count + 1);
         setTimeout(() => setShowSuccess(false), 3000);
       } else {
         toast.error(res?.data?.message || "Failed to update trip");
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "Something went wrong");
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -265,15 +292,22 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
 
   const handleConfirmAction = async () => {
     try {
-      const res = await axios.delete(`${import.meta.env.VITE_BASE_URI}/api/trip/delete/${confirmTripId}`, { withCredentials: true });
+      const res = await axios.delete(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/delete/${confirmTripId}`,
+        { withCredentials: true },
+      );
       if (res.data.success) {
-        setCount(prev => prev + 1);
+        setCount((prev) => prev + 1);
         setshowDeleteSuccess(true);
       } else {
         toast.error(`${res.data.message}`);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || "Something went wrong");
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
     } finally {
       setShowConfirmModal(false);
       setTimeout(() => setshowDeleteSuccess(false), 3000);
@@ -281,20 +315,18 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
   };
 
   const getAvailableDayNames = (busDays = []) => {
-  const availableDays = DAYS_OF_WEEK.filter(
-    (d) => busDays.includes(d.index)
-  );
+    const availableDays = DAYS_OF_WEEK.filter((d) => busDays.includes(d.index));
 
-  return availableDays.length > 0
-    ? availableDays.map((d) => d.short).join(", ")
-    : "No days available";
-};
+    return availableDays.length > 0
+      ? availableDays.map((d) => d.short).join(", ")
+      : "No days available";
+  };
 
-const getAvailableDayIndexes = (busDays = []) => {
-  return DAYS_OF_WEEK
-    .filter((d) => busDays.includes(d.index))
-    .map((d) => d.index);
-};
+  const getAvailableDayIndexes = (busDays = []) => {
+    return DAYS_OF_WEEK.filter((d) => busDays.includes(d.index)).map(
+      (d) => d.index,
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -325,52 +357,49 @@ const getAvailableDayIndexes = (busDays = []) => {
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Filter by Day
             </label>
-            <select
+            <AppDropdown
+              options={DAYS_OF_WEEK.map((day) => ({
+                value: String(day.index),
+                label: day.short,
+              }))}
               value={filterDay}
-              onChange={(e) => setFilterDay(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-            >
-              <option value="">All Days</option>
-              {DAYS_OF_WEEK.map((day) => (
-                <option key={day.index} value={day.index}>
-                  {day.short}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFilterDay(val)}
+              placeholder="All Days"
+              size="sm"
+              clearable
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Filter by Route
             </label>
-            <select
+            <AppDropdown
+              options={uniqueRoutes.map((route) => ({
+                value: route,
+                label: route,
+              }))}
               value={filterRoute}
-              onChange={(e) => setFilterRoute(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-            >
-              <option value="">All Routes</option>
-              {uniqueRoutes.map((route,index) => (
-                <option key={`${route.id}-${index}`} value={route}>
-                  {route}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFilterRoute(val)}
+              placeholder="All Routes"
+              size="sm"
+              clearable
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Filter by Bus
             </label>
-            <select
+            <AppDropdown
+              options={busesforfilter.map((bus) => ({
+                value: bus.name,
+                label: bus.name,
+              }))}
               value={filterBus}
-              onChange={(e) => setFilterBus(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
-            >
-              <option value="">All Buses</option>
-              {busesforfilter.map((bus,index) => (
-                <option key={`${bus.id}-${index}`} value={bus.name}>
-                  {bus.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFilterBus(val)}
+              placeholder="All Buses"
+              size="sm"
+              clearable
+            />
           </div>
         </div>
       </div>
@@ -461,42 +490,42 @@ const getAvailableDayIndexes = (busDays = []) => {
                     <label className="block text-xs font-medium text-slate-500 mb-1">
                       Bus
                     </label>
-                    <select
-                      name="busId"
-                      value={editForm.busId}
-                      onChange={handleFormChange}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-                    >  <option value=" ">select bus</option>
-                      {buses.map((bus) => (
-                        <option key={bus.id} value={bus.id}>
-                          {bus.name} ({bus.number}) -{" "}
-                          {getAvailableDayNames(bus.days)}
-                        </option>
-                      ))}
-                    </select>
+                    <AppDropdown
+  options={buses.map((bus) => ({
+    value: String(bus.id),
+    label: `${bus.name} (${bus.number}) - ${getAvailableDayNames(bus.days)}`,
+  }))}
+  value={String(editForm.busId)}
+  onChange={(val) =>
+    setEditForm((prev) => ({ ...prev, busId: val }))
+  }
+  placeholder="Select bus"
+  size="sm"
+/>
+
                   </div>
 
-<EmployeeSearchDropdown
-  label="Driver"
-  employees={drivers}
-  value={editForm.driverId}
-  onChange={(id) =>
-    setEditForm((prev) => ({ ...prev, driverId: id }))
-  }
-  placeholder="Search and select a driver..."
-  emptyMessage="No drivers available"
-/>
+                  <EmployeeSearchDropdown
+                    label="Driver"
+                    employees={drivers}
+                    value={editForm.driverId}
+                    onChange={(id) =>
+                      setEditForm((prev) => ({ ...prev, driverId: id }))
+                    }
+                    placeholder="Search and select a driver..."
+                    emptyMessage="No drivers available"
+                  />
 
-<EmployeeSearchDropdown
-  label="Conductor"
-  employees={conductors}
-  value={editForm.conductorId}
-  onChange={(id) =>
-    setEditForm((prev) => ({ ...prev, conductorId: id }))
-  }
-  placeholder="Search and select a conductor..."
-  emptyMessage="No conductors available"
-/>
+                  <EmployeeSearchDropdown
+                    label="Conductor"
+                    employees={conductors}
+                    value={editForm.conductorId}
+                    onChange={(id) =>
+                      setEditForm((prev) => ({ ...prev, conductorId: id }))
+                    }
+                    placeholder="Search and select a conductor..."
+                    emptyMessage="No conductors available"
+                  />
 
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">
@@ -591,29 +620,29 @@ const getAvailableDayIndexes = (busDays = []) => {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-blue-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Driver</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {employees.find((e) => e.id === trip.driverId)
+                            ?.name || "not known"}
+                        </p>
+                      </div>
+                    </div>
 
-<div className="grid grid-cols-2 gap-4 mb-4">
-  <div className="flex items-center gap-2">
-    <User className="w-4 h-4 text-blue-600" />
-    <div>
-      <p className="text-xs text-slate-500">Driver</p>
-      <p className="text-sm font-medium text-slate-700">
-        {employees.find(e => e.id === trip.driverId)?.name || "not known"}
-      </p>
-    </div>
-  </div>
-
-  <div className="flex items-center gap-2">
-    <User className="w-4 h-4 text-emerald-600" />
-    <div>
-      <p className="text-xs text-slate-500">Conductor</p>
-      <p className="text-sm font-medium text-slate-700">
-        {employees.find(e => e.id === trip.conductorId)?.name || "not known"}
-      </p>
-    </div>
-  </div>
-</div>
-
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-emerald-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Conductor</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {employees.find((e) => e.id === trip.conductorId)
+                            ?.name || "not known"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="mb-4">
                     <p className="text-xs text-slate-500">Minimum Revenue</p>

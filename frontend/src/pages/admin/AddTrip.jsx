@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 import EmployeeSearchDropdown from "../../components/admin/EmployeeSearchDropdown";
+import AppDropdown from "../../components/AppDropdown";
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -265,8 +266,8 @@ const AddTrip = () => {
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          error?.message ||
-          "Something went wrong",
+        error?.message ||
+        "Something went wrong",
       );
     } finally {
       setFormData({
@@ -329,11 +330,10 @@ const AddTrip = () => {
                 key={day.index}
                 type="button"
                 onClick={() => handleDayToggle(day.index)}
-                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${
-                  formData.operatingDays.includes(day.index)
+                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${formData.operatingDays.includes(day.index)
                     ? "bg-sky-600 border-sky-600 text-white"
                     : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                  }`}
               >
                 {day.short}
               </button>
@@ -354,11 +354,10 @@ const AddTrip = () => {
             type="time"
             value={timeInput}
             onChange={handleTimeChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.departureTime
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.departureTime
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           {formData.departureTime && (
             <p className="mt-1 text-xs text-slate-500">
@@ -375,25 +374,19 @@ const AddTrip = () => {
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Select Route
           </label>
-          <select
-            name="routeId"
+          <AppDropdown
+            options={Rotes.map((route) => ({
+              value: String(route.id),
+              label: route.route,
+            }))}
             value={formData.routeId}
-            onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.routeId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
-          >
-            <option value="">Select a route</option>
-            {Rotes.map((route) => (
-              <option key={route.id} value={route.id}>
-                {route.route}
-                {/* {(route?.days ?? [])
-                  .map((i) => DAYS_OF_WEEK.find((d) => d.index === i)?.short)
-                  .filter(Boolean)
-                  .join(", ")} */}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => {
+              setFormData((prev) => ({ ...prev, routeId: val }));
+              if (errors.routeId) setErrors((prev) => ({ ...prev, routeId: "" }));
+            }}
+            placeholder="Select a route"
+            hasError={!!errors.routeId}
+          />
           {errors.routeId && (
             <p className="mt-1 text-sm text-rose-600">{errors.routeId}</p>
           )}
@@ -404,25 +397,24 @@ const AddTrip = () => {
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Select Bus
           </label>
-          <select
-            name="busId"
+          <AppDropdown
+            options={Bus.map((bus) => ({
+              value: String(bus.id),
+              label: `${bus.name} (${bus.number})`,
+            }))}
             value={formData.busId}
-            onChange={handleChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white ${
-              errors.busId ? "border-rose-300 bg-rose-50" : "border-slate-300"
-            }`}
-          >
-            <option value="">
-              {!Bus || Bus.length === 0
-                ? "First select operating day, departure time and route"
-                : "Select a bus"}
-            </option>
-            {Bus.map((bus) => (
-              <option key={bus.id} value={bus.id}>
-                {bus.name} ({bus.number}) {console.log(bus)}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => {
+              setFormData((prev) => ({ ...prev, busId: val }));
+              if (errors.busId) setErrors((prev) => ({ ...prev, busId: "" }));
+            }}
+            placeholder={
+              !Bus || Bus.length === 0
+                ? "First select day, time and route"
+                : "Select a bus"
+            }
+            hasError={!!errors.busId}
+          />
+
           {errors.busId && (
             <p className="mt-1 text-sm text-rose-600">{errors.busId}</p>
           )}
@@ -471,11 +463,10 @@ const AddTrip = () => {
             placeholder="e.g., 5000"
             min="1"
             step="1"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.minimumRevenue
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.minimumRevenue
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           <p className="mt-1 text-xs text-slate-500">
             Minimum revenue threshold for profit comparison
