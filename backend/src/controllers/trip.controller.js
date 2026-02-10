@@ -16,68 +16,68 @@ const minutesConverter = (time) => {
   return hours * 60 + minutes;
 };
 
-export const filterRoutes = asynchandller(async (req, res) => {
-  //   const { busId, departureTime, days } = req.body;
-  //   if ([busId, departureTime].some((field) => field == "")) {
-  //     return res.status(401).json({
-  //       success: false,
-  //       message: "Missing fields",
-  //     });
-  //   }
+// export const filterRoutes = asynchandller(async (req, res) => {
+//     const { busId, departureTime, days } = req.body;
+//     if ([busId, departureTime].some((field) => field == "")) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Missing fields",
+//       });
+//     }
 
-  //   if (days.length == 0) {
-  //     return res.status(401).json({
-  //       success: false,
-  //       message: "Operating days are required",
-  //     });
-  //   }
+//     if (days.length == 0) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Operating days are required",
+//       });
+//     }
 
-  //   const bus = await Bus.findById(busId);
-  //   if (!bus) {
-  //     return res.status(400).json({
-  //       success: false,
-  //       message: "Bus not found",
-  //     });
-  //   }
+//     const bus = await Bus.findById(busId);
+//     if (!bus) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Bus not found",
+//       });
+//     }
 
-  const alreadyAssinged = await Trip.find({
-    busId: bus.id,
-    days: { $in: days },
-  }).lean();
+//   const alreadyAssinged = await Trip.find({
+//     busId: bus.id,
+//     days: { $in: days },
+//   }).lean();
 
-  let routes = [];
-  if (alreadyAssinged.length > 0) {
-    for (const trip of alreadyAssinged) {
-      const route = await Route.findById(trip.routeId).lean();
-      const Routes = await Route.find({
-        $or: [
-          { "stops.0.name": route.stops[route.stops.length - 1].name },
-          { ogroute: route._id },
-        ],
-      }).lean();
+//   let routes = [];
+//   if (alreadyAssinged.length > 0) {
+//     for (const trip of alreadyAssinged) {
+//       const route = await Route.findById(trip.routeId).lean();
+//       const Routes = await Route.find({
+//         $or: [
+//           { "stops.0.name": route.stops[route.stops.length - 1].name },
+//           { ogroute: route._id },
+//         ],
+//       }).lean();
 
-      routes.push({
-        ...Routes,
-        days: trip.days.filter((day) => days.includes(day)),
-      });
-    }
+//       routes.push({
+//         ...Routes,
+//         days: trip.days.filter((day) => days.includes(day)),
+//       });
+//     }
 
-    routes = routes
-      .filter((route) => route.days)
-      .map((route) => {
-        return {
-          routeId: route["0"]._id,
-          route: `${route["0"].stops[0].name} -> ${route["0"].stops[route["0"].stops.length - 1].name}`,
-          days: route["0"] ? route.days : null,
-        };
-      });
-  }
-  return res.status(200).json({
-    success: true,
-    message: "Filter route successfully",
-    routes,
-  });
-});
+//     routes = routes
+//       .filter((route) => route.days)
+//       .map((route) => {
+//         return {
+//           routeId: route["0"]._id,
+//           route: `${route["0"].stops[0].name} -> ${route["0"].stops[route["0"].stops.length - 1].name}`,
+//           days: route["0"] ? route.days : null,
+//         };
+//       });
+//   }
+//   return res.status(200).json({
+//     success: true,
+//     message: "Filter route successfully",
+//     routes,
+//   });
+// });
 
 export const filterBus = asynchandller(async (req, res) => {
   const { tripId, departureTime, days, routeId } = req.body;
@@ -117,6 +117,7 @@ export const filterBus = asynchandller(async (req, res) => {
       }
 
       for (const trip of busTrips) {
+        if(route._id.toString()== trip.routeId.toString() && !tripId) return null
         const DAY_MINUTES = 24 * 60;
         const conflictDepTime = minutesConverter(trip.departureTime);
         let conflictArrTime = minutesConverter(trip.arrivalTime);
@@ -185,10 +186,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
       $and: [
         { role: role },
         {
-          $or: [
-            { city: route.stops[0].name },
-            { city: route.stops[route.stops.length - 1].name },
-          ],
+          city: route.stops[0].name
         },
       ],
     }).lean();
@@ -213,7 +211,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
           emprole: emp.role,
           empcity: emp.city,
           days,
-          phone:emp.phone
+          phone: emp.phone,
         };
       for (const trip of empTrips) {
         const DAY_MINUTES = 24 * 60;
@@ -232,18 +230,19 @@ export const filterEmployee = asynchandller(async (req, res) => {
         }
 
         if (tripId && trip._id.toString() === tripId) {
-          const freedays = days.filter((day) => !trip.days.includes(day));
-          return {
-            empId: emp._id,
-            empname: emp.name,
-            emprole: emp.role,
-            empcity: emp.city,
-            days: [
-              ...trip.days.filter((day) => days.includes(day)),
-              ...freedays,
-            ],
-            phone:emp.phone
-          };
+          if (trip.role == emp._id) {
+            const freedays = days.filter((day) => !trip.days.includes(day));
+            return {
+              empId: emp._id,
+              empname: emp.name,
+              emprole: emp.role,
+              empcity: emp.city,
+              days: [
+                ...trip.days.filter((day) => days.includes(day)),
+                ...freedays,
+              ],
+            };
+          }
         }
 
         if (nowDepTime > conflictArrTime || nowArrivalTime < conflictDepTime) {
@@ -257,7 +256,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
               ...trip.days.filter((day) => days.includes(day)),
               ...freedays,
             ],
-            phone:emp.phone
+            phone: emp.phone,
           };
         } else return null;
       }
