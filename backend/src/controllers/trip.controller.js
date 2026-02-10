@@ -109,7 +109,6 @@ export const filterBus = asynchandller(async (req, res) => {
       days: { $in: days },
     }).lean();
 
-    console.log(assignedTrip);
     const busTripMap = {};
 
     assignedTrip.forEach((trip) => {
