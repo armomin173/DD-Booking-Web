@@ -286,10 +286,10 @@ export const filterEmployee = asynchandller(async (req, res) => {
 });
 
 export const createTrip = asynchandller(async (req, res) => {
-  const { routeId, busId, departureTime, minimumRevenue, days } = req.body;
+  const { routeId, busId, departureTime, minimumRevenue, days, driverId, conductorId } = req.body;
 
   if (
-    [routeId, busId, departureTime, minimumRevenue, days].some(
+    [routeId, busId, departureTime, minimumRevenue, days, driverId, conductorId].some(
       (field) => !field,
     )
   ) {
@@ -323,6 +323,8 @@ export const createTrip = asynchandller(async (req, res) => {
     arrivalTime,
     minimumRevenue,
     days,
+    driver:driverId,
+    conductor:conductorId
   });
   return res.status(200).json({
     success: true,
@@ -363,6 +365,8 @@ export const getAllTrip = asynchandller(async (req, res) => {
         minimumRevenue: trip.minimumRevenue,
         days: trip.days,
         inLoss: inLoss,
+        driver:trip.driver,
+        conductor:trip.conductor
       };
     }),
   );
@@ -375,11 +379,11 @@ export const getAllTrip = asynchandller(async (req, res) => {
 });
 
 export const updateTrip = asynchandller(async (req, res) => {
-  const { routeId, tripId, busId, departureTime, minimumRevenue, days } =
+  const { routeId, tripId, busId, departureTime, minimumRevenue, days, driverId, conductorId } =
     req.body;
 
   if (
-    [routeId, tripId, busId, departureTime, minimumRevenue, days].some(
+    [routeId, tripId, busId, departureTime, minimumRevenue, days, driverId, conductorId].some(
       (field) => !field,
     )
   ) {
@@ -421,6 +425,8 @@ export const updateTrip = asynchandller(async (req, res) => {
       arrivalTime: getArrivalTime(route, departureTime),
       days: days,
       minimumRevenue: minimumRevenue,
+      driver:driverId,
+      conductor:conductorId
     },
     { new: true },
   );
