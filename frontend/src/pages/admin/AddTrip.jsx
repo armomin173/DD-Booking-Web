@@ -157,6 +157,59 @@ const AddTrip = () => {
   //   }
   // }, [availableDays]);
 
+  useEffect(() => {
+    if (!formData.operatingDays || !formData.departureTime || !formData.routeId) {
+      return;
+    }
+
+    const getRouteCondinaly = async () => {
+      try {
+        const payload = {
+          departureTime: formData.departureTime,
+          days: formData.operatingDays,
+          routeId:formData.routeId
+        };
+        const response = await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
+          payload,
+          { withCredentials: true },
+        );
+        // setBus( response.data.buses.map((bus) => ({
+        //     id: bus.busId,
+        //     name: bus.busname,
+        //   })),)
+        setRotes(
+          response.data.routes.map((route) => ({
+            id: route.routeId,
+            route: route.route,
+            days: route.days,
+          })),
+        );
+      } catch (error) {
+        console.log(error);
+
+        const errorMessage = error.response.data.message || error.message;
+        toast.error(`${errorMessage}`);
+      }
+    };
+    getRouteCondinaly();
+  }, [formData.routeId,formData.operatingDays, formData.departureTime]);
+
+  useEffect(() => {
+    if (!formData.routeId) {
+      setAvailableDays(ALL_DAYS);
+      setFormData((prev) => ({ ...prev, operatingDays: [] }));
+      return;
+    }
+
+    const selectedRoute = Rotes.find((route) => route.id === formData.routeId);
+
+    setAvailableDays(selectedRoute?.days || []);
+    // setAvailableDays(selectedRoute?.days || []);
+    //  const route =  Rotes.filter((route)=>( formData.routeId === route.id ))
+    //  setAvailableDays(route.flatMap((r) => r.days) || [])
+  }, [formData.routeId]);
+
   const getRotes = async () => {
     try {
       const res = await axios.get(

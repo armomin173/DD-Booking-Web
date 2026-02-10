@@ -76,36 +76,95 @@ const ManageTrips = () => {
     operatingDays: [],
     routeId: "",
   });
+  const [driver, setDrivers] = useState([])
+  const [conductor, setConductors] = useState([])
 
   useEffect(() => {
-  // setEmployees(employeeData); // replace later with API
-  getEmployees()
-}, []);
 
-const drivers = useMemo(() => getDrivers(employees), [employees]);
-const conductors = useMemo(() => getConductors(employees), [employees]);
+    // setEmployees(employeeData); // replace later with API
+    getEmployees();
+  }, []);
 
- const getEmployees = async ()=>{
+  // const drivers = useMemo(() => getDrivers(employees), [employees]);
+  // const conductors = useMemo(() => getConductors(employees), [employees]);
+  
+  const getfilterConductors = async ()=>{
+    const payload = {
+      tripId: editingTrip,
+      role: "conductor",
+      departureTime: editForm.departureTime,
+      days: editForm.operatingDays,
+      routeId: editForm.routeId,
+    };
+   try {
+     const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,payload,
+        { withCredentials: true },
+      );
+     console.log(response);
+     setConductors(response.data.employees.map((emp)=>({
+          id: emp.empId,
+          name: emp.empname,
+          phone: emp.phone,
+          city: emp.empcity,
+          role: emp.emprole,
+     }))
+)
+   } catch (error) {
+    const errorMessage = error.response.data.message || error.message;
+      toast.error(`${errorMessage}`);
+   }
+  }
+
+  const getfilterDrivers = async ()=>{
+    const payload = {
+      tripId: editingTrip,
+      role: "driver",
+      departureTime: editForm.departureTime,
+      days: editForm.operatingDays,
+      routeId: editForm.routeId,
+    };
+   try {
+     const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,payload,
+        { withCredentials: true },
+      );
+     console.log(response);
+     setDrivers(response.data.employees.map((emp)=>({
+          id: emp.empId,
+          name: emp.empname,
+          phone: emp.phone,
+          city: emp.empcity,
+          role: emp.emprole,
+     })))
+     
+   } catch (error) {
+    const errorMessage = error.response.data.message || error.message;
+      toast.error(`${errorMessage}`);
+   }
+  }
+  const getEmployees = async () => {
     try {
       const response = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
-          { withCredentials: true },
-        );
-        setEmployees( response?.data?.emps?.map((emp) => ({
-            id: emp._id,
-            name: emp.name,
-            phone: emp.phone,
-            city: emp.city,
-            role: emp.role,
-          })),)
+        `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+        { withCredentials: true },
+      );
+      setEmployees(
+        response?.data?.emps?.map((emp) => ({
+          id: emp._id,
+          name: emp.name,
+          phone: emp.phone,
+          city: emp.city,
+          role: emp.role,
+        })),
+      );
     } catch (error) {
-      const errorMessage = error.response.data.message || error.message
+      const errorMessage = error.response.data.message || error.message;
       toast.error(`${errorMessage}`);
     }
-  }
-console.log(editForm);
-
+  };
   // Fetch all trips on mount or count change
+
   useEffect(() => {
     const getTrips = async () => {
       try {
@@ -115,10 +174,13 @@ console.log(editForm);
           `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
           { withCredentials: true },
         );
-         const res = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, { withCredentials: true });
-          setallBusesforFilter(res.data.busInfo);
-          console.log(restrip.data.trip);
-          
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
+          { withCredentials: true },
+        );
+        setallBusesforFilter(res.data.busInfo);
+        console.log(restrip.data.trip);
+
         setalltrips(restrip.data.trip);
       } catch (error) {
         toast.error(`${error.message}`);
@@ -131,7 +193,7 @@ console.log(editForm);
 
   // Filter buses based on trip requirements
   useEffect(() => {
-    if (!editForm.departureTime || !editForm.operatingDays.length) return;
+    if (!editForm.departureTime || !editForm.operatingDays.length ) return;
     const getfilterBus = async () => {
       const payload = {
         departureTime: editForm.departureTime,
@@ -161,6 +223,8 @@ console.log(editForm);
       }
     };
     getfilterBus();
+    getfilterConductors()
+    getfilterDrivers()
   }, [editForm.departureTime, editForm.operatingDays]);
 
   const buses = allbuses?.map((bus) => ({
@@ -275,9 +339,9 @@ console.log(editForm);
       minimumRevenue: editForm.minimumRevenue,
       days: editForm.operatingDays,
       driverId: editForm.driverId,
-      conductorId: editForm.conductorId
+      conductorId: editForm.conductorId,
     };
-   
+
     try {
       setIsSubmitting(true);
       const res = await axios.put(
@@ -512,23 +576,22 @@ console.log(editForm);
                       Bus
                     </label>
                     <AppDropdown
-  options={buses.map((bus) => ({
-    value: String(bus.id),
-    label: `${bus.name} (${bus.number}) - ${getAvailableDayNames(bus.days)}`,
-  }))}
-  value={String(editForm.busId)}
-  onChange={(val) =>
-    setEditForm((prev) => ({ ...prev, busId: val }))
-  }
-  placeholder="Select bus"
-  size="sm"
-/>
-
+                      options={buses.map((bus) => ({
+                        value: String(bus.id),
+                        label: `${bus.name} (${bus.number}) - ${getAvailableDayNames(bus.days)}`,
+                      }))}
+                      value={String(editForm.busId)}
+                      onChange={(val) =>
+                        setEditForm((prev) => ({ ...prev, busId: val }))
+                      }
+                      placeholder="Select bus"
+                      size="sm"
+                    />
                   </div>
 
                   <EmployeeSearchDropdown
                     label="Driver"
-                    employees={drivers}
+                    employees={driver}
                     value={editForm.driverId}
                     onChange={(id) =>
                       setEditForm((prev) => ({ ...prev, driverId: id }))
@@ -539,7 +602,7 @@ console.log(editForm);
 
                   <EmployeeSearchDropdown
                     label="Conductor"
-                    employees={conductors}
+                    employees={conductor}
                     value={editForm.conductorId}
                     onChange={(id) =>
                       setEditForm((prev) => ({ ...prev, conductorId: id }))
@@ -647,8 +710,8 @@ console.log(editForm);
                       <div>
                         <p className="text-xs text-slate-500">Driver</p>
                         <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.driver)
-                            ?.name || "not known"}
+                          {employees.find((e) => e.id === trip.driver)?.name ||
+                            "not known"}
                         </p>
                       </div>
                     </div>
@@ -658,7 +721,8 @@ console.log(editForm);
                       <div>
                         <p className="text-xs text-slate-500">Conductor</p>
                         <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.conductor)?.name || "not known"}
+                          {employees.find((e) => e.id === trip.conductor)
+                            ?.name || "not known"}
                         </p>
                       </div>
                     </div>
