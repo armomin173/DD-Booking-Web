@@ -213,6 +213,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
           emprole: emp.role,
           empcity: emp.city,
           days,
+          phone:emp.phone
         };
       for (const trip of empTrips) {
         const DAY_MINUTES = 24 * 60;
@@ -241,6 +242,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
               ...trip.days.filter((day) => days.includes(day)),
               ...freedays,
             ],
+            phone:emp.phone
           };
         }
 
@@ -255,6 +257,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
               ...trip.days.filter((day) => days.includes(day)),
               ...freedays,
             ],
+            phone:emp.phone
           };
         } else return null;
       }

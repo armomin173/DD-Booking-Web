@@ -55,10 +55,10 @@ const AddTrip = () => {
   useEffect(() => {
     getRotes();
     // getBus();
-    getEmployees();
+    getEmployees()
     // setEmployees(employeeData);
   }, []);
-
+  
   useEffect(() => {
     if (
       !formData.operatingDays ||
@@ -158,11 +158,7 @@ const AddTrip = () => {
   // }, [availableDays]);
 
   useEffect(() => {
-    if (
-      !formData.operatingDays ||
-      !formData.departureTime ||
-      !formData.routeId
-    ) {
+    if (!formData.operatingDays || !formData.departureTime || !formData.routeId) {
       return;
     }
 
@@ -171,6 +167,7 @@ const AddTrip = () => {
         const payload = {
           departureTime: formData.departureTime,
           days: formData.operatingDays,
+          routeId:formData.routeId
         };
         const response = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/trip/filterbus`,
@@ -196,7 +193,7 @@ const AddTrip = () => {
       }
     };
     getRouteCondinaly();
-  }, [formData.routeId, formData.operatingDays, formData.departureTime]);
+  }, [formData.routeId,formData.operatingDays, formData.departureTime]);
 
   useEffect(() => {
     if (!formData.routeId) {
@@ -223,31 +220,29 @@ const AddTrip = () => {
         setRotes(res.data.routeInfo);
       }
     } catch (error) {
-      const errorMessage = error.response.data.message || error.message;
+      const errorMessage = error.response.data.message || error.message
       toast.error(`${errorMessage}`);
     }
   };
 
-  const getEmployees = async () => {
+  const getEmployees = async ()=>{
     try {
       const response = await axios.get(
-        `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
-        { withCredentials: true },
-      );
-      setEmployees(
-        response?.data?.emps?.map((emp) => ({
-          id: emp._id,
-          name: emp.name,
-          phone: emp.phone,
-          city: emp.city,
-          role: emp.role,
-        })),
-      );
+          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+          { withCredentials: true },
+        );
+        setEmployees( response?.data?.emps?.map((emp) => ({
+            id: emp._id,
+            name: emp.name,
+            phone: emp.phone,
+            city: emp.city,
+            role: emp.role,
+          })),)
     } catch (error) {
-      const errorMessage = error.response.data.message || error.message;
+      const errorMessage = error.response.data.message || error.message
       toast.error(`${errorMessage}`);
     }
-  };
+  }
 
   // const getBus = async () => {
   //   try {
@@ -324,11 +319,11 @@ const AddTrip = () => {
         minimumRevenue: formData.minimumRevenue,
         days: formData.operatingDays,
         driverId: formData.driverId,
-        conductorId: formData.conductorId,
+        conductorId: formData.conductorId
       };
       setIsSubmitting(true);
       console.log(payload);
-
+      
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/trip/`,
         payload,
@@ -345,8 +340,8 @@ const AddTrip = () => {
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          error?.message ||
-          "Something went wrong",
+        error?.message ||
+        "Something went wrong",
       );
     } finally {
       setFormData({
@@ -404,54 +399,15 @@ const AddTrip = () => {
             Operating Days
           </label>
           <div className="flex flex-wrap gap-2">
-            {DAYS_OF_WEEK.map((day) => {
-              ``;
-              const isAvailable = availableDays.includes(day.index);
-              const isSelected = formData.operatingDays.includes(day.index);
-
-              return (
-                <button
-                  key={day.index}
-                  type="button"
-                  disabled={!isAvailable}
-                  onClick={() => isAvailable && handleDayToggle(day.index)}
-                  className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all
-    ${
-      !isAvailable
-        ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
-        : isSelected
-          ? "bg-sky-600 border-sky-600 text-white"
-          : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-    }
-  `}
-                >
-                  {day.short}
-                </button>
-              );
-            })}
-          </div>
-
-          {errors.operatingDays && (
-            <p className="mt-2 text-sm text-rose-600">{errors.operatingDays}</p>
-          )}
-        </div>
-
-        {/* Route Selection */}
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-3">
-            Operating Days
-          </label>
-          <div className="flex flex-wrap gap-2">
             {DAYS_OF_WEEK.map((day) => (
               <button
                 key={day.index}
                 type="button"
                 onClick={() => handleDayToggle(day.index)}
-                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${
-                  formData.operatingDays.includes(day.index)
+                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${formData.operatingDays.includes(day.index)
                     ? "bg-sky-600 border-sky-600 text-white"
                     : "bg-white border-slate-300 text-slate-600 hover:border-slate-400"
-                }`}
+                  }`}
               >
                 {day.short}
               </button>
@@ -472,11 +428,10 @@ const AddTrip = () => {
             type="time"
             value={timeInput}
             onChange={handleTimeChange}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.departureTime
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.departureTime
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           {formData.departureTime && (
             <p className="mt-1 text-xs text-slate-500">
@@ -501,8 +456,7 @@ const AddTrip = () => {
             value={formData.routeId}
             onChange={(val) => {
               setFormData((prev) => ({ ...prev, routeId: val }));
-              if (errors.routeId)
-                setErrors((prev) => ({ ...prev, routeId: "" }));
+              if (errors.routeId) setErrors((prev) => ({ ...prev, routeId: "" }));
             }}
             placeholder="Select a route"
             hasError={!!errors.routeId}
@@ -583,11 +537,10 @@ const AddTrip = () => {
             placeholder="e.g., 5000"
             min="1"
             step="1"
-            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${
-              errors.minimumRevenue
+            className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none ${errors.minimumRevenue
                 ? "border-rose-300 bg-rose-50"
                 : "border-slate-300"
-            }`}
+              }`}
           />
           <p className="mt-1 text-xs text-slate-500">
             Minimum revenue threshold for profit comparison

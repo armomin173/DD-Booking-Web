@@ -80,7 +80,7 @@ const EmployeeSearchDropdown = ({
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative overflow-visible">
       {label && (
         <label className="block text-sm font-medium text-slate-700 mb-2">{label}</label>
       )}
