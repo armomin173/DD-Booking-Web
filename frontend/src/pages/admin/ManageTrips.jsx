@@ -78,12 +78,32 @@ const ManageTrips = () => {
   });
 
   useEffect(() => {
-  setEmployees(employeeData); // replace later with API
+  // setEmployees(employeeData); // replace later with API
+  getEmployees()
 }, []);
 
 const drivers = useMemo(() => getDrivers(employees), [employees]);
 const conductors = useMemo(() => getConductors(employees), [employees]);
 
+ const getEmployees = async ()=>{
+    try {
+      const response = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+          { withCredentials: true },
+        );
+        setEmployees( response?.data?.emps?.map((emp) => ({
+            id: emp._id,
+            name: emp.name,
+            phone: emp.phone,
+            city: emp.city,
+            role: emp.role,
+          })),)
+    } catch (error) {
+      const errorMessage = error.response.data.message || error.message
+      toast.error(`${errorMessage}`);
+    }
+  }
+console.log(editForm);
 
   // Fetch all trips on mount or count change
   useEffect(() => {
@@ -97,6 +117,8 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
         );
          const res = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, { withCredentials: true });
           setallBusesforFilter(res.data.busInfo);
+          console.log(restrip.data.trip);
+          
         setalltrips(restrip.data.trip);
       } catch (error) {
         toast.error(`${error.message}`);
@@ -188,8 +210,8 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
     setEditForm({
       routeId: trip.routeId,
       busId: trip.busId,
-      driverId: trip.driverId || "not known ",
-    conductorId: trip.conductorId || "not known",
+      driverId: trip.driver || "not known ",
+      conductorId: trip.conductor || "not known",
       departureTime: trip.departureTime,
       operatingDays: [...trip.days],
       minimumRevenue: trip.minimumRevenue,
@@ -235,8 +257,9 @@ const conductors = useMemo(() => getConductors(employees), [employees]);
       departureTime: editForm.departureTime,
       minimumRevenue: editForm.minimumRevenue,
       days: editForm.operatingDays,
+      driverId: editForm.driverId,
+      conductorId: editForm.conductorId
     };
-   console.log(payload);
    
     try {
       setIsSubmitting(true);
@@ -348,7 +371,7 @@ const getAvailableDayIndexes = (busDays = []) => {
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
             >
               <option value="">All Routes</option>
-              {uniqueRoutes.map((route,index) => (
+              {uniqueRoutes.map((route, index) => (
                 <option key={`${route.id}-${index}`} value={route}>
                   {route}
                 </option>
@@ -365,7 +388,7 @@ const getAvailableDayIndexes = (busDays = []) => {
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm bg-white"
             >
               <option value="">All Buses</option>
-              {busesforfilter.map((bus,index) => (
+              {busesforfilter.map((bus, index) => (
                 <option key={`${bus.id}-${index}`} value={bus.name}>
                   {bus.name}
                 </option>
@@ -466,7 +489,9 @@ const getAvailableDayIndexes = (busDays = []) => {
                       value={editForm.busId}
                       onChange={handleFormChange}
                       className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-                    >  <option value=" ">select bus</option>
+                    >
+                      {" "}
+                      <option value=" ">select bus</option>
                       {buses.map((bus) => (
                         <option key={bus.id} value={bus.id}>
                           {bus.name} ({bus.number}) -{" "}
@@ -476,27 +501,27 @@ const getAvailableDayIndexes = (busDays = []) => {
                     </select>
                   </div>
 
-<EmployeeSearchDropdown
-  label="Driver"
-  employees={drivers}
-  value={editForm.driverId}
-  onChange={(id) =>
-    setEditForm((prev) => ({ ...prev, driverId: id }))
-  }
-  placeholder="Search and select a driver..."
-  emptyMessage="No drivers available"
-/>
+                  <EmployeeSearchDropdown
+                    label="Driver"
+                    employees={drivers}
+                    value={editForm.driverId}
+                    onChange={(id) =>
+                      setEditForm((prev) => ({ ...prev, driverId: id }))
+                    }
+                    placeholder="Search and select a driver..."
+                    emptyMessage="No drivers available"
+                  />
 
-<EmployeeSearchDropdown
-  label="Conductor"
-  employees={conductors}
-  value={editForm.conductorId}
-  onChange={(id) =>
-    setEditForm((prev) => ({ ...prev, conductorId: id }))
-  }
-  placeholder="Search and select a conductor..."
-  emptyMessage="No conductors available"
-/>
+                  <EmployeeSearchDropdown
+                    label="Conductor"
+                    employees={conductors}
+                    value={editForm.conductorId}
+                    onChange={(id) =>
+                      setEditForm((prev) => ({ ...prev, conductorId: id }))
+                    }
+                    placeholder="Search and select a conductor..."
+                    emptyMessage="No conductors available"
+                  />
 
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">
@@ -591,29 +616,28 @@ const getAvailableDayIndexes = (busDays = []) => {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-blue-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Driver</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {employees.find((e) => e.id === trip.driver)
+                            ?.name || "not known"}
+                        </p>
+                      </div>
+                    </div>
 
-<div className="grid grid-cols-2 gap-4 mb-4">
-  <div className="flex items-center gap-2">
-    <User className="w-4 h-4 text-blue-600" />
-    <div>
-      <p className="text-xs text-slate-500">Driver</p>
-      <p className="text-sm font-medium text-slate-700">
-        {employees.find(e => e.id === trip.driverId)?.name || "not known"}
-      </p>
-    </div>
-  </div>
-
-  <div className="flex items-center gap-2">
-    <User className="w-4 h-4 text-emerald-600" />
-    <div>
-      <p className="text-xs text-slate-500">Conductor</p>
-      <p className="text-sm font-medium text-slate-700">
-        {employees.find(e => e.id === trip.conductorId)?.name || "not known"}
-      </p>
-    </div>
-  </div>
-</div>
-
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-emerald-600" />
+                      <div>
+                        <p className="text-xs text-slate-500">Conductor</p>
+                        <p className="text-sm font-medium text-slate-700">
+                          {employees.find((e) => e.id === trip.conductor)?.name || "not known"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="mb-4">
                     <p className="text-xs text-slate-500">Minimum Revenue</p>
