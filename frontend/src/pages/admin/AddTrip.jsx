@@ -29,9 +29,9 @@ const DAYS_OF_WEEK = [
 
 const AddTrip = () => {
   const navigate = useNavigate();
-  const [employees, setEmployees] = useState([]);
-  const drivers = useMemo(() => getDrivers(employees), [employees]);
-  const conductors = useMemo(() => getConductors(employees), [employees]);
+  // const [employees, setEmployees] = useState([]);
+  // const drivers = useMemo(() => getDrivers(employees), [employees]);
+  // const conductors = useMemo(() => getConductors(employees), [employees]);
 
   const [formData, setFormData] = useState({
     routeId: "",
@@ -57,7 +57,7 @@ const AddTrip = () => {
   useEffect(() => {
     getRotes();
     // getBus();
-    getEmployees()
+    // getEmployees()
     // setEmployees(employeeData);
   }, []);
 
@@ -249,24 +249,24 @@ const AddTrip = () => {
     }
   };
 
-  const getEmployees = async ()=>{
-    try {
-      const response = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
-          { withCredentials: true },
-        );
-        setEmployees( response?.data?.emps?.map((emp) => ({
-            id: emp._id,
-            name: emp.name,
-            phone: emp.phone,
-            city: emp.city,
-            role: emp.role,
-          })),)
-    } catch (error) {
-      const errorMessage = error.response.data.message || error.message
-      toast.error(`${errorMessage}`);
-    }
-  }
+  // const getEmployees = async ()=>{
+  //   try {
+  //     const response = await axios.get(
+  //         `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+  //         { withCredentials: true },
+  //       );
+  //       setEmployees( response?.data?.emps?.map((emp) => ({
+  //           id: emp._id,
+  //           name: emp.name,
+  //           phone: emp.phone,
+  //           city: emp.city,
+  //           role: emp.role,
+  //         })),)
+  //   } catch (error) {
+  //     const errorMessage = error.response.data.message || error.message
+  //     toast.error(`${errorMessage}`);
+  //   }
+  // }
 
   const handleChange = (e) => {
     const { name, value } = e.target;

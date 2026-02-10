@@ -301,7 +301,7 @@ const Dashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {recentBookings.map((booking, index) => (
+                  {recentBookings.slice(0, 5).map((booking, index) => (
                     <tr key={index} className="hover:bg-slate-50 transition-colors">
                       <td className="px-6 py-4 text-sm font-medium text-slate-800">
                         {booking.pnr}
