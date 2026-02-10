@@ -16,82 +16,68 @@ const minutesConverter = (time) => {
   return hours * 60 + minutes;
 };
 
-// export const filterRoutes = asynchandller(async (req, res) => {
-//   const { busId, departureTime, days } = req.body;
-//   if ([busId, departureTime].some((field) => field == "")) {
-//     return res.status(401).json({
-//       success: false,
-//       message: "Missing fields",
-//     });
-//   }
+export const filterRoutes = asynchandller(async (req, res) => {
+  //   const { busId, departureTime, days } = req.body;
+  //   if ([busId, departureTime].some((field) => field == "")) {
+  //     return res.status(401).json({
+  //       success: false,
+  //       message: "Missing fields",
+  //     });
+  //   }
 
-//   if (days.length == 0) {
-//     return res.status(401).json({
-//       success: false,
-//       message: "Operating days are required",
-//     });
-//   }
+  //   if (days.length == 0) {
+  //     return res.status(401).json({
+  //       success: false,
+  //       message: "Operating days are required",
+  //     });
+  //   }
 
-//   const bus = await Bus.findById(busId);
-//   if (!bus) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Bus not found",
-//     });
-//   }
+  //   const bus = await Bus.findById(busId);
+  //   if (!bus) {
+  //     return res.status(400).json({
+  //       success: false,
+  //       message: "Bus not found",
+  //     });
+  //   }
 
-//   const alreadyAssinged = await Trip.find({
-//     busId: bus.id,
-//     days: { $in: days },
-//   }).lean();
+  const alreadyAssinged = await Trip.find({
+    busId: bus.id,
+    days: { $in: days },
+  }).lean();
 
-//   const Routes = [];
-//   if (alreadyAssinged.length > 0) {
-//     let routes = [];
+  let routes = [];
+  if (alreadyAssinged.length > 0) {
+    for (const trip of alreadyAssinged) {
+      const route = await Route.findById(trip.routeId).lean();
+      const Routes = await Route.find({
+        $or: [
+          { "stops.0.name": route.stops[route.stops.length - 1].name },
+          { ogroute: route._id },
+        ],
+      }).lean();
 
-//     for (const trip of alreadyAssinged) {
-//       const route = await Route.findById(trip.routeId).lean();
-//       const conflictDepTime = minutesConverter(trip.departureTime);
-//       const conflictArrTime = minutesConverter(trip.arrivalTime);
-//       const nowArrivalTime = minutesConverter(
-//         getArrivalTime(route, departureTime),
-//       );
-//       const nowDepTime = minutesConverter(departureTime);
+      routes.push({
+        ...Routes,
+        days: trip.days.filter((day) => days.includes(day)),
+      });
+    }
 
-//       if (!(nowDepTime > conflictArrTime || nowArrivalTime < conflictDepTime)) {
-//         return res.status(400).json({
-//           success: false,
-//           message:
-//             "your departure time is unavailable for this bus please update bus or departure time",
-//         });
-//       }
-//       const Routes = await Route.find({
-//         "stops.0.name": route.stops[route.stops.length - 1].name,
-//       }).lean();
-//       routes.push({
-//         ...Routes,
-//         days: trip.days.filter((day) => days.includes(day)),
-//       });
-//     }
-
-//     for (const route of routes) {
-//       const keys = Object.keys(route);
-//       keys.forEach((key) => {
-//         if (key === "days") return;
-//         Routes.push({
-//           routeId: route[key]._id,
-//           route: `${route[key].stops[0].name} -> ${route[key].stops[route[key].stops.length - 1].name}`,
-//           days: route["days"],
-//         });
-//       });
-//     }
-//   }
-//   return res.status(200).json({
-//     success: true,
-//     message: "Filter route successfully",
-//     Routes,
-//   });
-// });
+    routes = routes
+      .filter((route) => route.days)
+      .map((route) => {
+        return {
+          routeId: route["0"]._id,
+          route: `${route["0"].stops[0].name} -> ${route["0"].stops[route["0"].stops.length - 1].name}`,
+          days: route["0"] ? route.days : null,
+        };
+      });
+  }
+  return res.status(200).json({
+    success: true,
+    message: "Filter route successfully",
+    routes,
+  });
+});
 
 export const filterBus = asynchandller(async (req, res) => {
   const { tripId, departureTime, days, routeId } = req.body;
@@ -285,12 +271,26 @@ export const filterEmployee = asynchandller(async (req, res) => {
 });
 
 export const createTrip = asynchandller(async (req, res) => {
-  const { routeId, busId, departureTime, minimumRevenue, days, driverId, conductorId } = req.body;
+  const {
+    routeId,
+    busId,
+    departureTime,
+    minimumRevenue,
+    days,
+    driverId,
+    conductorId,
+  } = req.body;
 
   if (
-    [routeId, busId, departureTime, minimumRevenue, days, driverId, conductorId].some(
-      (field) => !field,
-    )
+    [
+      routeId,
+      busId,
+      departureTime,
+      minimumRevenue,
+      days,
+      driverId,
+      conductorId,
+    ].some((field) => !field)
   ) {
     return res.status(400).json({
       success: false,
@@ -322,8 +322,8 @@ export const createTrip = asynchandller(async (req, res) => {
     arrivalTime,
     minimumRevenue,
     days,
-    driver:driverId,
-    conductor:conductorId
+    driver: driverId,
+    conductor: conductorId,
   });
   return res.status(200).json({
     success: true,
@@ -364,8 +364,8 @@ export const getAllTrip = asynchandller(async (req, res) => {
         minimumRevenue: trip.minimumRevenue,
         days: trip.days,
         inLoss: inLoss,
-        driver:trip.driver,
-        conductor:trip.conductor
+        driver: trip.driver,
+        conductor: trip.conductor,
       };
     }),
   );
@@ -378,13 +378,28 @@ export const getAllTrip = asynchandller(async (req, res) => {
 });
 
 export const updateTrip = asynchandller(async (req, res) => {
-  const { routeId, tripId, busId, departureTime, minimumRevenue, days, driverId, conductorId } =
-    req.body;
+  const {
+    routeId,
+    tripId,
+    busId,
+    departureTime,
+    minimumRevenue,
+    days,
+    driverId,
+    conductorId,
+  } = req.body;
 
   if (
-    [routeId, tripId, busId, departureTime, minimumRevenue, days, driverId, conductorId].some(
-      (field) => !field,
-    )
+    [
+      routeId,
+      tripId,
+      busId,
+      departureTime,
+      minimumRevenue,
+      days,
+      driverId,
+      conductorId,
+    ].some((field) => !field)
   ) {
     return res.status(400).json({
       success: false,
@@ -424,8 +439,8 @@ export const updateTrip = asynchandller(async (req, res) => {
       arrivalTime: getArrivalTime(route, departureTime),
       days: days,
       minimumRevenue: minimumRevenue,
-      driver:driverId,
-      conductor:conductorId
+      driver: driverId,
+      conductor: conductorId,
     },
     { new: true },
   );
