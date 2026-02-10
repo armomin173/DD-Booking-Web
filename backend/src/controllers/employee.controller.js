@@ -54,8 +54,8 @@ export const getAllEmp = asynchandller(async (req, res) => {
 });
 
 export const updateEmpById = asynchandller(async (req, res) => {
-  const { name, _id, role, city } = req.body;
-  if ([name, _id, role, city].some((field) => !field)) {
+  const { name, _id, role, city, phone } = req.body;
+  if ([name, _id, role, city, phone].some((field) => !field)) {
     return res.status(400).json({
       success: false,
       message: "Please fill all field",
@@ -71,15 +71,24 @@ export const updateEmpById = asynchandller(async (req, res) => {
     });
   }
 
-  const updatedEmp = await Employee.findByIdAndUpdate(
-    _id,
-    {
-      name: name,
-      role: role,
-      city: city,
-    },
-    { new: true },
-  ).lean();
+  const existingPhone = await Employee.findOne({
+    phone: phone,
+    _id: { $ne: _id },
+  });
+
+  if (existingPhone) {
+    return res.status(400).json({
+      success: false,
+      message: "Phone Number Alredy Exist",
+    });
+  }
+
+  if (emp.phone) emp.phone = phone;
+  if (emp.name) emp.name = name;
+  if (emp.role) emp.role = role;
+  if (emp.city) emp.city = city;
+
+  const updatedEmp = await emp.save();
 
   return res.status(200).json({
     success: true,

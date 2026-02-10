@@ -109,6 +109,7 @@ export const filterBus = asynchandller(async (req, res) => {
       days: { $in: days },
     }).lean();
 
+    console.log(assignedTrip);
     const busTripMap = {};
 
     assignedTrip.forEach((trip) => {
@@ -131,8 +132,6 @@ export const filterBus = asynchandller(async (req, res) => {
       }
 
       for (const trip of busTrips) {
-        if (tripId && trip._id.toString() === tripId) continue;
-
         const DAY_MINUTES = 24 * 60;
         const conflictDepTime = minutesConverter(trip.departureTime);
         let conflictArrTime = minutesConverter(trip.arrivalTime);
@@ -146,6 +145,18 @@ export const filterBus = asynchandller(async (req, res) => {
         }
         if (nowArrivalTime <= nowDepTime) {
           nowArrivalTime += DAY_MINUTES;
+        }
+        if (tripId && trip._id.toString() === tripId) {
+          const freedays = days.filter((day) => !trip.days.includes(day));
+          return {
+            busId: bus._id,
+            name: bus.name,
+            busnumber: bus.busNumber,
+            days: [
+              ...trip.days.filter((day) => days.includes(day)),
+              ...freedays,
+            ],
+          };
         }
 
         if (nowDepTime > conflictArrTime || nowArrivalTime < conflictDepTime) {
@@ -169,7 +180,7 @@ export const filterBus = asynchandller(async (req, res) => {
   return res.status(200).json({
     success: true,
     message: "filtered successfully",
-    buses,
+    buses: buses.filter((bus) => bus),
   });
 });
 
@@ -184,7 +195,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
   }
 
   const route = await Route.findById(routeId).lean();
-  const filteremployee = async (role,tripId) => {
+  const filteremployee = async (role, tripId) => {
     const employees = await Employee.find({
       $and: [
         { role: role },
@@ -219,8 +230,6 @@ export const filterEmployee = asynchandller(async (req, res) => {
           days,
         };
       for (const trip of empTrips) {
-        if (tripId && trip._id.toString() === tripId) continue;
-
         const DAY_MINUTES = 24 * 60;
         const conflictDepTime = minutesConverter(trip.departureTime);
         let conflictArrTime = minutesConverter(trip.arrivalTime);
@@ -235,6 +244,21 @@ export const filterEmployee = asynchandller(async (req, res) => {
         if (nowArrivalTime <= nowDepTime) {
           nowArrivalTime += DAY_MINUTES;
         }
+
+        if (tripId && trip._id.toString() === tripId) {
+          const freedays = days.filter((day) => !trip.days.includes(day));
+          return {
+            empId: emp._id,
+            empname: emp.name,
+            emprole: emp.role,
+            empcity: emp.city,
+            days: [
+              ...trip.days.filter((day) => days.includes(day)),
+              ...freedays,
+            ],
+          };
+        }
+
         if (nowDepTime > conflictArrTime || nowArrivalTime < conflictDepTime) {
           const freedays = days.filter((day) => !trip.days.includes(day));
           return {
@@ -244,7 +268,7 @@ export const filterEmployee = asynchandller(async (req, res) => {
             empcity: emp.city,
             days: [
               ...trip.days.filter((day) => days.includes(day)),
-              ...freedays
+              ...freedays,
             ],
           };
         } else return null;
@@ -253,11 +277,11 @@ export const filterEmployee = asynchandller(async (req, res) => {
     return avialableEmp.filter((emp) => emp);
   };
 
-  const employees = await filteremployee(role,tripId)
+  const employees = await filteremployee(role, tripId);
   return res.status(200).json({
     success: true,
     message: "Employee filtered successfully",
-    employees
+    employees,
   });
 });
 
