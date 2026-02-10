@@ -21,7 +21,7 @@ const EmployeeSearchDropdown = ({
 
   const filtered = employees.filter(e =>
     e.name.toLowerCase().includes(search.toLowerCase()) ||
-    e.phone.includes(search) ||
+    String(e.phone).includes(search) ||
     e.city.toLowerCase().includes(search.toLowerCase())
   );
 
