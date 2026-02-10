@@ -55,10 +55,10 @@ const AddTrip = () => {
   useEffect(() => {
     getRotes();
     // getBus();
-
-    setEmployees(employeeData);
+    getEmployees()
+    // setEmployees(employeeData);
   }, []);
-
+  
   useEffect(() => {
     if (
       !formData.operatingDays ||
@@ -80,8 +80,6 @@ const AddTrip = () => {
           payload,
           { withCredentials: true },
         );
-        console.log(response.data);
-
         setBus(
           response.data.buses.map((bus) => ({
             id: bus.busId,
@@ -111,7 +109,6 @@ const AddTrip = () => {
     };
     getBusCondinaly();
   }, [formData.routeId, formData.operatingDays, formData.departureTime]);
-  console.log(Bus);
 
   // useEffect(() => {
   //   if (formData.routeId) {
@@ -170,9 +167,29 @@ const AddTrip = () => {
         setRotes(res.data.routeInfo);
       }
     } catch (error) {
-      toast.error(`${error.message}`);
+      const errorMessage = error.response.data.message || error.message
+      toast.error(`${errorMessage}`);
     }
   };
+
+  const getEmployees = async ()=>{
+    try {
+      const response = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+          { withCredentials: true },
+        );
+        setEmployees( response?.data?.emps?.map((emp) => ({
+            id: emp._id,
+            name: emp.name,
+            phone: emp.phone,
+            city: emp.city,
+            role: emp.role,
+          })),)
+    } catch (error) {
+      const errorMessage = error.response.data.message || error.message
+      toast.error(`${errorMessage}`);
+    }
+  }
 
   // const getBus = async () => {
   //   try {
@@ -248,8 +265,12 @@ const AddTrip = () => {
         departureTime: formData.departureTime,
         minimumRevenue: formData.minimumRevenue,
         days: formData.operatingDays,
+        driverId: formData.driverId,
+        conductorId: formData.conductorId
       };
       setIsSubmitting(true);
+      console.log(payload);
+      
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/trip/`,
         payload,

@@ -78,11 +78,32 @@ const ManageTrips = () => {
   });
 
   useEffect(() => {
-    setEmployees(employeeData); // replace later with API
-  }, []);
+  // setEmployees(employeeData); // replace later with API
+  getEmployees()
+}, []);
 
-  const drivers = useMemo(() => getDrivers(employees), [employees]);
-  const conductors = useMemo(() => getConductors(employees), [employees]);
+const drivers = useMemo(() => getDrivers(employees), [employees]);
+const conductors = useMemo(() => getConductors(employees), [employees]);
+
+ const getEmployees = async ()=>{
+    try {
+      const response = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/emp/getemps`,
+          { withCredentials: true },
+        );
+        setEmployees( response?.data?.emps?.map((emp) => ({
+            id: emp._id,
+            name: emp.name,
+            phone: emp.phone,
+            city: emp.city,
+            role: emp.role,
+          })),)
+    } catch (error) {
+      const errorMessage = error.response.data.message || error.message
+      toast.error(`${errorMessage}`);
+    }
+  }
+console.log(editForm);
 
   // Fetch all trips on mount or count change
   useEffect(() => {
@@ -94,11 +115,10 @@ const ManageTrips = () => {
           `${import.meta.env.VITE_BASE_URI}/api/trip/get`,
           { withCredentials: true },
         );
-        const res = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-          { withCredentials: true },
-        );
-        setallBusesforFilter(res.data.busInfo);
+         const res = await axios.get(`${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`, { withCredentials: true });
+          setallBusesforFilter(res.data.busInfo);
+          console.log(restrip.data.trip);
+          
         setalltrips(restrip.data.trip);
       } catch (error) {
         toast.error(`${error.message}`);
@@ -196,8 +216,8 @@ const ManageTrips = () => {
     setEditForm({
       routeId: trip.routeId,
       busId: trip.busId,
-      driverId: trip.driverId || "not known ",
-      conductorId: trip.conductorId || "not known",
+      driverId: trip.driver || "not known ",
+      conductorId: trip.conductor || "not known",
       departureTime: trip.departureTime,
       operatingDays: [...trip.days],
       minimumRevenue: trip.minimumRevenue,
@@ -254,9 +274,10 @@ const ManageTrips = () => {
       departureTime: editForm.departureTime,
       minimumRevenue: editForm.minimumRevenue,
       days: editForm.operatingDays,
+      driverId: editForm.driverId,
+      conductorId: editForm.conductorId
     };
-    console.log(payload);
-
+   
     try {
       setIsSubmitting(true);
       const res = await axios.put(
@@ -626,7 +647,7 @@ const ManageTrips = () => {
                       <div>
                         <p className="text-xs text-slate-500">Driver</p>
                         <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.driverId)
+                          {employees.find((e) => e.id === trip.driver)
                             ?.name || "not known"}
                         </p>
                       </div>
@@ -637,8 +658,7 @@ const ManageTrips = () => {
                       <div>
                         <p className="text-xs text-slate-500">Conductor</p>
                         <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.conductorId)
-                            ?.name || "not known"}
+                          {employees.find((e) => e.id === trip.conductor)?.name || "not known"}
                         </p>
                       </div>
                     </div>
