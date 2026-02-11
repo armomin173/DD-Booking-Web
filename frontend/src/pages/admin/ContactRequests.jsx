@@ -1,20 +1,25 @@
 import { useState } from 'react';
-import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter, Loader2 } from 'lucide-react';
+import { Mail, MailOpen, ChevronDown, ChevronUp, Clock, User, Filter } from 'lucide-react';
 import { useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import AppDropdown from "../../components/AppDropdown";
-
+import { ContactRequestsDataSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
 
 const ContactRequests = () => {
   const [filter, setFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
   const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     const fetchContactRequests = async () => {
       try {
-        setLoading(true);
+        setIsLoading(true);
+
+        await waitForLoader();
+
         const res = await axios.get(
           `${import.meta.env.VITE_BASE_URI}/api/admin/util/contact-us`,
 
@@ -45,7 +50,7 @@ const ContactRequests = () => {
 
         toast.error(backendMessage);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
@@ -113,14 +118,7 @@ const ContactRequests = () => {
 
   const unreadCount = requests.filter(r => !r.isRead).length;
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground text-sm">Loading contacts...</p>
-      </div>
-    );
-  }
+
 
   return (
     <div>
@@ -167,6 +165,9 @@ const ContactRequests = () => {
       </div>
 
       {/* Request Cards */}
+      {isLoading ? (
+  <ContactRequestsDataSkeleton count={5} />
+) : (
       <div className="space-y-4">
         {filteredRequests.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
@@ -275,7 +276,7 @@ const ContactRequests = () => {
             </div>
           ))
         )}
-      </div>
+      </div>)}
     </div>
   );
 };

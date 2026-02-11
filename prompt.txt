@@ -2704,6 +2704,92 @@ Also mention:
 - How loading simulation works
 - How it can later connect to real API
 
+
+<---------------------- LOADER INTEGRATION – ADD SKELETONS TO CONTACT REQUESTS & REPORTS PAGES ------------------------------>
+
+Integrate the existing global skeleton loader system into the remaining admin pages that currently do not show loaders.
+
+Pages to update ONLY:
+- admin/contact-requests
+- admin/reports
+
+IMPORTANT:
+The skeleton components are already implemented in the project.
+Do NOT create new loaders.
+Do NOT duplicate logic.
+ONLY reuse existing skeleton components.
+
+--------------------
+LOADING RULE (FOLLOW EXISTING PATTERN)
+--------------------
+
+Loaders must be SECTION-LEVEL only.
+
+Keep ALWAYS visible:
+- Header
+- Sidebar
+- Filters
+- Page layout
+
+ONLY replace:
+- Lists
+- Tables
+- Cards
+- Charts
+- Data sections that load from API / simulated API
+
+Do NOT use:
+  if (loading) return <Skeleton /> at page root
+
+Instead:
+  render skeleton inside the data container only
+
+--------------------
+BEHAVIOR
+--------------------
+
+For each page:
+
+- Show skeleton while data is loading
+- Use the same timeout-based simulation used in other pages
+- After loading completes, show real content
+
+--------------------
+REUSE EXISTING COMPONENTS
+--------------------
+
+Use already available skeletons such as:
+- TableSkeleton
+- CardSkeleton
+- ListSkeleton
+
+Do NOT create new ones.
+
+--------------------
+FINAL RESULT MUST BE
+--------------------
+
+- Both pages show loaders during loading
+- Layout remains visible
+- Only data sections are skeletonized
+- Behavior matches other admin pages
+- No full-page blocking loaders
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files modified
+2. Where skeletons were inserted
+3. Which existing skeleton components were reused
+4. Confirmation that no new skeleton components were created
+
+
 <---------------------- GLOBAL DROPDOWN STANDARDIZATION – REPLACE ALL NATIVE SELECTS WITH CUSTOM DROPDOWN ------------------------------>
 
 Standardize dropdown UI across the entire project.

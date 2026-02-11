@@ -5,7 +5,6 @@ import {
   TrendingUp,
   XCircle,
   Printer,
-  Loader2,
 } from "lucide-react";
 import {
   Chart as ChartJS,
@@ -21,7 +20,8 @@ import {
 import { Bar, Line } from "react-chartjs-2";
 import axios from "axios";
 import AppDropdown from "../../components/AppDropdown";
-
+import { ReportsDataSkeleton } from "../../components/skeletons";
+import { waitForLoader } from "../../helpers/loaderDelay";
 
 // Register Chart.js components
 ChartJS.register(
@@ -42,7 +42,7 @@ const ReportsAnalytics = () => {
   const [bookingTrend, setbookingTrend] = useState([]);
   const [routeTrend, setrouteTrend] = useState({});
   const [busTrend, setbusTrend] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     loadreport();
@@ -50,6 +50,9 @@ const ReportsAnalytics = () => {
 
   const loadreport = async () => {
     try {
+      setIsLoading(true);
+
+      await waitForLoader();
       const response = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/dashboard/report`,
         {
@@ -66,7 +69,7 @@ const ReportsAnalytics = () => {
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false)
+      setIsLoading(false)
     }
   };
 
@@ -238,11 +241,11 @@ const ReportsAnalytics = () => {
 
   const getScopeLabel = () => {
     switch (scope) {
-      case "week":
+      case "Week":
         return "This Week";
-      case "month":
+      case "Month":
         return "This Month";
-      case "overall":
+      case "Overall":
         return "Overall";
       default:
         return "";
@@ -257,14 +260,7 @@ const ReportsAnalytics = () => {
     });
   };
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground text-sm">Loading Report...</p>
-      </div>
-    );
-  }
+
 
   return (
     <>
@@ -343,6 +339,10 @@ const ReportsAnalytics = () => {
           </div>
 
           {/* Report Cards */}
+          {isLoading ? (
+  <ReportsDataSkeleton />
+) : (
+  <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {reportCards.map((item, index) => (
               <div
@@ -502,6 +502,8 @@ const ReportsAnalytics = () => {
               </div>
             </div>
           </div>
+            </>
+)}
         </div>
       </div>
     </>
