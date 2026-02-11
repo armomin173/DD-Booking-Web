@@ -36,7 +36,7 @@ ChartJS.register(
 );
 
 const ReportsAnalytics = () => {
-  const [scope, setScope] = useState("week");
+  const [scope, setScope] = useState("Week");
   const [dashboard, setDashboard] = useState({});
   const [revenueTrend, setrevenueTrend] = useState([]);
   const [bookingTrend, setbookingTrend] = useState([]);
@@ -309,23 +309,14 @@ const ReportsAnalytics = () => {
           <div className="flex items-center gap-3">
             <AppDropdown
               options={[
-                { value: "week", label: "This Week" },
-                { value: "month", label: "This Month" },
-                { value: "year", label: "Overall" },
+                { value: "Week", label: "This Week" },
+                { value: "Month", label: "This Month" },
+                { value: "Year", label: "Overall" },
               ]}
               value={scope}
               onChange={(val) => setScope(val)}
               placeholder="Select scope"
             />
-
-            {/* <select
-              onChange={(e) => setScope(e.target.value)}
-              className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-            >
-              <option value="Week">This Week</option>
-              <option value="Month">This Month</option>
-              <option value="Year">Overall</option>
-            </select> */}
             <button
               onClick={handlePrint}
               className="flex items-center gap-2 px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-medium hover:bg-sky-700 transition-colors"
