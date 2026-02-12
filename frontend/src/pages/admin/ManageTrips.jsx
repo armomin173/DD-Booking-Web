@@ -555,7 +555,7 @@ const ManageTrips = () => {
                         type="time"
                         value={timeInput}
                         onChange={handleTimeChange}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm  focus:ring-2 focus:ring-sky-500 focus:outline-none"
                       />
                     </div>
                     <div>
@@ -621,7 +621,7 @@ const ManageTrips = () => {
                       value={editForm.minimumRevenue}
                       onChange={handleFormChange}
                       min="1"
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-s focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     />
                   </div>
 

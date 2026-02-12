@@ -506,7 +506,7 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${errors[`${seat}-name`]
                                 ? "border-destructive"
                                 : "border-border"
                               }`}
@@ -543,7 +543,7 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${errors[`${seat}-age`]
                                 ? "border-destructive"
                                 : "border-border"
                               }`}
