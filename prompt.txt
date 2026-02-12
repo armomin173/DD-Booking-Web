@@ -2892,3 +2892,95 @@ Include:
 Also mention:
 - How many native selects were replaced
 - Where AppDropdown is used now
+
+
+<---------------------- DROPDOWN ENHANCEMENT – ADD SEARCH SUPPORT FOR LARGE OPTION LISTS ------------------------------>
+
+Enhance the existing global AppDropdown component to support searchable dropdown behavior for large option lists.
+
+Current Situation:
+- Custom dropdown component is working and consistent
+- But large lists (employees, cities, drivers, etc.) are hard to use due to excessive scrolling
+
+GOAL:
+Add an optional SEARCH FEATURE inside the same dropdown component.
+
+IMPORTANT:
+Do NOT create a separate component.
+Extend the existing AppDropdown to support both modes.
+
+--------------------
+REQUIREMENTS
+--------------------
+
+Add a prop:
+- searchable (boolean)
+
+Behavior:
+
+When searchable = false (default):
+- Normal dropdown behavior
+
+When searchable = true:
+- Show a search input at the TOP of dropdown panel
+- Typing filters options in real-time
+- Only matching results displayed
+- Case-insensitive filtering
+
+--------------------
+UX REQUIREMENTS
+--------------------
+
+- Search box styled consistently with app inputs
+- Keyboard support (arrow keys + enter)
+- Smooth filtering
+- Show:
+  "No results found" when empty
+- No layout shift
+- Works inside modals and forms
+
+--------------------
+WHERE TO APPLY
+--------------------
+
+Enable searchable mode for:
+- Employee dropdowns
+- Driver/Conductor dropdowns
+- City selectors
+- Any large dataset
+
+Keep normal mode for:
+- Small enums (role, status, etc.)
+
+--------------------
+RESTRICTIONS
+--------------------
+
+- Do NOT use heavy libraries
+- Keep component lightweight
+- Do NOT duplicate dropdown logic
+- Only enhance existing component
+
+--------------------
+FINAL RESULT MUST BE
+--------------------
+
+- One unified dropdown component
+- Optional search capability
+- Large lists easy to use
+- Small lists remain simple
+- Consistent styling everywhere
+
+--------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files modified
+2. What was added
+3. Why
+4. Where searchable mode is now used
