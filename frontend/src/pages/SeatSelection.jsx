@@ -4,6 +4,8 @@ import { User, AlertCircle, Armchair, BedDouble, Loader2 } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import AppDropdown from "../components/AppDropdown";
+
 
 const SeatSelection = () => {
   const navigate = useNavigate();
@@ -67,7 +69,7 @@ const SeatSelection = () => {
       return updated.slice(0, selectedSeats.length);
     });
   }, [selectedSeats]);
- 
+
   const MAX_SEATS = 5;
   const handleSeatClick = (seatNo) => {
     if (seatData.includes(seatNo)) return;
@@ -76,11 +78,11 @@ const SeatSelection = () => {
       if (prev.includes(seatNo)) {
         return prev.filter((s) => s !== seatNo);
       }
-     
+
       if (prev.length >= MAX_SEATS) {
-      toast("You can select a maximum of 5 seats only");
-      return prev;
-    }
+        toast("You can select a maximum of 5 seats only");
+        return prev;
+      }
       return [...prev, seatNo];
     });
   };
@@ -118,9 +120,9 @@ const SeatSelection = () => {
       const age = Number(passenger?.age);
 
       if (
-        !Number.isInteger(age) || 
-        age < 1 || 
-        age > 120 
+        !Number.isInteger(age) ||
+        age < 1 ||
+        age > 120
       ) {
         newErrors[`${seat}-age`] = "Age must be a number between 1 and 120";
       }
@@ -231,7 +233,7 @@ const SeatSelection = () => {
     );
   };
 
- 
+
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
     const totalRows = Math.ceil(busData.totalseats / seatsPerRow);
@@ -504,11 +506,10 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-name`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-name`]
                                 ? "border-destructive"
                                 : "border-border"
-                            }`}
+                              }`}
                             placeholder="Full Name"
                           />
                           {errors[`${seat}-name`] && (
@@ -542,11 +543,10 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-age`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${errors[`${seat}-age`]
                                 ? "border-destructive"
                                 : "border-border"
-                            }`}
+                              }`}
                             placeholder="Age"
                           />
                           {errors[`${seat}-age`] && (
@@ -559,25 +559,21 @@ const SeatSelection = () => {
                           <label className="block text-sm text-muted-foreground mb-1">
                             Gender
                           </label>
-                          <select
+                          <AppDropdown
+                            options={[
+                              { value: "male", label: "Male" },
+                              { value: "female", label: "Female" },
+                              { value: "other", label: "Other" },
+                            ]}
                             value={passengers[index]?.gender || ""}
-                            onChange={(e) =>
-                              handlePassengerChange(
-                                index,
-                                "gender",
-                                e.target.value,
-                              )
+                            onChange={(val) =>
+                              handlePassengerChange(index, "gender", val)
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                              errors[`${seat}-gender`]
-                                ? "border-destructive"
-                                : "border-border"
-                            }`}
-                          >
-                            <option value="">Select</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                          </select>
+                            placeholder="Select"
+                            hasError={!!errors[`${seat}-gender`]}
+                            size="sm"
+                          />
+
                           {errors[`${seat}-gender`] && (
                             <p className="text-xs text-destructive mt-1">
                               {errors[`${seat}-gender`]}
