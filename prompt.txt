@@ -3168,3 +3168,197 @@ Include:
 4. Which old pages/routes were removed or replaced
 5. Where modal is implemented
 6. How loading behavior works now
+
+
+<---------------------- BUS MANAGEMENT – SINGLE PAGE MODAL CRUD + FIELD SIMPLIFICATION ------------------------------>
+
+Refactor Bus management to follow the same architecture used for Employees and Trips.
+
+IMPORTANT:
+- Convert to SINGLE PAGE management
+- Use modal for Add/Edit
+- Remove unnecessary old fields everywhere (form, card, skeleton, logic)
+- Keep current card design/style unchanged
+
+GOAL:
+Provide a clean, modern admin UX with simplified bus details and consistent CRUD behavior.
+
+--------------------------------------------------
+PAGE STRUCTURE
+--------------------------------------------------
+
+Create one page:
+ManageBuses
+
+This page must include:
+- Header: "Manage Buses"
+- "+ Add Bus" button
+- Filters / search row
+- Bus cards list
+- Modal for Add/Edit
+
+Remove dependency on separate AddBus/EditBus pages.
+
+--------------------------------------------------
+BUS CARD (IMPORTANT)
+--------------------------------------------------
+
+Reuse existing Bus card styling/layout.
+
+DO NOT redesign styles.
+
+BUT:
+Remove any display of deleted fields.
+
+Card must ONLY show data that still exists in schema.
+
+Do NOT render:
+- Operating Days
+- Routes
+- Departure times
+- Any removed attributes
+
+Card should only reflect current valid bus fields.
+
+--------------------------------------------------
+FIELD SIMPLIFICATION (GLOBAL – VERY IMPORTANT)
+--------------------------------------------------
+
+Update Bus fields across the ENTIRE project.
+
+REMOVE these fields completely:
+- Operating Days
+- OG Route
+- REV Route
+- OG Departure Time
+- REV Departure Time
+
+These must be removed from:
+- Form
+- Card
+- Skeleton
+- Filters
+- State
+- API payloads
+- Types/interfaces (if any)
+
+ONLY KEEP:
+
+- Bus Name
+- Bus Number
+- Total Seats
+- Bus Type
+- Base Price (per KM)
+- Amenities
+
+Do NOT render or store removed fields anywhere.
+
+--------------------------------------------------
+ADD / EDIT FORM
+--------------------------------------------------
+
+Create ONE reusable component:
+BusFormModal
+
+Handles:
+- Add mode (empty)
+- Edit mode (prefills)
+
+Modal must:
+- Be medium/large width
+- Scroll internally
+- Match existing input styles
+- Use AppDropdown for selects
+
+Do NOT duplicate forms.
+
+--------------------------------------------------
+FUNCTIONALITY
+--------------------------------------------------
+
+Add:
+- Open modal empty
+- Save → create → refresh list
+
+Edit:
+- Open modal prefilled
+- Save → update → refresh list
+
+Delete:
+- Confirm before delete
+- Remove bus → refresh list
+
+--------------------------------------------------
+FILTERS / SEARCH
+--------------------------------------------------
+
+Add:
+- Search by name/number
+- Bus type filter
+- Status filter (if exists)
+
+Use AppDropdown for filters.
+
+--------------------------------------------------
+LOADING BEHAVIOR (IMPORTANT)
+--------------------------------------------------
+
+Use existing skeleton system.
+
+Skeleton must match NEW simplified layout.
+
+REQUIREMENTS:
+- Remove placeholders for deleted fields
+- Skeleton shape must match updated card structure exactly
+- Do NOT show extra fake rows/fields that no longer exist
+
+Show skeleton ONLY for bus list section.
+Do NOT block entire page.
+
+Reuse existing skeleton components.
+Do NOT create new ones.
+
+--------------------------------------------------
+CODE QUALITY RULES
+--------------------------------------------------
+
+- Keep BusForm reusable
+- Remove old Add/Edit pages/routes if obsolete
+- Avoid duplicated logic
+- Separate:
+  - Page logic
+  - Card component
+  - Modal component
+- Keep structure clean and maintainable
+
+--------------------------------------------------
+FINAL RESULT MUST BE
+--------------------------------------------------
+
+- Single ManageBuses page
+- Modal-based Add/Edit
+- Simplified fields only
+- Card shows only valid attributes
+- Skeleton matches card layout
+- Delete supported
+- Filters/search working
+- Skeleton only on list
+- No separate Add/Edit pages
+
+--------------------------------------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------------------------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files created
+2. Files modified
+3. Fields removed everywhere
+4. What was refactored
+5. Which old pages/routes were removed
+6. Where modal is implemented
+7. How loading behavior works
+8. Confirmation that card + skeleton were updated to match new schema
