@@ -2984,3 +2984,187 @@ Include:
 2. What was added
 3. Why
 4. Where searchable mode is now used
+
+
+<---------------------- TRIP MANAGEMENT – SINGLE PAGE WITH ADD/EDIT MODAL CRUD ------------------------------>
+
+Refactor the current Trip management flow to match the same pattern used in Employee management.
+
+IMPORTANT:
+Do NOT use separate AddTrip or EditTrip pages anymore.
+
+Convert Trips into a SINGLE PAGE management system with modal-based Add/Edit.
+
+GOAL:
+Provide a modern admin UX where users can:
+- View all trips
+- Add trip (modal)
+- Edit trip (modal)
+- Delete trip
+- Filter/search trips
+
+All from ONE page.
+
+--------------------------------------------------
+PAGE STRUCTURE
+--------------------------------------------------
+
+Create one page:
+ManageTrips
+
+This page must include:
+
+- Header: "Manage Trips"
+- "+ Add Trip" button
+- Filters / search row
+- Trip list (existing card layout)
+- Modal for Add/Edit
+
+Remove routing dependency on separate AddTrip/EditTrip pages.
+
+--------------------------------------------------
+TRIP LIST (IMPORTANT – DO NOT REDESIGN)
+--------------------------------------------------
+
+Reuse the EXISTING Trip card UI EXACTLY AS IS.
+
+DO NOT redesign or restyle.
+
+Current card layout must remain unchanged:
+- Route (source → destination)
+- Bus name
+- Departure time
+- Arrival time
+- Operating days
+- Driver
+- Conductor
+- Minimum revenue
+- Edit button
+- Delete button
+
+Only change page structure, NOT card design.
+
+--------------------------------------------------
+ADD / EDIT FORM
+--------------------------------------------------
+
+Create ONE reusable component:
+TripFormModal
+
+This must handle BOTH:
+- Add mode (empty form)
+- Edit mode (prefills existing trip)
+
+Do NOT duplicate forms.
+
+The modal must:
+- Be large width
+- Scroll internally (not full page scroll)
+- Match existing input styles
+- Reuse existing dropdown components (AppDropdown)
+
+--------------------------------------------------
+FORM FIELDS
+--------------------------------------------------
+
+Reuse current Trip form fields (no changes needed):
+- Route
+- Bus
+- Date
+- Time
+- Driver
+- Conductor
+- Revenue / pricing
+- Operating days
+- Status
+- etc.
+
+Just move the form into a modal.
+
+--------------------------------------------------
+FUNCTIONALITY
+--------------------------------------------------
+
+Add:
+- Open modal empty
+- Save → create → refresh list
+
+Edit:
+- Open modal prefilled
+- Save → update → refresh list
+
+Delete:
+- Confirmation before delete
+- Remove trip → refresh list
+
+--------------------------------------------------
+FILTERS / SEARCH
+--------------------------------------------------
+
+Add filters/search above list:
+- Date
+- Route
+- Bus
+- Status
+- Text search
+
+Use existing AppDropdown where applicable.
+
+--------------------------------------------------
+LOADING BEHAVIOR
+--------------------------------------------------
+
+Use existing skeleton loader system.
+
+IMPORTANT:
+- Show skeleton ONLY for trip list section
+- Do NOT block entire page
+
+Behavior:
+- Show skeleton while loading (timeout/API)
+- Then show cards
+
+Reuse existing skeleton components.
+Do NOT create new loaders.
+
+--------------------------------------------------
+CODE QUALITY RULES
+--------------------------------------------------
+
+- Keep TripForm reusable
+- Avoid duplicated logic
+- Separate:
+  - Page logic
+  - Card component
+  - Modal component
+- Remove old AddTrip/EditTrip page logic if obsolete
+- Keep clean and maintainable structure
+
+--------------------------------------------------
+FINAL RESULT MUST BE
+--------------------------------------------------
+
+- Single ManageTrips page
+- Existing card layout unchanged
+- Add/Edit via modal only
+- Delete supported
+- Filters/search working
+- Skeleton only on list section
+- No separate Add/Edit pages
+- Clean reusable architecture
+
+--------------------------------------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------------------------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files created
+2. Files modified
+3. What was moved/refactored
+4. Which old pages/routes were removed or replaced
+5. Where modal is implemented
+6. How loading behavior works now
