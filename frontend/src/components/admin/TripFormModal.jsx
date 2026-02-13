@@ -70,7 +70,7 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
 
   const fetchFilters = async (routeId, departureTime, days) => {
     try {
-      const payload = { routeId, departureTime, days, tripId: trip?.tripId};
+      const payload = { routeId, departureTime, days, tripId: trip?.tripId };
 
       const [busRes, driverRes, conductorRes] = await Promise.all([
         axios.post(`${BASE}/api/trip/filterbus`, payload, { withCredentials: true }),
@@ -284,10 +284,11 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
                   label: r.route
                 }))}
                 value={formData.routeId}
-                onChange={(val) => setField('routeId', val)}
+                onChange={(val) => !isEditMode && setField('routeId', val)}
                 placeholder="Select a route"
                 hasError={!!errors.routeId}
-                searchable
+                searchable={!isEditMode}
+                disabled={isEditMode}
               />
               {errors.routeId && <p className="mt-1 text-xs text-rose-600">{errors.routeId}</p>}
             </div>
