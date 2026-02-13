@@ -5,9 +5,7 @@ const AdminSidebar = () => {
   const navItems = [
     { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
     { to: '/admin/bookings', icon: ClipboardList, label: 'View All Bookings' },
-    { to: '/admin/add-trip', icon: Plus, label: 'Add Trip' },
     { to: '/admin/manage-trips', icon: Navigation, label: 'Manage Trip' },
-    { to: '/admin/add-bus', icon: Plus, label: 'Add Bus' },
     { to: '/admin/manage-buses', icon: Bus, label: 'Manage Buses' },
     { to: '/admin/add-route', icon: Plus, label: 'Add Route' },
     { to: '/admin/manage-routes', icon: Route, label: 'Manage Routes' },

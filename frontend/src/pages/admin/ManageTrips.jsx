@@ -56,8 +56,6 @@ const ManageTrips = () => {
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [editingTrip, setEditingTrip] = useState(null);
-  const [timeInput, setTimeInput] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
   const [filterDay, setFilterDay] = useState("");
@@ -72,6 +70,8 @@ const ManageTrips = () => {
   const [searchText, setSearchText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTripData, setEditingTripData] = useState(null);
+  const [isEditMode, setisEditMode] = useState(false)
+  const [isaddMode, setisaddMode] = useState(false)
 
   const [editForm, setEditForm] = useState({
     minimumRevenue: 0,
@@ -293,99 +293,6 @@ const ManageTrips = () => {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [alltrips, filterDay, filterRoute, filterBus, searchText]);
 
-  const handleEdit = (trip) => {
-    setEditingTrip(trip.tripId);
-    setEditForm({
-      routeId: trip.routeId,
-      busId: trip.busId,
-      driverId: trip.driver || "not known ",
-      conductorId: trip.conductor || "not known",
-      departureTime: trip.departureTime,
-      operatingDays: [...trip.days],
-      minimumRevenue: trip.minimumRevenue,
-    });
-    setTimeInput(convertTo24Hour(trip.departureTime));
-  };
-
-  const handleCancel = () => {
-    setEditingTrip(null);
-    setEditForm({
-      minimumRevenue: 0,
-      busId: "",
-      departureTime: "",
-      operatingDays: [],
-      routeId: "",
-    });
-    setTimeInput("");
-  };
-
-  const handleFormChange = (e) => {
-    const { name, value } = e.target;
-    setEditForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleTimeChange = (e) => {
-    setTimeInput(e.target.value);
-    setEditForm((prev) => ({
-      ...prev,
-      departureTime: convertTo12Hour(e.target.value),
-    }));
-  };
-
-  const handleDayToggle = (dayIndex) => {
-    setEditForm((prev) => ({
-      ...prev,
-      operatingDays: prev.operatingDays.includes(dayIndex)
-        ? prev.operatingDays.filter((d) => d !== dayIndex)
-        : [...prev.operatingDays, dayIndex].sort((a, b) => a - b),
-    }));
-  };
-
-  const handleSave = async () => {
-    if (
-      editForm.operatingDays.length === 0 ||
-      !editForm.minimumRevenue ||
-      parseFloat(editForm.minimumRevenue) <= 0
-    )
-      return;
-
-    const payload = {
-      routeId: editForm.routeId,
-      tripId: editingTrip,
-      busId: editForm.busId,
-      departureTime: editForm.departureTime,
-      minimumRevenue: editForm.minimumRevenue,
-      days: editForm.operatingDays,
-      driverId: editForm.driverId,
-      conductorId: editForm.conductorId,
-    };
-
-    try {
-      setIsSubmitting(true);
-      const res = await axios.put(
-        `${import.meta.env.VITE_BASE_URI}/api/trip/update`,
-        payload,
-        { withCredentials: true },
-      );
-
-      if (res?.data?.success) {
-        setShowSuccess(true);
-        setEditingTrip(null);
-        setCount(count + 1);
-        setTimeout(() => setShowSuccess(false), 3000);
-      } else {
-        toast.error(res?.data?.message || "Failed to update trip");
-      }
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        "Something went wrong",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const openConfirmModal = (action, tripId) => {
     setConfirmAction(action);
@@ -417,14 +324,6 @@ const ManageTrips = () => {
     }
   };
 
-  const getAvailableDayNames = (busDays = []) => {
-    const availableDays = DAYS_OF_WEEK.filter((d) => busDays.includes(d.index));
-
-    return availableDays.length > 0
-      ? availableDays.map((d) => d.short).join(", ")
-      : "No days available";
-  };
-
   const getAvailableDayIndexes = (busDays = []) => {
     return DAYS_OF_WEEK.filter((d) => busDays.includes(d.index)).map(
       (d) => d.index,
@@ -440,7 +339,9 @@ const ManageTrips = () => {
             <RouteIcon className="w-7 h-7 text-sky-600" />
             Manage Trips
           </h1>
-          <p className="text-slate-600 mt-1">View and manage all scheduled trips.</p>
+          <p className="text-slate-600 mt-1">
+            View and manage all scheduled trips.
+          </p>
         </div>
 
         <button
@@ -455,11 +356,20 @@ const ManageTrips = () => {
         </button>
       </div>
 
-      {(showSuccess || showDeleteSuccess) && (
+      {(isEditMode || isaddMode) && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
-            Trip {showSuccess ? "updated" : "deleted"} successfully!
+            Trip {isEditMode ? "updated" : "add"} successfully!
+          </p>
+        </div>
+      )}
+
+       {(showDeleteSuccess) && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
+          <Check className="w-5 h-5 text-emerald-600" />
+          <p className="text-emerald-700 font-medium">
+            Trip deleted successfully!
           </p>
         </div>
       )}
@@ -469,7 +379,9 @@ const ManageTrips = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Search */}
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Search</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Search
+            </label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
@@ -541,113 +453,111 @@ const ManageTrips = () => {
               key={trip.tripId}
               className={`bg-white rounded-xl shadow-sm border overflow-hidden ${trip.inLoss ? "border-red-400" : "border-slate-100"}`}
             >
-              
-                <div className="p-6">
-                  <div className="flex items-start justify-between mb-3">
+              <div className="p-6">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-800">
+                      {trip.tripname}
+                    </h3>
+                    <p className="text-sm text-slate-500">{trip.busname}</p>
+                  </div>
+                  {trip.status === "cancelled" && (
+                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700">
+                      Cancelled
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-sky-600" />
                     <div>
-                      <h3 className="text-lg font-semibold text-slate-800">
-                        {trip.tripname}
-                      </h3>
-                      <p className="text-sm text-slate-500">{trip.busname}</p>
-                    </div>
-                    {trip.status === "cancelled" && (
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700">
-                        Cancelled
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-sky-600" />
-                      <div>
-                        <p className="text-xs text-slate-500">Departure</p>
-                        <p className="text-sm font-medium text-slate-700">
-                          {trip.departureTime}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-emerald-600" />
-                      <div>
-                        <p className="text-xs text-slate-500">Reaches At</p>
-                        <p className="text-sm font-medium text-slate-700">
-                          {trip.arrivalTime}
-                        </p>
-                      </div>
+                      <p className="text-xs text-slate-500">Departure</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {trip.departureTime}
+                      </p>
                     </div>
                   </div>
-
-                  <div className="mb-4">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-4 h-4 text-slate-400" />
-                      <p className="text-xs text-slate-500">Operating Days</p>
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <p className="text-xs text-slate-500">Reaches At</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {trip.arrivalTime}
+                      </p>
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {trip.days
-                        .sort((a, b) => a - b)
-                        .map((dayIndex) => (
-                          <span
-                            key={dayIndex}
-                            className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
-                          >
-                            {DAYS_OF_WEEK[dayIndex]?.short}
-                          </span>
-                        ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-blue-600" />
-                      <div>
-                        <p className="text-xs text-slate-500">Driver</p>
-                        <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.driver)?.name ||
-                            "not known"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-emerald-600" />
-                      <div>
-                        <p className="text-xs text-slate-500">Conductor</p>
-                        <p className="text-sm font-medium text-slate-700">
-                          {employees.find((e) => e.id === trip.conductor)
-                            ?.name || "not known"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <p className="text-xs text-slate-500">Minimum Revenue</p>
-                    <p className="text-sm font-semibold text-slate-700">
-                      ₹{trip.minimumRevenue.toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-  setEditingTripData(trip);
-  setIsModalOpen(true);
-}}
-                      disabled={trip.status === "cancelled"}
-                      className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Pencil className="w-4 h-4" /> Edit
-                    </button>
-                    <button
-                      onClick={() => openConfirmModal("delete", trip.tripId)}
-                      className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
-                    >
-                      <Ban className="w-4 h-4" /> Delete
-                    </button>
                   </div>
                 </div>
-              
+
+                <div className="mb-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Calendar className="w-4 h-4 text-slate-400" />
+                    <p className="text-xs text-slate-500">Operating Days</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {trip.days
+                      .sort((a, b) => a - b)
+                      .map((dayIndex) => (
+                        <span
+                          key={dayIndex}
+                          className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium"
+                        >
+                          {DAYS_OF_WEEK[dayIndex]?.short}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="flex items-center gap-2">
+                    <User className="w-4 h-4 text-blue-600" />
+                    <div>
+                      <p className="text-xs text-slate-500">Driver</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {employees.find((e) => e.id === trip.driver)?.name ||
+                          "not known"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <User className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <p className="text-xs text-slate-500">Conductor</p>
+                      <p className="text-sm font-medium text-slate-700">
+                        {employees.find((e) => e.id === trip.conductor)?.name ||
+                          "not known"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <p className="text-xs text-slate-500">Minimum Revenue</p>
+                  <p className="text-sm font-semibold text-slate-700">
+                    ₹{trip.minimumRevenue.toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setEditingTripData(trip);
+                      setIsModalOpen(true);
+                    }}
+                    disabled={trip.status === "cancelled"}
+                    className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Pencil className="w-4 h-4" /> Edit
+                  </button>
+                  <button
+                    onClick={() => openConfirmModal("delete", trip.tripId)}
+                    className="flex-1 py-2 border border-rose-200 text-rose-600 font-medium rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Ban className="w-4 h-4" /> Delete
+                  </button>
+                </div>
+              </div>
             </div>
           ))}
         </div>
@@ -691,21 +601,20 @@ const ManageTrips = () => {
       )}
 
       <TripFormModal
-  isOpen={isModalOpen}
-  onClose={() => {
-    setIsModalOpen(false);
-    setEditingTripData(null);
-  }}
-  trip={editingTripData}
-  onSave={() => {
-    setIsModalOpen(false);
-    setEditingTripData(null);
-    setCount((c) => c + 1); // refresh trips
-  }}
-/>
-
-
-
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingTripData(null);
+        }}
+        trip={editingTripData}
+        onSave={() => {
+          setIsModalOpen(false);
+          setEditingTripData(null);
+          setCount((c) => c + 1); // refresh trips
+        }}
+        isEdit={setisEditMode}
+        isAdd={setisaddMode}
+      />
     </div>
   );
 };

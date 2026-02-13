@@ -29,9 +29,11 @@ const ManageBuses = () => {
   const [isreload, setIsreload] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
+  const [showUpdateSuccess, setshowUpdateSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [busTypeFilter, setBusTypeFilter] = useState("");
+  const [busEdit, setbusEdit] = useState(false)
 
 
   useEffect(() => {
@@ -122,6 +124,10 @@ const ManageBuses = () => {
       setIsSubmitting(false);
       setIsModalOpen(false);
       setEditingBusData(null);
+      setTimeout(()=>{
+        setShowSuccess(false)
+        setshowDeleteSuccess(false)
+      },3000)
     }
   };
 
@@ -193,7 +199,7 @@ const ManageBuses = () => {
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
-            Bus update successfully!
+            {editingBusData ? "Bus update successfully!":"Bus add successfully!"}
           </p>
         </div>
       )}
@@ -402,6 +408,7 @@ const ManageBuses = () => {
         onClose={() => setIsModalOpen(false)}
         onSave={handleModalSave}
         bus={editingBusData}
+
       />
 
     </div>

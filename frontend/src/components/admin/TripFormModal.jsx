@@ -31,7 +31,7 @@ const DAYS_OF_WEEK = [
 ];
 
 
-const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
+const TripFormModal = ({ isOpen, onClose, onSave, trip ,isEdit,isAdd}) => {
   const isEditMode = Boolean(trip);
   const BASE = import.meta.env.VITE_BASE_URI;
 
@@ -115,8 +115,6 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
       formData.operatingDays.length === 0
     ) return;
 
-
-
     fetchFilters(formData.routeId, formData.departureTime, formData.operatingDays);
   }, [formData.routeId, formData.departureTime, formData.operatingDays]);
 
@@ -126,8 +124,8 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
     if (trip) {
       setFormData({
         routeId: String(trip.routeId),
-        driverId: String(trip.driverId),
-        conductorId: String(trip.conductorId),
+        driverId: String(trip.driver),
+        conductorId: String(trip.conductor),
         busId: String(trip.busId),
         departureTime: trip.departureTime,
         operatingDays: [...trip.days],
@@ -212,8 +210,10 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
           ...payload,
           tripId: trip.tripId,
         }, { withCredentials: true });
+        isEdit(true)
       } else {
         await axios.post(`${BASE}/api/trip/`, payload, { withCredentials: true });
+        isAdd(true)
       }
 
       onSave();   // refresh ManageTrips
@@ -221,6 +221,7 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
       toast.error(err.message);
     } finally {
       setIsSubmitting(false);
+      setTimeout(()=>{isEdit(false),isAdd(false)},3000)
     }
   };
 
