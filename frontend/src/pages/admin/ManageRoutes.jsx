@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Route, Pencil, Trash2, Check, X, MapPin, Loader2 } from "lucide-react";
-
+import { Route, Pencil, Trash2, Check, X, MapPin, Loader2, Plus } from "lucide-react";
+import RouteFormModal from '../../components/admin/RouteFormModal';
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
@@ -15,7 +15,8 @@ const ManageRoutes = () => {
   const [route, setroute] = useState({});
   const [isreload, setIsreload] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingRoute, setEditingRoute] = useState(null);
 
   useEffect(() => {
     getRoutes()
@@ -54,17 +55,28 @@ const ManageRoutes = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const handleEditClick = (route) => {
-    navigate(`/admin/add-route/`, {
-      state: { editMode: true, routeData: route },
-    });
-  };
+const handleEditClick = async (route) => {
+  try {
+    const res = await axios.get(
+      `${import.meta.env.VITE_BASE_URI}/api/admin/route/${route.id}`,
+      { withCredentials: true }
+    );
+
+    const fullRoute = res.data.route || res.data;
+
+    setEditingRoute(fullRoute);
+    setIsModalOpen(true);
+  } catch (err) {
+    toast.error("Failed to load route details");
+  }
+};
 
   const handleDeleteClick = (route) => {
     setRouteToDelete(route);
     setShowDeleteModal(true);
   };
 
+  
   const handleConfirmDelete = async () => {
     try {
       setIsDeleting(true);
@@ -87,24 +99,60 @@ const ManageRoutes = () => {
     }
   };
 
+  const handleModalSave = async (payload, id) => {
+  try {
+    if (id) {
+      await axios.put(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/update`,
+        { id, stops: payload.stops },
+        { withCredentials: true }
+      );
+      toast.success("Route updated");
+    } else {
+      await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
+        payload,
+        { withCredentials: true }
+      );
+      toast.success("Route created");
+    }
+
+    setIsModalOpen(false);
+    setEditingRoute(null);
+    setIsreload((p) => !p);
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to save route");
+  }
+};
+
   const handleCancelDelete = () => {
     setShowDeleteModal(false);
     setRouteToDelete(null);
   };
-
+  const handleAddClick = () => {
+    setEditingRoute(null);
+    setIsModalOpen(true);
+  };
 
   return (
     <div className="space-y-6">
       <Toaster />
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-          <Route className="w-7 h-7 text-sky-600" />
-          Manage Routes
-        </h1>
-        <p className="text-slate-600 mt-1">
-          View, edit, and manage all routes in the system.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <Route className="w-7 h-7 text-sky-600" />
+            Manage Routes
+          </h1>
+          <p className="text-slate-600 mt-1">View, edit, and manage all routes in the system.</p>
+        </div>
+        <button
+          onClick={handleAddClick}
+          className="flex items-center gap-2 px-5 py-2.5 bg-sky-600 text-white font-semibold rounded-lg hover:bg-sky-700 transition-colors"
+        >
+          <Plus className="w-5 h-5" />
+          Add Route
+        </button>
       </div>
 
       {/* Success Message */}
@@ -249,6 +297,15 @@ const ManageRoutes = () => {
           </div>
         </div>
       )}
+      <RouteFormModal
+  isOpen={isModalOpen}
+  onClose={() => {
+    setIsModalOpen(false);
+    setEditingRoute(null);
+  }}
+  onSave={handleModalSave}
+  route={editingRoute}
+/>
     </div>
   );
 };

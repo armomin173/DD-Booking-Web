@@ -252,37 +252,35 @@ const BusFormModal = ({ isOpen, onClose, onSave, bus = null }) => {
             </div>
 
             {/* Amenities */}
-            {/* Amenities */}
-<div>
-  <label className="block text-sm font-medium text-slate-700 mb-2">
-    Amenities
-  </label>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Amenities
+              </label>
 
-  <div className="flex flex-wrap gap-3">
-    {amenitiesList.map((amenity) => (
-      <label
-        key={amenity}
-        className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm ${
-          isEditMode
-            ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-            : formData.amenities.includes(amenity)
-            ? "bg-sky-50 border-sky-300 text-sky-700 cursor-pointer"
-            : "bg-white border-slate-300 text-slate-600 hover:border-slate-400 cursor-pointer"
-        }`}
-      >
-        <input
-          type="checkbox"
-          checked={formData.amenities.includes(amenity)}
-          onChange={() => handleAmenityToggle(amenity)}
-          disabled={isEditMode}
-          className="sr-only"
-        />
-        <span>{amenity}</span>
-        {formData.amenities.includes(amenity) && <Check className="w-4 h-4" />}
-      </label>
-    ))}
-  </div>
-</div>
+              <div className="flex flex-wrap gap-3">
+                {amenitiesList.map((amenity) => (
+                  <label
+                    key={amenity}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm ${isEditMode
+                        ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                        : formData.amenities.includes(amenity)
+                          ? "bg-sky-50 border-sky-300 text-sky-700 cursor-pointer"
+                          : "bg-white border-slate-300 text-slate-600 hover:border-slate-400 cursor-pointer"
+                      }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.amenities.includes(amenity)}
+                      onChange={() => handleAmenityToggle(amenity)}
+                      disabled={isEditMode}
+                      className="sr-only"
+                    />
+                    <span>{amenity}</span>
+                    {formData.amenities.includes(amenity) && <Check className="w-4 h-4" />}
+                  </label>
+                ))}
+              </div>
+            </div>
 
             {/* Footer */}
             <div className="flex gap-3 pt-2">

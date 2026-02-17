@@ -455,7 +455,7 @@ const BusList = () => {
                         onClick={() => handleSeatNavigation(bus.busId, bus)}
                         className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-2.5 bg-[#f59f0a] text-white rounded-lg font-semibold transition-colors shadow-sm"
                       >
-                        Select Seats
+                        Book Now
                       </button>
                     </div>
                   </div>

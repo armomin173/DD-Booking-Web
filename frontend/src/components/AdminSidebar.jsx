@@ -7,7 +7,6 @@ const AdminSidebar = () => {
     { to: '/admin/bookings', icon: ClipboardList, label: 'View All Bookings' },
     { to: '/admin/manage-trips', icon: Navigation, label: 'Manage Trip' },
     { to: '/admin/manage-buses', icon: Bus, label: 'Manage Buses' },
-    { to: '/admin/add-route', icon: Plus, label: 'Add Route' },
     { to: '/admin/manage-routes', icon: Route, label: 'Manage Routes' },
     { to: '/admin/manage-employees', icon: Users, label: 'Manage Employees' },
     { to: '/admin/contact-requests', icon: Mail, label: 'Contact Requests' },

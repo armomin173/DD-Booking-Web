@@ -224,7 +224,7 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold disabled:opacity-70"
+            className="w-full blue-button-properties text-white py-3 rounded-xl font-semibold disabled:opacity-70"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
@@ -233,7 +233,7 @@ const Register = () => {
         <div className="mt-6 text-center">
           <p className="text-gray-500">
             Already have an account?{" "}
-            <Link to="/login" className="font-medium text-blue-600">
+            <Link to="/login" className="text-[#1B4498] font-medium hover:text-[#3157A2]">
               Sign In
             </Link>
           </p>
