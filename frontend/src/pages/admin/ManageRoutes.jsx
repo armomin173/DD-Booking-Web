@@ -4,9 +4,8 @@ import { Route, Pencil, Trash2, Check, X, MapPin, Loader2, Plus } from "lucide-r
 import RouteFormModal from '../../components/admin/RouteFormModal';
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-
 import { RouteDataSkeleton } from "../../components/skeletons";
-
+import { useToast } from "../../components/toast/ToastContext";
 import { waitForLoader } from "../../helpers/loaderDelay";
 
 
@@ -17,6 +16,16 @@ const ManageRoutes = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRoute, setEditingRoute] = useState(null);
+
+  const { showToast } = useToast();
+
+const showSuccessMsg = (msg) => {
+  showToast({ type: "success", message: msg });
+};
+
+const showErrorMsg = (msg) => {
+  showToast({ type: "error", message: msg });
+};
 
   useEffect(() => {
     getRoutes()
@@ -53,7 +62,6 @@ const ManageRoutes = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
 
 const handleEditClick = async (route) => {
   try {
@@ -67,7 +75,7 @@ const handleEditClick = async (route) => {
     setEditingRoute(fullRoute);
     setIsModalOpen(true);
   } catch (err) {
-    toast.error("Failed to load route details");
+    showErrorMsg("Failed to load route details");
   }
 };
 
@@ -86,8 +94,11 @@ const handleEditClick = async (route) => {
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeToDelete.id}`,
         { withCredentials: true }
       );
-      if (res.data.success === true) { setShowSuccess(true); }
-      else { toast.error(res.data.message); }
+      if (res.data.success === true) {
+  showSuccessMsg("Route removed successfully!");
+} else {
+  showErrorMsg(res.data.message);
+}
     } catch (error) {
       console.error(error)
     } finally {
@@ -95,7 +106,6 @@ const handleEditClick = async (route) => {
       setIsDeleting(false);
       setShowDeleteModal(false);
       setRouteToDelete(null);
-      setTimeout(() => setShowSuccess(false), 3000);
     }
   };
 
@@ -107,21 +117,21 @@ const handleEditClick = async (route) => {
         { id, stops: payload.stops },
         { withCredentials: true }
       );
-      toast.success("Route updated");
+      showSuccessMsg("Route updated successfully!");
     } else {
       await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
         payload,
         { withCredentials: true }
       );
-      toast.success("Route created");
+      showSuccessMsg("Route created successfully!");
     }
 
     setIsModalOpen(false);
     setEditingRoute(null);
     setIsreload((p) => !p);
   } catch (err) {
-    toast.error(err.response?.data?.message || "Failed to save route");
+    showErrorMsg(err.response?.data?.message || "Failed to save route");
   }
 };
 
@@ -136,7 +146,7 @@ const handleEditClick = async (route) => {
 
   return (
     <div className="space-y-6">
-      <Toaster />
+      
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -155,15 +165,7 @@ const handleEditClick = async (route) => {
         </button>
       </div>
 
-      {/* Success Message */}
-      {showSuccess && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
-          <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">
-            Route removed successfully!
-          </p>
-        </div>
-      )}
+      
 
       {isLoading ? (
         <RouteDataSkeleton count={4} />

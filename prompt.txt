@@ -3362,3 +3362,352 @@ Include:
 6. Where modal is implemented
 7. How loading behavior works
 8. Confirmation that card + skeleton were updated to match new schema
+
+<---------------------- ROUTE MANAGEMENT – SINGLE PAGE MODAL CRUD REFACTOR ------------------------------>
+
+Refactor Route management to follow the same architecture already implemented for:
+- Employees
+- Trips
+- Buses
+
+IMPORTANT:
+This is ONLY a structural change.
+DO NOT change fields, validation, API payloads, or UI layout of route card.
+
+GOAL:
+Merge AddRoute and ManageRoute into a single page using modal-based CRUD while preserving all existing functionality and data structure.
+
+--------------------------------------------------
+PAGE STRUCTURE
+--------------------------------------------------
+
+Create one page:
+ManageRoutes
+
+This page must include:
+
+- Header: "Manage Routes"
+- "+ Add Route" button
+- Filters / search row (keep existing behavior)
+- Route list/cards
+- Modal for Add/Edit
+
+Remove dependency on separate AddRoute page.
+
+--------------------------------------------------
+ROUTE CARD (STRICT RULE)
+--------------------------------------------------
+
+Reuse existing Route card EXACTLY as is.
+
+DO NOT change:
+- Layout
+- Fields shown
+- Styling
+- Order of data
+- Labels
+- Formatting
+
+Only move where it is rendered from (page change only).
+
+--------------------------------------------------
+FORM BEHAVIOR
+--------------------------------------------------
+
+Create ONE reusable component:
+RouteFormModal
+
+It must handle:
+
+Add Mode:
+- Opens empty form
+- Submit → create route → refresh list
+
+Edit Mode:
+- Opens with prefilled data
+- Submit → update route → refresh list
+
+Modal requirements:
+- Medium/Large width
+- Scrollable internally if content overflows
+- Use existing input components
+- Keep same validations and API payload
+
+Do NOT duplicate forms.
+
+--------------------------------------------------
+FUNCTIONALITY
+--------------------------------------------------
+
+Add:
+Click "+ Add Route"
+→ open empty modal
+→ submit → create → refresh list
+
+Edit:
+Click "Edit"
+→ open prefilled modal
+→ submit → update → refresh list
+
+Delete:
+Keep existing delete behavior
+→ confirm before delete
+→ remove route → refresh list
+
+--------------------------------------------------
+FILTERS / SEARCH
+--------------------------------------------------
+
+Keep existing filters/search logic exactly same.
+Only move them inside ManageRoutes page.
+
+Do NOT rewrite logic unless necessary.
+
+--------------------------------------------------
+LOADING BEHAVIOR
+--------------------------------------------------
+
+Use existing skeleton loader system.
+
+IMPORTANT:
+- Skeleton ONLY loads route list section
+- Page header and filters must remain visible
+- Reuse existing skeleton components
+- Do NOT create new loaders
+
+--------------------------------------------------
+CODE QUALITY RULES
+--------------------------------------------------
+
+- Do not duplicate form logic
+- Remove obsolete AddRoute page if no longer used
+- Separate:
+    Page logic
+    Card component
+    Modal component
+- Keep API hooks/services unchanged
+- Keep code readable and maintainable
+
+--------------------------------------------------
+FINAL RESULT MUST BE
+--------------------------------------------------
+
+- Single ManageRoutes page
+- Modal-based Add/Edit
+- Existing card unchanged
+- Existing fields unchanged
+- Delete supported
+- Filters/search working
+- Skeleton only on list
+- No separate AddRoute page
+
+--------------------------------------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------------------------------------
+
+At the END of your response, add:
+
+"CHANGES MADE SUMMARY"
+
+Include:
+1. Files created
+2. Files modified
+3. What was refactored
+4. Which old pages/routes were removed
+5. Where modal is implemented
+6. Confirmation that NO fields/UI were altered
+7. How loading behavior works
+
+
+# TOAST NOTIFICATION SYSTEM – GLOBAL FLOATING FEEDBACK COMPONENT
+
+Create a reusable Toast Notification system to replace the existing top‑page feedback containers (success / error / warning messages).
+
+The goal is to provide modern UX feedback similar to professional admin dashboards while keeping it consistent with the project theme.
+
+--------------------------------------------------
+CORE REQUIREMENTS
+--------------------------------------------------
+
+Behavior
+- Appears at top‑right corner
+- Must stay visible even while page scrolls
+- Must be inside the app layout (below navbar) — NOT browser‑level overlay
+- Must automatically close
+- Latest toast appears on top
+- Older toasts push downward (stacking)
+- No sound
+- Only replace existing feedback/confirmation messages (do NOT add new usage areas)
+
+--------------------------------------------------
+POSITIONING RULE (IMPORTANT)
+--------------------------------------------------
+
+The toast must not overlap navbar.
+
+Implement positioning relative to layout:
+
+Layout container:
+position: relative;
+min-height: 100vh;
+
+Toast viewport:
+position: fixed;
+top: navbarHeight + 16px;
+right: 16px;
+z-index: below navbar but above page content
+
+--------------------------------------------------
+COMPONENT ARCHITECTURE
+--------------------------------------------------
+
+Create a global toast system using context/state manager.
+
+components/ui/toast/
+ ├─ ToastProvider
+ ├─ ToastViewport
+ ├─ ToastItem
+ ├─ useToast hook
+
+--------------------------------------------------
+TOAST TYPES
+--------------------------------------------------
+
+success  → green accent
+error    → red accent
+warning  → yellow/orange accent
+info     → primary theme accent
+
+Colors must follow theme variables (no hardcoded bright colors).
+
+--------------------------------------------------
+TOAST DESIGN
+--------------------------------------------------
+
+Each toast must contain:
+- Icon based on type
+- Title (optional)
+- Message (required)
+- Close button
+- Auto dismiss progress bar
+
+--------------------------------------------------
+AUTO DISMISS
+--------------------------------------------------
+
+Default duration: 4 seconds
+
+Behavior:
+- Progress bar shrinks smoothly
+- When finishes → toast disappears
+- Hover → pause timer + pause progress bar
+
+--------------------------------------------------
+STACKING RULES
+--------------------------------------------------
+
+- Max 5 toasts visible
+- New toast pushes old ones down
+- When limit reached → oldest removed first
+
+--------------------------------------------------
+API (HOOK USAGE)
+--------------------------------------------------
+
+const { showToast } = useToast();
+
+Examples:
+
+showToast({
+  type: "success",
+  message: "Employee added successfully"
+});
+
+showToast({
+  type: "error",
+  message: "Failed to update trip"
+});
+
+showToast({
+  type: "warning",
+  title: "Incomplete Data",
+  message: "Please fill all required fields"
+});
+
+--------------------------------------------------
+REPLACE EXISTING FEEDBACK
+--------------------------------------------------
+
+Replace current page‑top alert container usages:
+- Add/Edit success messages
+- Delete confirmation result
+- API failure
+- Form validation feedback currently shown in alerts
+
+Do NOT introduce new usage areas.
+
+--------------------------------------------------
+STYLING RULES
+--------------------------------------------------
+
+- Follow theme variables
+- Rounded modern card look
+- Soft shadow
+- Smooth enter/exit animation
+- Slide in from right
+- Slide out to right
+- No full page reflow
+
+--------------------------------------------------
+PERFORMANCE RULES
+--------------------------------------------------
+
+- No full page rerenders
+- Global state managed
+- Auto unmount after closing
+- Clean timers on unmount
+
+--------------------------------------------------
+FILE INTEGRATION
+--------------------------------------------------
+
+Wrap main layout:
+
+<ToastProvider>
+  <AppLayout />
+</ToastProvider>
+
+Render inside layout root:
+
+<ToastViewport />
+
+--------------------------------------------------
+FINAL RESULT MUST BE
+--------------------------------------------------
+
+- Floating top‑right toasts
+- Auto dismiss with progress bar
+- Hover pause
+- Stacking behavior
+- Theme matched colors
+- Replaces existing alert containers
+- Visible while scrolling
+- Below navbar only
+- Reusable hook API
+
+--------------------------------------------------
+MANDATORY CHANGE SUMMARY (REQUIRED)
+--------------------------------------------------
+
+At the END of response include:
+
+"CHANGES MADE SUMMARY"
+
+List:
+1. Files created
+2. Files modified
+3. Where old alerts were removed
+4. Where ToastProvider added
+5. Hook usage locations replaced
+6. How auto dismiss works
+7. Positioning logic explanation

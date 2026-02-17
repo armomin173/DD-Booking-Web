@@ -1,5 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import { ToastProvider } from './components/toast/ToastContext';
+import ToastViewport from './components/toast/ToastViewport';
+
 // Layouts
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
@@ -30,6 +33,7 @@ import ViewBookings from "./pages/admin/ViewBookings";
 import ContactRequests from "./pages/admin/ContactRequests";
 import ReportsAnalytics from './pages/admin/ReportsAnalytics';
 import ManageEmployee from './pages/admin/ManageEmployee';
+
 
 // Public Pages
 import ContactUs from "./pages/ContactUs";
@@ -138,6 +142,14 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => <AppRoutes />;
+// const App = () => <AppRoutes />;
+
+const App = () => (
+    <ToastProvider>
+      <AppRoutes />
+      <ToastViewport />
+    </ToastProvider>
+);
+
 
 export default App;

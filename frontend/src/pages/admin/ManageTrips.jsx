@@ -8,7 +8,6 @@ import {
   Clock,
   Calendar,
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 import { TripGridSkeleton } from "../../components/skeletons";
 import { waitForLoader } from "../../helpers/loaderDelay";
@@ -19,7 +18,7 @@ import { User } from "lucide-react";
 import AppDropdown from "../../components/AppDropdown";
 import { Plus, Search } from "lucide-react";
 import TripFormModal from "../../components/admin/TripFormModal";
-
+import { useToast } from "../../components/toast/ToastContext";
 
 const convertTo12Hour = (time24) => {
   if (!time24) return "";
@@ -56,8 +55,7 @@ const ManageTrips = () => {
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [editingTrip, setEditingTrip] = useState(null);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
+
   const [filterDay, setFilterDay] = useState("");
   const [filterRoute, setFilterRoute] = useState("");
   const [filterBus, setFilterBus] = useState("");
@@ -70,8 +68,17 @@ const ManageTrips = () => {
   const [searchText, setSearchText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTripData, setEditingTripData] = useState(null);
-  const [isEditMode, setisEditMode] = useState(false)
-  const [isaddMode, setisaddMode] = useState(false)
+
+
+  const { showToast } = useToast();
+
+  const showSuccessMsg = (msg) => {
+    showToast({ type: "success", message: msg });
+  };
+
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
 
   const [editForm, setEditForm] = useState({
     minimumRevenue: 0,
@@ -118,7 +125,7 @@ const ManageTrips = () => {
       )
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      toast.error(`${errorMessage}`);
+      showErrorMsg(errorMessage);
     }
   }
 
@@ -146,7 +153,7 @@ const ManageTrips = () => {
 
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      toast.error(`${errorMessage}`);
+      showErrorMsg(errorMessage);
     }
   }
   const getEmployees = async () => {
@@ -166,7 +173,7 @@ const ManageTrips = () => {
       );
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      toast.error(`${errorMessage}`);
+      showErrorMsg(errorMessage);
     }
   };
   // Fetch all trips on mount or count change
@@ -189,7 +196,7 @@ const ManageTrips = () => {
 
         setalltrips(restrip.data.trip);
       } catch (error) {
-        toast.error(`${error.message}`);
+        showErrorMsg(errorMessage);
       } finally {
         setIsLoading(false);
       }
@@ -225,7 +232,7 @@ const ManageTrips = () => {
       } catch (error) {
         setallBuses([]);
         const errorMessage = error.response?.data?.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(errorMessage);
       }
     };
     getfilterBus();
@@ -308,9 +315,9 @@ const ManageTrips = () => {
       );
       if (res.data.success) {
         setCount((prev) => prev + 1);
-        setshowDeleteSuccess(true);
+        showSuccessMsg("Trip deleted successfully!");
       } else {
-        toast.error(`${res.data.message}`);
+        showErrorMsg(res.data.message);
       }
     } catch (error) {
       toast.error(
@@ -320,7 +327,6 @@ const ManageTrips = () => {
       );
     } finally {
       setShowConfirmModal(false);
-      setTimeout(() => setshowDeleteSuccess(false), 3000);
     }
   };
 
@@ -332,7 +338,7 @@ const ManageTrips = () => {
 
   return (
     <div className="space-y-6">
-      <Toaster />
+
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
@@ -356,23 +362,7 @@ const ManageTrips = () => {
         </button>
       </div>
 
-      {(isEditMode || isaddMode) && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
-          <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">
-            Trip {isEditMode ? "updated" : "add"} successfully!
-          </p>
-        </div>
-      )}
 
-       {(showDeleteSuccess) && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
-          <Check className="w-5 h-5 text-emerald-600" />
-          <p className="text-emerald-700 font-medium">
-            Trip deleted successfully!
-          </p>
-        </div>
-      )}
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
@@ -607,13 +597,20 @@ const ManageTrips = () => {
           setEditingTripData(null);
         }}
         trip={editingTripData}
-        onSave={() => {
+        onSave={(mode, message) => {
           setIsModalOpen(false);
           setEditingTripData(null);
-          setCount((c) => c + 1); // refresh trips
+
+          if (mode === "error") {
+            showErrorMsg(message || "Failed to save trip");
+            return;
+          }
+
+          setCount((c) => c + 1);
+
+          if (mode === "edit") showSuccessMsg("Trip updated successfully!");
+          if (mode === "add") showSuccessMsg("Trip created successfully!");
         }}
-        isEdit={setisEditMode}
-        isAdd={setisaddMode}
       />
     </div>
   );

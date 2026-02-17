@@ -3,7 +3,6 @@ import { X, Save, Route as RouteIcon } from 'lucide-react';
 import AppDropdown from '../AppDropdown';
 import EmployeeSearchDropdown from './EmployeeSearchDropdown';
 import axios from 'axios';
-import toast from 'react-hot-toast';
 
 const convertTo12Hour = (time24) => {
   if (!time24) return '';
@@ -31,7 +30,7 @@ const DAYS_OF_WEEK = [
 ];
 
 
-const TripFormModal = ({ isOpen, onClose, onSave, trip ,isEdit,isAdd}) => {
+const TripFormModal = ({ isOpen, onClose, onSave, trip }) => {
   const isEditMode = Boolean(trip);
   const BASE = import.meta.env.VITE_BASE_URI;
 
@@ -61,7 +60,7 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip ,isEdit,isAdd}) => {
         const res = await axios.get(`${BASE}/api/admin/route/get`, { withCredentials: true });
         setRoutes(res.data.routeInfo);
       } catch (err) {
-        toast.error(err.message);
+
       }
     };
 
@@ -104,7 +103,7 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip ,isEdit,isAdd}) => {
         }))
       );
     } catch (err) {
-      toast.error(err.message);
+
     }
   };
 
@@ -210,18 +209,17 @@ const TripFormModal = ({ isOpen, onClose, onSave, trip ,isEdit,isAdd}) => {
           ...payload,
           tripId: trip.tripId,
         }, { withCredentials: true });
-        isEdit(true)
+
+        onSave("edit");
       } else {
         await axios.post(`${BASE}/api/trip/`, payload, { withCredentials: true });
-        isAdd(true)
-      }
 
-      onSave();   // refresh ManageTrips
+        onSave("add");
+      }
     } catch (err) {
-      toast.error(err.message);
+      onSave("error", err?.response?.data?.message || err.message);
     } finally {
       setIsSubmitting(false);
-      setTimeout(()=>{isEdit(false),isAdd(false)},3000)
     }
   };
 
