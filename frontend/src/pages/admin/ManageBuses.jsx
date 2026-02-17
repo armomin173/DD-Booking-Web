@@ -11,12 +11,11 @@ import {
   Trash2,
   Loader2,
 } from "lucide-react";
-import { toast, Toaster } from "react-hot-toast";
 import { BusDataSkeleton } from '../../components/skeletons';
 import { waitForLoader } from "../../helpers/loaderDelay";
 import AppDropdown from "../../components/AppDropdown";
 import BusFormModal from "../../components/admin/BusFormModal";
-
+import { useToast } from "../../components/toast/ToastContext";
 
 const ManageBuses = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,6 +33,15 @@ const ManageBuses = () => {
   const [searchText, setSearchText] = useState("");
   const [busTypeFilter, setBusTypeFilter] = useState("");
   const [busEdit, setbusEdit] = useState(false)
+    const { showToast } = useToast();
+
+    const showSuccessMsg = (msg) => {
+      showToast({ type: "success", message: msg });
+    };
+
+    const showErrorMsg = (msg) => {
+      showToast({ type: "error", message: msg });
+    };
 
 
   useEffect(() => {
@@ -57,7 +65,8 @@ const ManageBuses = () => {
       );
       setBuses(response.data.busInfo);
     } catch (error) {
-      console.error(error);
+      const errorMessage = error.response.data.message || error.message;
+      showErrorMsg(errorMessage)
     } finally {
       setIsLoading(false);        //stop loader 
     }
@@ -112,14 +121,15 @@ const ManageBuses = () => {
         );
       }
 
-      if (res.data.success) {
-        setShowSuccess(true);
+      if (res.data.success === true) {
+        showSuccessMsg(`${res?.data?.message}`)
         setIsreload(!isreload);
       } else {
-        toast.error(res.data.message);
+        showErrorMsg(`${res?.data?.message}`)
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Operation failed");
+      const errorMessage = err?.response?.data?.message || err.message
+      showErrorMsg(`${errorMessage}`)
     } finally {
       setIsSubmitting(false);
       setIsModalOpen(false);
@@ -148,12 +158,13 @@ const ManageBuses = () => {
       );
       if (res.data.success === true) {
         setShowDeleteModal(false);
-        setshowDeleteSuccess(true)
+        showSuccessMsg(" Bus delete successfully!")
       } else {
-        toast(`${res.data.message}`)
+        showErrorMsg(res.data.message)
       }
     } catch (err) {
-      console.error("Delete failed:", err);
+      const errorMessage = err.response.data.message || err.message
+      showErrorMsg(`${errorMessage}`)
     } finally {
       setIsDeleting(false);
       setRouteToDelete(null)
@@ -194,7 +205,6 @@ const ManageBuses = () => {
 
   return (
     <div className="space-y-6">
-      <Toaster />
       {showSuccess && (
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />

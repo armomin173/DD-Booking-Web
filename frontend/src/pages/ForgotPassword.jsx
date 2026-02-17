@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
+import { useToast } from "../components/toast/ToastContext";
+
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -12,6 +13,16 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const role = sessionStorage.getItem("role");
+
+    const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+  
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,22 +40,21 @@ const ForgotPassword = () => {
     setError("");
 
     try {
-      const res = await axios.post(
+      const res = await axios.put(
         `${import.meta.env.VITE_BASE_URI}/api/forgetPassword`,
         { email, password },
         { withCredentials: true },
       );
 
       if (res.data.success) {
-        toast.success(res.data.message || "Password updated successfully");
+        showSuccessMsg("Password updated successfully")
         setSubmitted(true);
       } else {
-        toast.error(res.data.message || "Something went wrong");
+       showErrorMsg("Something went wrong");
       }
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || "Server error, try again later",
-      );
+      const errorMessage = err.response?.data?.message || "Server error, try again later"
+      showErrorMsg(`${errorMessage}`)
     } finally {
       setLoading(false);
     }
@@ -75,7 +85,6 @@ const ForgotPassword = () => {
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <Toaster />
       <div className="bg-white rounded-2xl shadow-auth p-8 border border-blue-100">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-slate-800 mb-2">

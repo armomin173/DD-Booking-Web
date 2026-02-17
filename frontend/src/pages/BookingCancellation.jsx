@@ -3,13 +3,22 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import { useToast } from "../components/toast/ToastContext";
 
 const BookingCancellation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [booking, setBooking] = useState({});
   const [passengers, setPassengers] = useState([]);
+   const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      };
 
   useEffect(() => {
     fetchTIcket();
@@ -37,7 +46,7 @@ const BookingCancellation = () => {
   const handleConfirmCancellation = async () => {
     const bookingId = location.state?.booking;
     if (!bookingId) {
-      toast.error("Invalid booking. Please try again.");
+      showErrorMsg("Invalid booking. Please try again.")
       return;
     }
     setIsProcessing(true);
@@ -49,19 +58,17 @@ const BookingCancellation = () => {
       );
 
       if (response.data.success === true) {
-        toast.success("Booking cancelled successfully");
-
+        showSuccessMsg("Booking cancelled successfully")
         navigate("/booking-confirmation", {
           state: { booking: bookingId },
           replace: true,
         });
       } else {
-        toast.error(response.data?.message || "Cancellation failed");
+        showErrorMsg(response.data?.message || "Cancellation failed")
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Server error. Try again later.",
-      );
+      const errorMessage = error.response?.data?.message || "Server error. Try again later."
+      showErrorMsg(`${errorMessage}`)
     } finally {
       setIsProcessing(false);
       setShowModal(false);
@@ -77,7 +84,6 @@ const BookingCancellation = () => {
 
   return (
     <div className="min-h-screen bg-muted/30 py-8 px-4">
-      <Toaster />
       <div className="max-w-2xl mx-auto">
         {/* Warning Header */}
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-6">

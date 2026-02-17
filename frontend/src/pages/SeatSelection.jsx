@@ -3,9 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { User, AlertCircle, Armchair, BedDouble, Loader2 } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
 import AppDropdown from "../components/AppDropdown";
-
+import { useToast } from "../components/toast/ToastContext";
 
 const SeatSelection = () => {
   const navigate = useNavigate();
@@ -15,6 +14,18 @@ const SeatSelection = () => {
   const date = location.state.date;
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
+    const { showToast } = useToast();
+
+  const showSuccessMsg = (msg) => {
+      showToast({ type: "success", message: msg });
+    };
+
+    const showErrorMsg = (msg) => {
+      showToast({ type: "error", message: msg });
+    };
+      const showWarningMsg = (msg) => {
+      showToast({ type: "warning", message: msg });
+    };
 
   useEffect(() => {
     const fetchSeats = async () => {
@@ -80,7 +91,7 @@ const SeatSelection = () => {
       }
 
       if (prev.length >= MAX_SEATS) {
-        toast("You can select a maximum of 5 seats only");
+        showWarningMsg("You can select a maximum of 5 seats only")
         return prev;
       }
       return [...prev, seatNo];
@@ -175,14 +186,14 @@ const SeatSelection = () => {
         setSelectedSeats([]);
         navigate("/payment", { state: { bookingData } });
       } else {
-        toast.error(res?.data?.message || "Registration failed");
+        showErrorMsg(res?.data?.message || "Registration failed")
       }
     } catch (error) {
       const message =
         error?.response?.data?.message ||
         error?.message ||
         "Server error. Please try again.";
-      toast.error(message);
+      showErrorMsg(`${message}`)
     }
   };
   const getSeatStatus = (seatNo) => {
@@ -392,7 +403,6 @@ const SeatSelection = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Toaster />
       <h1 className="text-2xl font-bold text-foreground mb-2">Select Seats</h1>
       <p className="text-muted-foreground mb-6">
         {busData.operator} • {busData.from} → {busData.to} • {date}

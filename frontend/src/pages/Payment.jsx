@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import toast, { Toaster } from "react-hot-toast";
+import { useToast } from "../components/toast/ToastContext";
 import {
   ArrowLeft,
   Bus,
@@ -23,6 +23,15 @@ import axios from "axios";
 const Payment = () => {
   const navigate = useNavigate();
   const location = useLocation();
+   const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+  
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      };
 
   useBeforeUnload(true);
 
@@ -102,12 +111,12 @@ const Payment = () => {
             `${import.meta.env.VITE_BASE_URI}/api/ticket/delete/${bookingData.ticket._id}`,
             { withCredentials: true },
           );
-
-          toast.error("Payment time expired. Ticket cancelled.");
+          showSuccessMsg("Payment time expired. Ticket cancelled.")
 
           navigate("/", { replace: true });
         } catch (error) {
-          console.error("Auto delete failed", error);
+          const errorMessage = error.response.data.message || "Auto delete failed"
+          showErrorMsg(`${errorMessage}`)
         }
       },
       2 * 60 * 1000,
@@ -136,7 +145,8 @@ const Payment = () => {
         setPaymentResult("failure");
       }
     } catch (error) {
-      toast.error("Payment failed", error.message);
+      const errorMessage = error.response.data.message || "Payment failed"
+      showErrorMsg(`${errorMessage}`)
       setPaymentResult("failure");
     } finally {
       setIsProcessing(false);
@@ -170,7 +180,6 @@ const Payment = () => {
   return (
     <div className="min-h-screen bg-muted/30">
       {/* Header */}
-      <Toaster />
       <div className="bg-card border-b border-border">
         <div className="container mx-auto px-4 py-4">
           <button

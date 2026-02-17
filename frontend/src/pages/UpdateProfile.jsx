@@ -3,12 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { User, Mail, Phone, Save, X, KeyRound } from "lucide-react";
 import { AuthAdminContext } from "../context/AuthAdminContext";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import { useToast } from "../components/toast/ToastContext";
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
   const storedAdmin = sessionStorage.getItem("admin");
   const storedUser = sessionStorage.getItem("user");
+   const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+  
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      };
 
   const profileData = storedAdmin
     ? { role: "admin", data: JSON.parse(storedAdmin) }
@@ -93,17 +102,18 @@ const UpdateProfile = () => {
           JSON.stringify(updatedProfile)
         );
         setIsSaving(false);
-        setShowSuccess(true);
+        showSuccessMsg("Profile Update Successfully")
         if (profileData.role == "admin") {
           navigate("/profile");
         } else {
           navigate("/profile");
         }
       } else {
-        toast.error(`${res.data.message}`);
+        showErrorMsg(`${res.data.message}`)
       }
     } catch (error) {
-      toast.error(`${error.message}`);
+      const errorMessage = error.response.data.message || "Shomething went Wrong"
+      showErrorMsg(`${errorMessage}`);
     }
   };
 
@@ -113,7 +123,6 @@ const UpdateProfile = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Toaster />
       <div className="w-full max-w-md">
         {/* Success Message */}
         {showSuccess && (

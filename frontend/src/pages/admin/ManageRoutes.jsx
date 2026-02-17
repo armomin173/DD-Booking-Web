@@ -3,14 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Route, Pencil, Trash2, Check, X, MapPin, Loader2, Plus } from "lucide-react";
 import RouteFormModal from '../../components/admin/RouteFormModal';
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
 import { RouteDataSkeleton } from "../../components/skeletons";
 import { useToast } from "../../components/toast/ToastContext";
 import { waitForLoader } from "../../helpers/loaderDelay";
 
 
 const ManageRoutes = () => {
-  const navigate = useNavigate();
   const [route, setroute] = useState({});
   const [isreload, setIsreload] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
