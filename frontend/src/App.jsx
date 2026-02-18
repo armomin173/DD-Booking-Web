@@ -1,5 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import { ToastProvider } from './components/toast/ToastContext';
+import ToastViewport from './components/toast/ToastViewport';
+
 // Layouts
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
@@ -23,16 +26,14 @@ import UpdateProfile from "./pages/UpdateProfile";
 import AdminRegister from "./pages/admin/Register";
 import AdminDashboard from "./pages/admin/Dashboard";
 
-import AddTrip from "./pages/admin/AddTrip";
 import ManageTrips from "./pages/admin/ManageTrips";
-import AddBus from "./pages/admin/AddBus";
 import ManageBuses from "./pages/admin/ManageBuses"
-import AddRoute from "./pages/admin/AddRoute";
 import ManageRoutes from "./pages/admin/ManageRoutes";
 import ViewBookings from "./pages/admin/ViewBookings";
 import ContactRequests from "./pages/admin/ContactRequests";
 import ReportsAnalytics from './pages/admin/ReportsAnalytics';
 import ManageEmployee from './pages/admin/ManageEmployee';
+
 
 // Public Pages
 import ContactUs from "./pages/ContactUs";
@@ -110,12 +111,9 @@ const AppRoutes = () => {
             </AdminRoute>
           }
         >
-          <Route path="/admin/add-bus" element={<AddBus />} />
-          <Route path="/admin/add-trip" element={<AddTrip />} />
           <Route path="/admin/manage-trips" element={<ManageTrips />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/manage-buses" element={<ManageBuses />} />
-          <Route path="/admin/add-route" element={<AddRoute />} />
           <Route path="/admin/manage-routes" element={<ManageRoutes />} />
           <Route path="/admin/bookings" element={<ViewBookings />} />
           <Route path="/admin/manage-employees" element={<ManageEmployee />} />
@@ -144,6 +142,14 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => <AppRoutes />;
+// const App = () => <AppRoutes />;
+
+const App = () => (
+    <ToastProvider>
+      <AppRoutes />
+      <ToastViewport />
+    </ToastProvider>
+);
+
 
 export default App;

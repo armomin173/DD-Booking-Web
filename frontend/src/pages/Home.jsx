@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
-  MapPin,
-  Calendar,
   ArrowRight,
   Bus,
   Shield,
@@ -11,9 +9,9 @@ import {
   Headphones,
 } from "lucide-react";
 import axios from "axios";
-import CityAutocomplete from '../components/CityAutocomplete';
+import CityAutocomplete from "../components/CityAutocomplete";
 
-import StyledDatePicker from '../components/StyledDatePicker';
+import StyledDatePicker from "../components/StyledDatePicker";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -25,15 +23,6 @@ const Home = () => {
   const [errors, setErrors] = useState({});
   const [isSearching, setIsSearching] = useState(false);
   const [popularCities, setpopularCities] = useState([]);
-  const [minDate, setminDate] = useState("");
-   
-  useEffect(() => {
-    const today = new Date();
-
-    const formatDate = (date) => date.toISOString().split("T")[0];
-
-    setminDate(formatDate(today));
-  }, []);
 
   useEffect(() => {
     fetchTIcket();
@@ -43,9 +32,9 @@ const Home = () => {
     try {
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/stops`,
-        { withCredentials: true }
-      );      
-      if(response.data.success === true){
+        { withCredentials: true },
+      );
+      if (response.data.success === true) {
         setpopularCities(response.data.allstops);
       }
     } catch (error) {
@@ -172,31 +161,14 @@ const Home = () => {
                     >
                       Travel Date
                     </label>
-                    {/* <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                      <input
-                        type="date"
-                        id="travelDate"
-                        name="travelDate"
-                        value={formData.travelDate}
-                        onChange={handleInputChange}
-                        min={minDate}
-                        placeholder="Select a date"
-                        className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.travelDate
-                            ? "border-red-500"
-                            : "border-gray-200"
-                        } bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
-                      />
-                    </div> */}
                     <StyledDatePicker
-                        id="modify-date"
-                        name="travelDate"
-                        value={formData.travelDate}
-                        onChange={handleInputChange}
-                        placeholder="Select date"
-                        hasError={!!errors.travelDate}
-                      />
+                      id="modify-date"
+                      name="travelDate"
+                      value={formData.travelDate}
+                      onChange={handleInputChange}
+                      placeholder="Select date"
+                      hasError={!!errors.travelDate}
+                    />
                     {errors.travelDate && (
                       <p className="text-sm text-red-500">
                         {errors.travelDate}

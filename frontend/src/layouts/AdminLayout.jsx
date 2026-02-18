@@ -2,8 +2,8 @@ import { Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import AdminSidebar from '../components/AdminSidebar';
-import MobileSidebar from '../components/MobileSidebar';
+import AdminSidebar from '../components/admin/AdminSidebar';
+import MobileSidebar from '../components/admin/MobileSidebar';
 
 const AdminLayout = () => {
 

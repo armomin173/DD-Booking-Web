@@ -84,16 +84,6 @@ const ViewBookings = () => {
     setExpandedBooking(expandedBooking === id ? null : id);
   };
 
-  // if (allBookings.length === 0) {
-  //   return (
-  //     <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
-  //       <Loader2 className="h-8 w-8 animate-spin text-primary" />
-  //       <p className="text-muted-foreground text-sm">Loading Buses...</p>
-  //     </div>
-  //   );
-  // }
-
-
   return (
     <div className="space-y-6">
       {/* Page Header */}

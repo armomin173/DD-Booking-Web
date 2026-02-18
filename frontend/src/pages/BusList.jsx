@@ -1,4 +1,4 @@
-import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   Bus,
   Clock,
@@ -14,11 +14,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useToast } from "../components/toast/ToastContext";
 import axios from "axios";
-import toast from "react-hot-toast";
 import CityAutocomplete from "../components/CityAutocomplete";
-import StyledDatePicker from '../components/StyledDatePicker';
-import { BusResultsSkeleton } from '../components/skeletons';
+import StyledDatePicker from "../components/StyledDatePicker";
+import { BusResultsSkeleton } from "../components/skeletons";
 import { waitForLoader } from "../helpers/loaderDelay";
 
 const BusList = () => {
@@ -31,6 +31,12 @@ const BusList = () => {
       .sort((a, b) => a - b)
       .map((d) => DAYS_SHORT[d])
       .join(", ");
+  };
+
+  const { showToast } = useToast();
+
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
   };
 
   const capitalizeFirstLetter = (string) => {
@@ -84,27 +90,23 @@ const BusList = () => {
 
   const getBus = async () => {
     try {
-      setIsLoading(true);          // starting loader
+      setIsLoading(true); // starting loader
 
-      // fake delay for testing the implementattion 
+      // fake delay for testing the implementattion
       await waitForLoader();
-
 
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/user/search`,
-        { from: source, to: destination, traveldate: date }
+        { from: source, to: destination, traveldate: date },
       );
       setbus(res.data.buses);
-
     } catch (err) {
-      console.error(err);
-      setbus([])
-      toast.error(err.response?.data?.message || "Failed to fetch bus data");
+      setbus([]);
+      showErrorMsg(err.response?.data?.message || "Failed to fetch bus data");
     } finally {
-      setIsLoading(false);         //stopping loader 
+      setIsLoading(false); //stopping loader
     }
   };
-
 
   const handleSeatNavigation = (busId, bus) => {
     if (role == "user") {
@@ -139,7 +141,7 @@ const BusList = () => {
       modifyForm.source.trim() &&
       modifyForm.destination.trim() &&
       modifyForm.source.trim().toLowerCase() ===
-      modifyForm.destination.trim().toLowerCase()
+        modifyForm.destination.trim().toLowerCase()
     ) {
       newErrors.destination = "Destination must be different from source";
     }
@@ -183,7 +185,6 @@ const BusList = () => {
     setModifyErrors({});
     setShowModifySearch(true);
   };
-  const today = new Date().toISOString().split("T")[0];
 
   if (!source || !destination || !date) {
     return (
@@ -208,18 +209,16 @@ const BusList = () => {
   }
 
   const getAmenityIcon = (amenity) => {
-  const iconMap = {
-    wifi: <Wifi className="h-4 w-4" />,
-    ac: <Wind className="h-4 w-4" />,
-    charging: <Zap className="h-4 w-4" />,
-   
+    const iconMap = {
+      wifi: <Wifi className="h-4 w-4" />,
+      ac: <Wind className="h-4 w-4" />,
+      charging: <Zap className="h-4 w-4" />,
+    };
+
+    // Convert to lowercase to match keys and return icon or a default
+    return iconMap[amenity.toLowerCase()] || <Zap className="h-4 w-4" />;
   };
 
-  // Convert to lowercase to match keys and return icon or a default
-  return iconMap[amenity.toLowerCase()] || <Zap className="h-4 w-4" />;
-};
-
-  
   return (
     <div className="bg-secondary/30 min-h-screen bg-[#f7f8f9]">
       {/* Search Summary */}
@@ -247,13 +246,13 @@ const BusList = () => {
         </div>
       </div>
 
-
       {/* Modify Search Form */}
       <div
-        className={`transition-all duration-300 ease-in-out ${showModifySearch
-          ? "max-h-[500px] opacity-100 pointer-events-auto"
-          : "max-h-0 opacity-0 pointer-events-none"
-          }`}
+        className={`transition-all duration-300 ease-in-out ${
+          showModifySearch
+            ? "max-h-[500px] opacity-100 pointer-events-auto"
+            : "max-h-0 opacity-0 pointer-events-none"
+        }`}
       >
         <div className="container mx-auto px-4 py-6">
           <div className="max-w-4xl mx-auto">
@@ -385,138 +384,119 @@ const BusList = () => {
         {/* Bus Cards */}
         {isLoading ? (
           <BusResultsSkeleton count={5} />
-        ) : (<div className="space-y-4">
-          {bus.map((bus) => {
-            return (
-              <div
-                key={bus.busId}
-                className="bg-card rounded-xl shadow-card overflow-hidden bg-[#ffffff]"
-              >
-                <div className="p-5">
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    {/* Operator Info */}
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between lg:justify-start gap-4">
-                        <div>
-                          <h3 className="font-semibold text-lg text-foreground">
-                            {bus.busname}
-                          </h3>
-                          <p className="text-sm text-muted-foreground">
-                            {capitalizeFirstLetter(bus.type)}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1 bg-[#dcfce7] text-green-700 px-2 py-1 rounded-md text-sm font-medium">
-                          <Star className="h-4 w-4 fill-current" />4
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Time Info */}
-                    <div className="flex items-center gap-6 lg:gap-8">
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-foreground">
-                          {bus.fromtime}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {capitalizeFirstLetter(source)}
-                        </p>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className="flex items-center gap-1 text-muted-foreground text-xs">
-                          <Clock className="h-3 w-3" />
-                          {bus.totaltime.hour}h {bus.totaltime.minute}m
-                        </div>
-                        <div className="w-20 mt-1.5 h-px bg-border relative bg-black">
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-primary rounded-full bg-blue-600" />
-                        </div>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-foreground">
-                          {bus.totime}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {capitalizeFirstLetter(destination)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Price & Book */}
-                    <div className="flex items-center justify-between lg:flex-col lg:items-end gap-2">
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-foreground">
-                          ₹{bus.price}
-                        </p>
-                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <Users className="h-4 w-4" />
-                          {bus.availableseat} seats left
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleSeatNavigation(bus.busId, bus)}
-                        className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-2.5 bg-[#f59f0a] text-white rounded-lg font-semibold transition-colors shadow-sm"
-                      >
-                        Select Seats
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">
-                          Operating Days:
-                        </span>
-                        <span className="text-xs font-medium text-foreground">
-                          {formatOperatingDays(bus.days)}
-                        </span>
-                      </div>
-                      {bus.amenties && bus.amenties.length > 0 && (
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs text-muted-foreground">
-                            Amenities:
-                          </span>
-                          <div className="flex items-center gap-3">
-                            {bus.amenties.map((amenity) => (
-                              <div
-                                key={amenity}
-                                className="flex items-center gap-1 text-muted-foreground text-xs capitalize"
-                              >
-                                {getAmenityIcon(amenity)}
-                                {amenity}
-                              </div>
-                            ))}
+        ) : (
+          <div className="space-y-4">
+            {bus.map((bus) => {
+              return (
+                <div
+                  key={bus.busId}
+                  className="bg-card rounded-xl shadow-card overflow-hidden bg-[#ffffff]"
+                >
+                  <div className="p-5">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                      {/* Operator Info */}
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between lg:justify-start gap-4">
+                          <div>
+                            <h3 className="font-semibold text-lg text-foreground">
+                              {bus.busname}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {capitalizeFirstLetter(bus.type)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1 bg-[#dcfce7] text-green-700 px-2 py-1 rounded-md text-sm font-medium">
+                            <Star className="h-4 w-4 fill-current" />4
                           </div>
                         </div>
-                      )}
+                      </div>
+
+                      {/* Time Info */}
+                      <div className="flex items-center gap-6 lg:gap-8">
+                        <div className="text-center">
+                          <p className="text-lg font-bold text-foreground">
+                            {bus.fromtime}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {capitalizeFirstLetter(source)}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <div className="flex items-center gap-1 text-muted-foreground text-xs">
+                            <Clock className="h-3 w-3" />
+                            {bus.totaltime.hour}h {bus.totaltime.minute}m
+                          </div>
+                          <div className="w-20 mt-1.5 h-px bg-border relative bg-black">
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-primary rounded-full bg-blue-600" />
+                          </div>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-lg font-bold text-foreground">
+                            {bus.totime}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {capitalizeFirstLetter(destination)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Price & Book */}
+                      <div className="flex items-center justify-between lg:flex-col lg:items-end gap-2">
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-foreground">
+                            ₹{bus.price}
+                          </p>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Users className="h-4 w-4" />
+                            {bus.availableseat} seats left
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleSeatNavigation(bus.busId, bus)}
+                          className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-2.5 bg-[#f59f0a] text-white rounded-lg font-semibold transition-colors shadow-sm"
+                        >
+                          Book Now
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-border">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">
+                            Operating Days:
+                          </span>
+                          <span className="text-xs font-medium text-foreground">
+                            {formatOperatingDays(bus.days)}
+                          </span>
+                        </div>
+                        {bus.amenties && bus.amenties.length > 0 && (
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-muted-foreground">
+                              Amenities:
+                            </span>
+                            <div className="flex items-center gap-3">
+                              {bus.amenties.map((amenity) => (
+                                <div
+                                  key={amenity}
+                                  className="flex items-center gap-1 text-muted-foreground text-xs capitalize"
+                                >
+                                  {getAmenityIcon(amenity)}
+                                  {amenity}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  {/* <div className="mt-4 pt-4 border-t border-border">
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs text-muted-foreground">
-                      Amenities:
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1 text-muted-foreground text-xs capitalize">
-                        {getAmenityIcon("wifi")}
-                        {"wifi"}
-                      </div>
-                      <div className="flex items-center gap-1 text-muted-foreground text-xs capitalize">
-                        {getAmenityIcon("ac")}
-                        {"ac"}
-                      </div>
-                      <div className="flex items-center gap-1 text-muted-foreground text-xs capitalize">
-                        {getAmenityIcon("charging")}
-                        {"charging"}
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
                 </div>
-              </div>
-            );
-          })}
-        </div>)}
+              );
+            })}
+          </div>
+        )}
       </div>
       {!isLoading && bus.length === 0 && (
         <div className="text-center py-12  rounded-xl border border-slate-100">
