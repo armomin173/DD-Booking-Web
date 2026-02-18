@@ -15,7 +15,6 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  X,
 } from "lucide-react";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import axios from "axios";
@@ -154,15 +153,6 @@ const Payment = () => {
   };
 
   const handleSuccessRedirect = () => {
-    const confirmationData = {
-      pnr: `PNR${updatedTicket.pnr}`,
-      status: "Booked",
-      bookingDate: updatedTicket.ticketdate,
-      bus: bookingData.bus,
-      passengers: updatedTicket.passengers,
-      totalAmount: updatedTicket.totalamount,
-      paymentStatus: "Paid",
-    };
     navigate("/booking-confirmation", {
       state: { booking: bookingData.ticket._id },
     });

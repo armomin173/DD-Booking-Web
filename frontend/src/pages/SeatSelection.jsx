@@ -14,18 +14,14 @@ const SeatSelection = () => {
   const date = location.state.date;
   const [seatData, setSeatData] = useState([]);
   const [loadingSeats, setLoadingSeats] = useState(true);
-    const { showToast } = useToast();
+  const { showToast } = useToast();
 
-  const showSuccessMsg = (msg) => {
-      showToast({ type: "success", message: msg });
-    };
-
-    const showErrorMsg = (msg) => {
-      showToast({ type: "error", message: msg });
-    };
-      const showWarningMsg = (msg) => {
-      showToast({ type: "warning", message: msg });
-    };
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
+  const showWarningMsg = (msg) => {
+    showToast({ type: "warning", message: msg });
+  };
 
   useEffect(() => {
     const fetchSeats = async () => {
@@ -91,7 +87,7 @@ const SeatSelection = () => {
       }
 
       if (prev.length >= MAX_SEATS) {
-        showWarningMsg("You can select a maximum of 5 seats only")
+        showWarningMsg("You can select a maximum of 5 seats only");
         return prev;
       }
       return [...prev, seatNo];
@@ -111,7 +107,6 @@ const SeatSelection = () => {
     });
   };
 
-
   const validatePassengers = () => {
     const newErrors = {};
 
@@ -130,11 +125,7 @@ const SeatSelection = () => {
 
       const age = Number(passenger?.age);
 
-      if (
-        !Number.isInteger(age) ||
-        age < 1 ||
-        age > 120
-      ) {
+      if (!Number.isInteger(age) || age < 1 || age > 120) {
         newErrors[`${seat}-age`] = "Age must be a number between 1 and 120";
       }
 
@@ -186,14 +177,14 @@ const SeatSelection = () => {
         setSelectedSeats([]);
         navigate("/payment", { state: { bookingData } });
       } else {
-        showErrorMsg(res?.data?.message || "Registration failed")
+        showErrorMsg(res?.data?.message || "Registration failed");
       }
     } catch (error) {
       const message =
         error?.response?.data?.message ||
         error?.message ||
         "Server error. Please try again.";
-      showErrorMsg(`${message}`)
+      showErrorMsg(`${message}`);
     }
   };
   const getSeatStatus = (seatNo) => {
@@ -243,7 +234,6 @@ const SeatSelection = () => {
       </button>
     );
   };
-
 
   const renderSeatingLayout = () => {
     const seatsPerRow = 5;
@@ -516,10 +506,11 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${errors[`${seat}-name`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+                              errors[`${seat}-name`]
                                 ? "border-destructive"
                                 : "border-border"
-                              }`}
+                            }`}
                             placeholder="Full Name"
                           />
                           {errors[`${seat}-name`] && (
@@ -553,10 +544,11 @@ const SeatSelection = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${errors[`${seat}-age`]
+                            className={`w-full px-3 py-2 rounded-lg border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+                              errors[`${seat}-age`]
                                 ? "border-destructive"
                                 : "border-border"
-                              }`}
+                            }`}
                             placeholder="Age"
                           />
                           {errors[`${seat}-age`] && (

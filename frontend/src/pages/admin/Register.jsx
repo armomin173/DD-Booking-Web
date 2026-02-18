@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock, Eye, EyeOff, Phone } from "lucide-react";
 import axios from "axios";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/toast/ToastContext";
 
 import { AuthAdminContext } from "../../context/AuthAdminContext";
 
@@ -16,6 +16,16 @@ const Register = () => {
     password: "",
     confirmPassword: "",
   });
+
+  const { showToast } = useToast();
+
+  const showSuccessMsg = (msg) => {
+    showToast({ type: "success", message: msg });
+  };
+
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
 
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
@@ -67,22 +77,21 @@ const Register = () => {
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URI}/api/admin/register`,
         formData,
-        { withCredentials: true }
+        { withCredentials: true },
       );
-      
-      if(res.data.success === true) {
-        toast.success("Registration successful 🎉");
+
+      if (res.data.success === true) {
+        showSuccessMsg("Registration successful 🎉");
         navigate("/login");
       } else {
-        toast.error(res?.data?.message || "Registration failed");
+        showErrorMsg(res?.data?.message || "Registration failed");
       }
     } catch (err) {
       const message =
         err?.response?.data?.message ||
         err?.message ||
         "Server error. Please try again.";
-
-      toast.error(message);
+      showErrorMsg(message);
     } finally {
       setLoading(false);
     }
@@ -114,7 +123,9 @@ const Register = () => {
                 } bg-gray-50 focus:ring-2 focus:ring-blue-500`}
               />
             </div>
-            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name}</p>
+            )}
           </div>
 
           {/* EMAIL */}
@@ -161,7 +172,7 @@ const Register = () => {
             )}
           </div>
 
-            {/* PASSWORD */}
+          {/* PASSWORD */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-800">
               Password

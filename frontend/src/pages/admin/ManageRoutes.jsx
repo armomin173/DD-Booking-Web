@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Route, Pencil, Trash2, Check, X, MapPin, Loader2, Plus } from "lucide-react";
-import RouteFormModal from '../../components/admin/RouteFormModal';
+import { Route, Pencil, Trash2, X, MapPin, Plus } from "lucide-react";
+import RouteFormModal from "../../components/admin/RouteFormModal";
 import axios from "axios";
 import { RouteDataSkeleton } from "../../components/skeletons";
 import { useToast } from "../../components/toast/ToastContext";
 import { waitForLoader } from "../../helpers/loaderDelay";
-
 
 const ManageRoutes = () => {
   const [route, setroute] = useState({});
@@ -17,28 +15,27 @@ const ManageRoutes = () => {
 
   const { showToast } = useToast();
 
-const showSuccessMsg = (msg) => {
-  showToast({ type: "success", message: msg });
-};
+  const showSuccessMsg = (msg) => {
+    showToast({ type: "success", message: msg });
+  };
 
-const showErrorMsg = (msg) => {
-  showToast({ type: "error", message: msg });
-};
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
 
   useEffect(() => {
-    getRoutes()
+    getRoutes();
   }, [isreload]);
 
   const capitalizeFirstLetter = (string) => {
     return string.charAt(0).toUpperCase() + string.slice(1);
-  }
+  };
 
   const getRoutes = async () => {
     try {
+      setIsLoading(true); //start loader
 
-      setIsLoading(true);          //start loader
-
-      await waitForLoader();      // fake artificial delay
+      await waitForLoader(); // fake artificial delay
 
       await axios
         .get(`${import.meta.env.VITE_BASE_URI}/api/admin/route/get`, {
@@ -52,37 +49,37 @@ const showErrorMsg = (msg) => {
     } catch (error) {
       console.error(error);
     } finally {
-      setIsLoading(false);        // 🔹 stop loader always
+      setIsLoading(false); // 🔹 stop loader always
     }
-  }
+  };
 
   const routes = route?.routeInfo?.filter((res) => !res.ogroute) || [];
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-const handleEditClick = async (route) => {
-  try {
-    const res = await axios.get(
-      `${import.meta.env.VITE_BASE_URI}/api/admin/route/${route.id}`,
-      { withCredentials: true }
-    );
+  const handleEditClick = async (route) => {
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_BASE_URI}/api/admin/route/${route.id}`,
+        { withCredentials: true },
+      );
 
-    const fullRoute = res.data.route || res.data;
+      const fullRoute = res.data.route || res.data;
 
-    setEditingRoute(fullRoute);
-    setIsModalOpen(true);
-  } catch (err) {
-    showErrorMsg("Failed to load route details");
-  }
-};
+      setEditingRoute(fullRoute);
+      setIsModalOpen(true);
+    } catch (err) {
+      const errorMessage = err.response.data.message || err.message || "Failed to load route details"
+      showErrorMsg(errorMessage);
+    }
+  };
 
   const handleDeleteClick = (route) => {
     setRouteToDelete(route);
     setShowDeleteModal(true);
   };
 
-  
   const handleConfirmDelete = async () => {
     try {
       setIsDeleting(true);
@@ -90,17 +87,17 @@ const handleEditClick = async (route) => {
 
       const res = await axios.delete(
         `${import.meta.env.VITE_BASE_URI}/api/admin/route/${routeToDelete.id}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       if (res.data.success === true) {
-  showSuccessMsg("Route removed successfully!");
-} else {
-  showErrorMsg(res.data.message);
-}
+        showSuccessMsg("Route removed successfully!");
+      } else {
+        showErrorMsg(res.data.message);
+      }
     } catch (error) {
-      console.error(error)
+      console.error(error);
     } finally {
-      setIsreload(!isreload)
+      setIsreload(!isreload);
       setIsDeleting(false);
       setShowDeleteModal(false);
       setRouteToDelete(null);
@@ -108,30 +105,30 @@ const handleEditClick = async (route) => {
   };
 
   const handleModalSave = async (payload, id) => {
-  try {
-    if (id) {
-      await axios.put(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/route/update`,
-        { id, stops: payload.stops },
-        { withCredentials: true }
-      );
-      showSuccessMsg("Route updated successfully!");
-    } else {
-      await axios.post(
-        `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
-        payload,
-        { withCredentials: true }
-      );
-      showSuccessMsg("Route created successfully!");
-    }
+    try {
+      if (id) {
+        await axios.put(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/route/update`,
+          { id, stops: payload.stops },
+          { withCredentials: true },
+        );
+        showSuccessMsg("Route updated successfully!");
+      } else {
+        await axios.post(
+          `${import.meta.env.VITE_BASE_URI}/api/admin/route`,
+          payload,
+          { withCredentials: true },
+        );
+        showSuccessMsg("Route created successfully!");
+      }
 
-    setIsModalOpen(false);
-    setEditingRoute(null);
-    setIsreload((p) => !p);
-  } catch (err) {
-    showErrorMsg(err.response?.data?.message || "Failed to save route");
-  }
-};
+      setIsModalOpen(false);
+      setEditingRoute(null);
+      setIsreload((p) => !p);
+    } catch (err) {
+      showErrorMsg(err.response?.data?.message || "Failed to save route");
+    }
+  };
 
   const handleCancelDelete = () => {
     setShowDeleteModal(false);
@@ -144,7 +141,6 @@ const handleEditClick = async (route) => {
 
   return (
     <div className="space-y-6">
-      
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -152,7 +148,9 @@ const handleEditClick = async (route) => {
             <Route className="w-7 h-7 text-sky-600" />
             Manage Routes
           </h1>
-          <p className="text-slate-600 mt-1">View, edit, and manage all routes in the system.</p>
+          <p className="text-slate-600 mt-1">
+            View, edit, and manage all routes in the system.
+          </p>
         </div>
         <button
           onClick={handleAddClick}
@@ -162,8 +160,6 @@ const handleEditClick = async (route) => {
           Add Route
         </button>
       </div>
-
-      
 
       {isLoading ? (
         <RouteDataSkeleton count={4} />
@@ -243,8 +239,8 @@ const handleEditClick = async (route) => {
               <p className="text-slate-500">No routes found.</p>
             </div>
           )}
-
-        </>)}
+        </>
+      )}
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -298,14 +294,14 @@ const handleEditClick = async (route) => {
         </div>
       )}
       <RouteFormModal
-  isOpen={isModalOpen}
-  onClose={() => {
-    setIsModalOpen(false);
-    setEditingRoute(null);
-  }}
-  onSave={handleModalSave}
-  route={editingRoute}
-/>
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingRoute(null);
+        }}
+        onSave={handleModalSave}
+        route={editingRoute}
+      />
     </div>
   );
 };

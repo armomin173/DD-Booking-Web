@@ -1,43 +1,14 @@
 import { useEffect, useState } from "react";
-import {
-  Route as RouteIcon,
-  Pencil,
-  X,
-  Check,
-  Ban,
-  Clock,
-  Calendar,
-} from "lucide-react";
+import { Route as RouteIcon, Pencil, Ban, Clock, Calendar } from "lucide-react";
 import axios from "axios";
 import { TripGridSkeleton } from "../../components/skeletons";
 import { waitForLoader } from "../../helpers/loaderDelay";
 import { useMemo } from "react";
-import EmployeeSearchDropdown from "../../components/admin/EmployeeSearchDropdown";
-import { employeeData, getDrivers, getConductors } from "../../data/employees";
 import { User } from "lucide-react";
 import AppDropdown from "../../components/AppDropdown";
 import { Plus, Search } from "lucide-react";
 import TripFormModal from "../../components/admin/TripFormModal";
 import { useToast } from "../../components/toast/ToastContext";
-
-const convertTo12Hour = (time24) => {
-  if (!time24) return "";
-  const [hours, minutes] = time24.split(":").map(Number);
-  const period = hours >= 12 ? "PM" : "AM";
-  let hours12 = hours % 12 || 12;
-  return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
-};
-
-const convertTo24Hour = (time12) => {
-  if (!time12) return "";
-  const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return time12;
-  let [, hours, minutes, period] = match;
-  hours = parseInt(hours, 10);
-  if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
-  if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
-  return `${hours.toString().padStart(2, "0")}:${minutes}`;
-};
 
 const DAYS_OF_WEEK = [
   { index: 0, short: "Sun" },
@@ -60,15 +31,12 @@ const ManageTrips = () => {
   const [filterRoute, setFilterRoute] = useState("");
   const [filterBus, setFilterBus] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTripId, setConfirmTripId] = useState(null);
-  const [availableDays, setAvailableDays] = useState([]);
   const [allBusesforFilter, setallBusesforFilter] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [searchText, setSearchText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTripData, setEditingTripData] = useState(null);
-
 
   const { showToast } = useToast();
 
@@ -89,11 +57,8 @@ const ManageTrips = () => {
     operatingDays: [],
     routeId: "",
   });
-  const [driver, setDrivers] = useState([])
-  const [conductor, setConductors] = useState([])
 
   useEffect(() => {
-
     // setEmployees(employeeData); // replace later with API
     getEmployees();
   }, []);
@@ -110,24 +75,16 @@ const ManageTrips = () => {
       routeId: editForm.routeId,
     };
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`, payload,
+      await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,
+        payload,
         { withCredentials: true },
       );
-      console.log(response);
-      setConductors(response.data.employees.map((emp) => ({
-        id: emp.empId,
-        name: emp.empname,
-        phone: emp.phone,
-        city: emp.empcity,
-        role: emp.emprole,
-      }))
-      )
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
       showErrorMsg(errorMessage);
     }
-  }
+  };
 
   const getfilterDrivers = async () => {
     const payload = {
@@ -138,24 +95,16 @@ const ManageTrips = () => {
       routeId: editForm.routeId,
     };
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`, payload,
+      await axios.post(
+        `${import.meta.env.VITE_BASE_URI}/api/trip/filteremp`,
+        payload,
         { withCredentials: true },
       );
-      console.log(response);
-      setDrivers(response.data.employees.map((emp) => ({
-        id: emp.empId,
-        name: emp.empname,
-        phone: emp.phone,
-        city: emp.empcity,
-        role: emp.emprole,
-      })))
-
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
       showErrorMsg(errorMessage);
     }
-  }
+  };
   const getEmployees = async () => {
     try {
       const response = await axios.get(
@@ -196,6 +145,7 @@ const ManageTrips = () => {
 
         setalltrips(restrip.data.trip);
       } catch (error) {
+        const errorMessage = error.response.data.message || error.message;
         showErrorMsg(errorMessage);
       } finally {
         setIsLoading(false);
@@ -236,8 +186,8 @@ const ManageTrips = () => {
       }
     };
     getfilterBus();
-    getfilterConductors()
-    getfilterDrivers()
+    getfilterConductors();
+    getfilterDrivers();
   }, [editForm.departureTime, editForm.operatingDays]);
 
   const buses = allbuses?.map((bus) => ({
@@ -267,9 +217,6 @@ const ManageTrips = () => {
     const intersectedDays = editForm.operatingDays.filter((day) =>
       availableDayIndexes.includes(day),
     );
-    console.log(intersectedDays);
-
-    setAvailableDays(availableDayIndexes);
 
     setEditForm((prev) => ({
       ...prev,
@@ -300,9 +247,7 @@ const ManageTrips = () => {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [alltrips, filterDay, filterRoute, filterBus, searchText]);
 
-
   const openConfirmModal = (action, tripId) => {
-    setConfirmAction(action);
     setConfirmTripId(tripId);
     setShowConfirmModal(true);
   };
@@ -320,10 +265,10 @@ const ManageTrips = () => {
         showErrorMsg(res.data.message);
       }
     } catch (error) {
-      toast.error(
+      showErrorMsg(
         error?.response?.data?.message ||
-        error?.message ||
-        "Something went wrong",
+          error?.message ||
+          "Something went wrong",
       );
     } finally {
       setShowConfirmModal(false);
@@ -338,7 +283,6 @@ const ManageTrips = () => {
 
   return (
     <div className="space-y-6">
-
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
@@ -361,8 +305,6 @@ const ManageTrips = () => {
           Add Trip
         </button>
       </div>
-
-
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4">

@@ -9,9 +9,8 @@ import {
   Wind,
   BatteryCharging,
   Trash2,
-  Loader2,
 } from "lucide-react";
-import { BusDataSkeleton } from '../../components/skeletons';
+import { BusDataSkeleton } from "../../components/skeletons";
 import { waitForLoader } from "../../helpers/loaderDelay";
 import AppDropdown from "../../components/AppDropdown";
 import BusFormModal from "../../components/admin/BusFormModal";
@@ -24,55 +23,47 @@ const ManageBuses = () => {
   const [routeToDelete, setRouteToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isreload, setIsreload] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
-  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false)
-  const [showUpdateSuccess, setshowUpdateSuccess] = useState(false)
+  const [isreload, setIsreload] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showDeleteSuccess, setshowDeleteSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [busTypeFilter, setBusTypeFilter] = useState("");
-  const [busEdit, setbusEdit] = useState(false)
-    const { showToast } = useToast();
+  const { showToast } = useToast();
 
-    const showSuccessMsg = (msg) => {
-      showToast({ type: "success", message: msg });
-    };
+  const showSuccessMsg = (msg) => {
+    showToast({ type: "success", message: msg });
+  };
 
-    const showErrorMsg = (msg) => {
-      showToast({ type: "error", message: msg });
-    };
-
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
 
   useEffect(() => {
     loadbuses();
   }, [isreload]);
   const capitalizeFirstLetter = (string) => {
-
     return string.charAt(0).toUpperCase() + string.slice(1);
-  }
+  };
   const loadbuses = async () => {
     try {
+      setIsLoading(true); //start loader
 
-      setIsLoading(true);          //start loader
-
-      await waitForLoader();      // fake artificial delay
-
+      await waitForLoader(); // fake artificial delay
 
       const response = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/get`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setBuses(response.data.busInfo);
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      showErrorMsg(errorMessage)
+      showErrorMsg(errorMessage);
     } finally {
-      setIsLoading(false);        //stop loader 
+      setIsLoading(false); //stop loader
     }
   };
 
-  const amenitiesList = ["WiFi", "AC", "Charging"];
   const getAmenityIcon = (amenity) => {
     switch (amenity) {
       case "WiFi":
@@ -88,8 +79,6 @@ const ManageBuses = () => {
 
   const handleModalSave = async (formData) => {
     try {
-      setIsSubmitting(true);
-
       const payload = {
         name: formData.busName,
         busnumber: formData.busNumber,
@@ -106,7 +95,7 @@ const ManageBuses = () => {
         res = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/admin/bus`,
           payload,
-          { withCredentials: true }
+          { withCredentials: true },
         );
       }
       // UPDATE
@@ -117,27 +106,26 @@ const ManageBuses = () => {
             id: editingBusData.id,
             ...payload,
           },
-          { withCredentials: true }
+          { withCredentials: true },
         );
       }
 
       if (res.data.success === true) {
-        showSuccessMsg(`${res?.data?.message}`)
+        showSuccessMsg(`${res?.data?.message}`);
         setIsreload(!isreload);
       } else {
-        showErrorMsg(`${res?.data?.message}`)
+        showErrorMsg(`${res?.data?.message}`);
       }
     } catch (err) {
-      const errorMessage = err?.response?.data?.message || err.message
-      showErrorMsg(`${errorMessage}`)
+      const errorMessage = err?.response?.data?.message || err.message;
+      showErrorMsg(`${errorMessage}`);
     } finally {
-      setIsSubmitting(false);
       setIsModalOpen(false);
       setEditingBusData(null);
-      setTimeout(()=>{
-        setShowSuccess(false)
-        setshowDeleteSuccess(false)
-      },3000)
+      setTimeout(() => {
+        setShowSuccess(false);
+        setshowDeleteSuccess(false);
+      }, 3000);
     }
   };
 
@@ -154,21 +142,21 @@ const ManageBuses = () => {
 
       const res = await axios.delete(
         `${import.meta.env.VITE_BASE_URI}/api/admin/bus/${routeToDelete.id}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       if (res.data.success === true) {
         setShowDeleteModal(false);
-        showSuccessMsg(" Bus delete successfully!")
+        showSuccessMsg(" Bus delete successfully!");
       } else {
-        showErrorMsg(res.data.message)
+        showErrorMsg(res.data.message);
       }
     } catch (err) {
-      const errorMessage = err.response.data.message || err.message
-      showErrorMsg(`${errorMessage}`)
+      const errorMessage = err.response.data.message || err.message;
+      showErrorMsg(`${errorMessage}`);
     } finally {
       setIsDeleting(false);
-      setRouteToDelete(null)
-      setIsreload(!isreload)
+      setRouteToDelete(null);
+      setIsreload(!isreload);
       setTimeout(() => {
         setShowSuccess(false);
         setshowDeleteSuccess(false);
@@ -176,15 +164,10 @@ const ManageBuses = () => {
     }
   };
 
-  const formatBusType = (type = "") =>
-    type[0]?.toUpperCase() + type.slice(1);
-
   const handleCancelDelete = () => {
     setShowDeleteModal(false);
     setRouteToDelete(null);
   };
-
-
 
   const busTypeOptions = [
     { value: "seating", label: "Seating" },
@@ -197,8 +180,7 @@ const ManageBuses = () => {
       bus.name.toLowerCase().includes(searchText.toLowerCase()) ||
       bus.busnumber.toLowerCase().includes(searchText.toLowerCase());
 
-    const matchesType =
-      !busTypeFilter || bus.type === busTypeFilter;
+    const matchesType = !busTypeFilter || bus.type === busTypeFilter;
 
     return matchesSearch && matchesType;
   });
@@ -209,7 +191,9 @@ const ManageBuses = () => {
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3">
           <Check className="w-5 h-5 text-emerald-600" />
           <p className="text-emerald-700 font-medium">
-            {editingBusData ? "Bus update successfully!":"Bus add successfully!"}
+            {editingBusData
+              ? "Bus update successfully!"
+              : "Bus add successfully!"}
           </p>
         </div>
       )}
@@ -249,7 +233,6 @@ const ManageBuses = () => {
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
           <input
             type="text"
             value={searchText}
@@ -277,7 +260,6 @@ const ManageBuses = () => {
               key={bus.id}
               className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
             >
-
               <div className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div>
@@ -287,10 +269,11 @@ const ManageBuses = () => {
                     <p className="text-sm text-slate-500">{bus.busnumber}</p>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${bus.type === "seating"
-                      ? "bg-sky-100 text-sky-700"
-                      : "bg-violet-100 text-violet-700"
-                      }`}
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      bus.type === "seating"
+                        ? "bg-sky-100 text-sky-700"
+                        : "bg-violet-100 text-violet-700"
+                    }`}
                   >
                     {capitalizeFirstLetter(bus.type)}
                   </span>
@@ -330,11 +313,10 @@ const ManageBuses = () => {
                         totalSeats: bus.totalseats,
                         busType: bus.type === "seating" ? "Seating" : "Sleeper",
                         basePrice: bus.baseprice,
-                        amenities: bus.amenties
+                        amenities: bus.amenties,
                       });
                       setIsModalOpen(true);
                     }}
-
                     className="flex-1 py-2 border border-sky-200 text-sky-600 font-medium rounded-lg hover:bg-sky-50 transition-colors flex items-center justify-center gap-2"
                   >
                     <Pencil className="w-4 h-4" />
@@ -349,10 +331,10 @@ const ManageBuses = () => {
                   </button>
                 </div>
               </div>
-
             </div>
           ))}
-        </div>)}
+        </div>
+      )}
       {!isLoading && filteredBuses.length === 0 && (
         <div className="text-center py-12 bg-white rounded-xl border">
           <Bus className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -418,9 +400,7 @@ const ManageBuses = () => {
         onClose={() => setIsModalOpen(false)}
         onSave={handleModalSave}
         bus={editingBusData}
-
       />
-
     </div>
   );
 };

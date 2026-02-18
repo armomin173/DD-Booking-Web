@@ -3,7 +3,7 @@ import { Users, Plus, Search } from "lucide-react";
 import EmployeeCard from "../../components/admin/EmployeeCard";
 import EmployeeFormModal from "../../components/admin/EmployeeFormModal";
 import { EmployeeDataSkeleton } from "../../components/skeletons";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/toast/ToastContext";
 import axios from "axios";
 import AppDropdown from "../../components/AppDropdown";
 
@@ -15,6 +15,12 @@ const ManageEmployee = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const { showToast } = useToast();
+
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
+
   // Simulate API loading
   useEffect(() => {
     const getEmployee = async () => {
@@ -34,7 +40,7 @@ const ManageEmployee = () => {
         );
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsLoading(false);
       }
@@ -90,7 +96,7 @@ const ManageEmployee = () => {
         );
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsModalOpen(false);
         setEditingEmployee(null);
@@ -116,7 +122,7 @@ const ManageEmployee = () => {
         setEmployees((prev) => [newEmployee, ...prev]);
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsModalOpen(false);
       }
@@ -134,10 +140,12 @@ const ManageEmployee = () => {
         `${import.meta.env.VITE_BASE_URI}/api/emp/delete/${showDeleteConfirm}`,
         { withCredentials: true },
       );
-      setEmployees((prev) => prev.filter((emp) => emp.id !== showDeleteConfirm));
+      setEmployees((prev) =>
+        prev.filter((emp) => emp.id !== showDeleteConfirm),
+      );
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      toast.error(`${errorMessage}`);
+      showErrorMsg(`${errorMessage}`);
     } finally {
       setShowDeleteConfirm(null);
     }
@@ -195,7 +203,6 @@ const ManageEmployee = () => {
               onChange={(val) => setRoleFilter(val)}
               placeholder="All Roles"
             />
-
           </div>
         </div>
       </div>

@@ -5,7 +5,6 @@ import {
   CheckCircle,
   XCircle,
   IndianRupee,
-  Loader2,
   UserRoundCheck,
   Navigation
 } from "lucide-react";

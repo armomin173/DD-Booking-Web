@@ -9,21 +9,21 @@ const UpdateProfile = () => {
   const navigate = useNavigate();
   const storedAdmin = sessionStorage.getItem("admin");
   const storedUser = sessionStorage.getItem("user");
-   const { showToast } = useToast();
-  
-      const showSuccessMsg = (msg) => {
-        showToast({ type: "success", message: msg });
-      };
-  
-      const showErrorMsg = (msg) => {
-        showToast({ type: "error", message: msg });
-      };
+  const { showToast } = useToast();
+
+  const showSuccessMsg = (msg) => {
+    showToast({ type: "success", message: msg });
+  };
+
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
 
   const profileData = storedAdmin
     ? { role: "admin", data: JSON.parse(storedAdmin) }
     : storedUser
-    ? { role: "user", data: JSON.parse(storedUser) }
-    : null;
+      ? { role: "user", data: JSON.parse(storedUser) }
+      : null;
 
   const { admin } = useContext(AuthAdminContext);
 
@@ -36,7 +36,6 @@ const UpdateProfile = () => {
   const [formData, setFormData] = useState(initialProfile);
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
     setFormData(initialProfile);
@@ -89,7 +88,7 @@ const UpdateProfile = () => {
       const res = await axios.put(
         `${import.meta.env.VITE_BASE_URI}/api/user/`,
         formData,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (res.data.success === true) {
@@ -99,20 +98,21 @@ const UpdateProfile = () => {
         };
         sessionStorage.setItem(
           profileData.role,
-          JSON.stringify(updatedProfile)
+          JSON.stringify(updatedProfile),
         );
         setIsSaving(false);
-        showSuccessMsg("Profile Update Successfully")
+        showSuccessMsg("Profile Update Successfully");
         if (profileData.role == "admin") {
           navigate("/profile");
         } else {
           navigate("/profile");
         }
       } else {
-        showErrorMsg(`${res.data.message}`)
+        showErrorMsg(`${res.data.message}`);
       }
     } catch (error) {
-      const errorMessage = error.response.data.message || "Shomething went Wrong"
+      const errorMessage =
+        error.response.data.message || "Shomething went Wrong";
       showErrorMsg(`${errorMessage}`);
     }
   };
@@ -125,22 +125,6 @@ const UpdateProfile = () => {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Success Message */}
-        {showSuccess && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-card rounded-xl p-6 shadow-xl text-center max-w-sm mx-4">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Save className="h-8 w-8 text-green-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Profile Updated!
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                Your profile has been updated successfully. Redirecting...
-              </p>
-            </div>
-          </div>
-        )}
-
         <div className="bg-card rounded-xl shadow-card overflow-hidden">
           {/* Header with Avatar */}
           <div className="bg-gradient-hero p-6 text-center">
