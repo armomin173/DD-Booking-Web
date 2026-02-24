@@ -13,7 +13,7 @@ const app = express();
 const port = process.env.PORT;
 
 app.use((req, res,next)=>{
-    console.log((new Date().toTimeString().slice(0, 8)), req.method, req.url )
+    console.log((new Date().toTimeString().slice(0, 8)), req.method, req.url)
     next();
 })
  
