@@ -317,6 +317,22 @@ export const createTrip = asynchandller(async (req, res) => {
 
   const arrivalTime = getArrivalTime(route, departureTime);
 
+  const existingTrip = await Trip.findOne({
+  routeId,
+  busId,
+  departureTime,
+  driver: driverId,
+  conductor: conductorId,
+  days
+});
+
+if (existingTrip) {
+  return res.status(409).json({
+    success: false,
+    message: "Trip already exists with same schedule configuration",
+  });
+}
+
   await Trip.create({
     routeId,
     busId,
