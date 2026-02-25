@@ -61,6 +61,7 @@ const ReportsAnalytics = () => {
         { withCredentials: true },
       );
 
+      console.log(response.data)
       setDashboard(response.data);
       setrevenueTrend(response.data?.revenuetrend);
       setbookingTrend(response.data?.bookingtrend);
@@ -245,8 +246,8 @@ const ReportsAnalytics = () => {
         return "This Week";
       case "Month":
         return "This Month";
-      case "Overall":
-        return "Overall";
+      case "Year":
+        return "Year";
       default:
         return "";
     }
@@ -307,7 +308,7 @@ const ReportsAnalytics = () => {
               options={[
                 { value: "Week", label: "This Week" },
                 { value: "Month", label: "This Month" },
-                { value: "Year", label: "Overall" },
+                { value: "Year", label: "This Year" },
               ]}
               value={scope}
               onChange={(val) => setScope(val)}
