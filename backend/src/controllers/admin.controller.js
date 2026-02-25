@@ -227,6 +227,12 @@ export const deleteRoute = asynchandller(async (req, res) => {
     });
   }
 
+  const trip = await Trip.findOne({routeId:route._id}).select('_id').lean()
+  if(trip) return res.status(400).json({
+    success:false,
+    message:'This route is curruntly linked to an active trip. PLease modify the trip before removing this route.'
+  })
+  
   await Route.findByIdAndDelete(id, { new: true });
   await Route.deleteOne({ ogroute: route.id });
   return res.status(200).json({
