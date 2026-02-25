@@ -47,8 +47,6 @@ const ManageEmployee = () => {
     };
     getEmployee();
   }, []);
-  console.log(employees);
-
   // Filter employees based on search and role
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
@@ -57,8 +55,7 @@ const ManageEmployee = () => {
     const matchesRole = roleFilter === "all" || emp.role === roleFilter;
     return matchesSearch && matchesRole;
   });
-  console.log(filteredEmployees);
-
+ 
   // Handle Add
   const handleAddClick = () => {
     setEditingEmployee(null);
@@ -70,8 +67,6 @@ const ManageEmployee = () => {
     setEditingEmployee(employee);
     setIsModalOpen(true);
   };
-  console.log(editingEmployee);
-
   // Handle Save (Add or Edit)
   const handleSave = async (formData) => {
     if (editingEmployee) {
@@ -82,6 +77,7 @@ const ManageEmployee = () => {
         city: formData.city,
         phone: formData.phone,
       };
+      
       try {
         await axios.put(
           `${import.meta.env.VITE_BASE_URI}/api/emp/update`,
@@ -109,14 +105,14 @@ const ManageEmployee = () => {
         city: formData.city,
       };
       try {
-        await axios.post(
+        const res = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/emp/create`,
           payload,
           { withCredentials: true },
         );
         // Add new employee
         const newEmployee = {
-          id: Date.now(),
+          id:res.data.emp._id,
           ...formData,
         };
         setEmployees((prev) => [newEmployee, ...prev]);
