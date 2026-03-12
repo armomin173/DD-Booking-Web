@@ -7,7 +7,7 @@ export const verifyRole = (roles = []) =>
       if (!req.user._id) {
         return res.status(400).json({
           success: false,
-          message: "Unauthorized request blah blah",
+          message: "Unauthorized request",
         });
       }
 
