@@ -39,7 +39,7 @@ const getindividualtime = (departuretime, time) => {
 //   if ([busid, traveldate].some((field) => field == "")) {
 //     return res.status(400).json({
 //       success: false,
-//       message: "Plz fill all fields",
+//       message: "Missing fields",
 //     });
 //   }
 //   const bus = await Bus.findById(busid);
@@ -98,7 +98,7 @@ export const getallSeat = asynchandller(async (req, res) => {
   if ([from, to, traveldate].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -158,7 +158,7 @@ export const createTicket = asynchandller(async (req, res) => {
   if ([from, to, tripId, price, ticketdate].some((field) => field) == "") {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
   if (!Array.isArray(seats) || seats.length === 0) {

@@ -38,7 +38,7 @@ export const register = asynchandller(async (req, res) => {
   if ([name, email, phone, password].some((field) => field == ""))
     return res
       .status(400)
-      .json({ success: false, message: "Plz fill all fields" });
+      .json({ success: false, message: "Missing fields" });
 
   const existeduser = await User.findOne({
     $or: [{ email: email }, { phone: phone }],
@@ -96,7 +96,7 @@ export const updateUser = asynchandller(async (req, res) => {
   if ([name, email, phone].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -137,7 +137,7 @@ export const searchBus = asynchandller(async (req, res) => {
   if ([from, to, traveldate].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 

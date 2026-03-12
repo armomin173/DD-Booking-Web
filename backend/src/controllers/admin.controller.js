@@ -36,7 +36,7 @@ export const register = asynchandller(async (req, res) => {
   if ([name, email, phone, password].some((field) => field == ""))
     return res
       .status(400)
-      .json({ success: false, message: "Plz fill all fields" });
+      .json({ success: false, message: "Missing fields" });
 
   const existeduser = await User.findOne({
     $or: [{ email: email }, { phone: phone }],
@@ -95,7 +95,7 @@ export const createRoute = asynchandller(async (req, res) => {
   if (stops.length == 0) {
     return res.status(400).json({
       success: false,
-      message: "Plz enter stops",
+      message: "Please enter stops",
     });
   }
   const emptyfield = stops.find(
@@ -107,7 +107,7 @@ export const createRoute = asynchandller(async (req, res) => {
   if (emptyfield) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -247,7 +247,7 @@ export const updateRoute = asynchandller(async (req, res) => {
   if (stops.length == 0) {
     return res.status(400).json({
       success: false,
-      message: "Plz enter stops",
+      message: "Please enter stops",
     });
   }
   const emptyfield = stops.find(
@@ -259,7 +259,7 @@ export const updateRoute = asynchandller(async (req, res) => {
   if (emptyfield) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -311,7 +311,7 @@ export const createBus = asynchandller(async (req, res) => {
   ) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -409,7 +409,7 @@ export const updateBus = asynchandller(async (req, res) => {
   if ([name, baseprice, type].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -637,7 +637,7 @@ export const getReport = asynchandller(async (req, res) => {
   if (!period) {
     return res.status(400).json({
       success: false,
-      message: "Plz give period",
+      message: "Please give period",
     });
   }
 

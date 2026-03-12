@@ -25,7 +25,7 @@ export const login = asynchandller(async (req, res) => {
   if ([email, password].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 
@@ -76,7 +76,7 @@ export const forgotPassword = asynchandller(async (req, res) => {
   if ([email, password].some((field) => field == "")) {
     return res.status(400).json({
       success: false,
-      message: "Plz fill all fields",
+      message: "Missing fields",
     });
   }
 

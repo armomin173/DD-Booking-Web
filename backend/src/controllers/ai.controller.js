@@ -11,7 +11,7 @@ export const aiAllBus = asynchandller(async (req, res) => {
     if ([from, to].some((field) => field == "")) {
         return res.status(400).json({
             success: false,
-            message: "Plz fill all fields",
+            message: "Missing fields",
         });
     }
 
