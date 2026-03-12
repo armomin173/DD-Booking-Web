@@ -70,6 +70,52 @@ export const login = asynchandller(async (req, res) => {
     });
 });
 
+export const generateMcpToken = asynchandller(async (req, res) => {
+  const { email, password } = req.body;
+
+  if ([email, password].some((field) => field == "")) {
+    return res.status(400).json({
+      success: false,
+      message: "Please fill all fields",
+    });
+  }
+
+  const user = await User.findOne({ email: email });
+
+  if (!user) {
+    return res.status(400).json({
+      success: false,
+      message: "User not found",
+    });
+  }
+
+  const checkpassword = await bcrypt.compare(password, user.password);
+  if (!checkpassword) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter correct password",
+    });
+  }
+
+  // Generate a long-lived token (1 year)
+  const mcpToken = jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+      tokenType: "mcp",
+    },
+    process.env.ACCESS_TOKEN,
+    { expiresIn: "365d" }
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "MCP Token generated successfully",
+    token: mcpToken,
+    expires: "1 year",
+  });
+});
+
 export const forgotPassword = asynchandller(async (req, res) => {
   const { email, password } = req.body;
 

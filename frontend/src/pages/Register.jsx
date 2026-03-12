@@ -2,9 +2,9 @@ import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock, Eye, EyeOff, Phone } from "lucide-react";
 import axios from "axios";
-import toast from "react-hot-toast";
 import { UserContext } from "../context/UserContext";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
+import { useToast } from "../components/toast/ToastContext";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -21,6 +21,16 @@ const Register = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+
+  const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+  
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      };
 
   useBeforeUnload(true);
 
@@ -75,19 +85,17 @@ const Register = () => {
       );
 
       if (res.data.success === true) {
-
-        toast.success("Registration successful 🎉");
+        showSuccessMsg("Registration successful 🎉")
         navigate("/login");
       } else {
-        toast.error(res?.data?.message || "Registration failed");
+        showErrorMsg(res?.data?.message || "Registration failed")
       }
     } catch (err) {
       const message =
         err?.response?.data?.message ||
         err?.message ||
         "Server error. Please try again.";
-
-      toast.error(message);
+      showErrorMsg(message)
     } finally {
       setLoading(false);
     }
@@ -224,7 +232,7 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold disabled:opacity-70"
+            className="w-full blue-button-properties text-white py-3 rounded-xl font-semibold disabled:opacity-70"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
@@ -233,7 +241,7 @@ const Register = () => {
         <div className="mt-6 text-center">
           <p className="text-gray-500">
             Already have an account?{" "}
-            <Link to="/login" className="font-medium text-blue-600">
+            <Link to="/login" className="text-[#1B4498] font-medium hover:text-[#3157A2]">
               Sign In
             </Link>
           </p>

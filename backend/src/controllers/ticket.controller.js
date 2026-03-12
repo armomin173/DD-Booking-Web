@@ -422,12 +422,12 @@ export const ticketCancel = asynchandller(async (req, res) => {
     await ticket.save();
     return res.status(200).json({
       success: true,
-      message: "Ticket cancelled successfully",
+      message: `Ticket ${id} cancelled successfully`,
     });
   } else {
     return res.status(400).json({
       success: false,
-      message: "You can't cancel ticket",
+      message: `Cancellation not allowed. Tickets must be cancelled at least 2 hours before departure.`,
     });
   }
 });
@@ -469,19 +469,19 @@ export const ticketDelete = asynchandller(async (req, res) => {
   if (!id) {
     return res.status(400).json({
       success: false,
-      message: "Id not found",
+      message: `"${id}" Id not found`,
     });
   }
   const ticket = await Ticket.findById(id);
   if (!ticket) {
     return res.status(400).json({
       success: false,
-      message: "Ticket not found",
+      message: `"${id}" Ticket not found`,
     });
   }
   await Ticket.findByIdAndDelete(id);
   return res.status(200).json({
     success: true,
-    message: "Ticket Deleted",
+    message: `"${id}" Ticket Deleted`,
   });
 });

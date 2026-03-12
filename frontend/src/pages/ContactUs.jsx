@@ -30,8 +30,8 @@ const ContactUs = () => {
   const contactInfo = {
     name: 'QuickBus',
     email: 'support@quickbus.com',
-    phone: '+1 (800) 123-4567',
-    address: 'New York City, NY, USA',
+    phone: '+91 83063 18916',
+    address: 'New Delhi , India',
     hours: 'Mon - Fri: 8:00 AM - 8:00 PM'
   };
 

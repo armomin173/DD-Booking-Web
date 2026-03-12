@@ -1,222 +1,339 @@
-# 🚌 QuickBus
+# QuickBus (DD-Booking-Web)
 
-QuickBus is an **Online Bus Booking System** built using the **MERN stack**.  
-It allows passengers to search buses, select seats, book tickets, and manage bookings, while admins can manage buses, routes, and pricing.
+QuickBus is a MERN-based online bus booking platform with separate passenger and admin experiences.
 
----
+- Passenger flows: registration/login, route search, seat selection, booking, payment update, booking history, cancellation, profile updates, and contact form.
+- Admin flows: admin registration/login, routes, buses, trips, employee management, booking overview, contact requests, and analytics/reports.
 
-## Scope of the System 
-  - The system provides an end-to-end online bus ticket booking platform for passengers and administrators.
-  - Enables users to search buses based on source, destination, and travel date.
-  - Displays real-time seat availability, bus type, timing, and fare details.
-  - Supports multi-seat selection with passenger details for each seat.
-  - Allows users to book, view, and cancel tickets through a secure interface.
-  - Generates unique PNR numbers for each booking to support tracking and verification.
-  - Implements role-based access control for users and administrators.
-  - Enables administrators to manage buses, routes, schedules, and pricing.
-  - Ensures data consistency and prevention of double booking.
-  - Provides secure authentication, authorization, and session management.
-  - Can be extended to support payment gateways, notifications, and analytics in future enhancements.
+The repository is split into two apps:
 
-  ---
+- `frontend` - React + Vite client
+- `backend` - Express + MongoDB API
 
-## Objectives of the System
+## Tech Stack
 
-  - To develop a user-friendly and reliable online bus booking system using the MERN stack.
-  - To automate the bus search, seat selection, and ticket booking process.
-  - To provide real-time seat availability and prevent duplicate bookings.
-  - To ensure secure user authentication using JWT and encrypted passwords.
-  - To support multi-passenger bookings in a single transaction.
-  - To enable ticket cancellation with proper status and payment handling.
-  - To simplify administrative operations such as bus, route, and fare management.
-  - To maintain data integrity and consistency across bookings and seat allocations.
-  - To improve accessibility and convenience compared to traditional offline booking systems.
-  - To build a modular and scalable architecture that supports future feature expansion.
+- Frontend: React 18, React Router, Axios, Tailwind CSS, Chart.js
+- Backend: Node.js, Express, Mongoose, JWT, bcrypt, cookie-parser, CORS
+- Database: MongoDB
 
----
+## Project Structure
 
-
-## 📌 1. System Overview
-
-The Online Bus Booking System allows users to:
-
-- Search buses by source, destination, and date
-- View available seats and fares
-- Book seats and make payments
-- Receive booking confirmation
-- Allow admins to manage buses, routes, and schedules
-
-### 🛠 Tech Stack (MERN)
-
-- **MongoDB** – Database  
-- **Express.js** – Backend framework  
-- **React.js** – Frontend  
-- **Node.js** – Runtime environment  
-
----
-
-## 👥 2. User Roles
-
-### User (Passenger)
-- Register / Login
-- Search buses
-- Select seats
-- Book tickets
-- View booking history
-- Cancel tickets
-
-### Admin
-- Register / Login
-- Add / update / delete buses
-- Manage routes
-- Set ticket prices
-- View all bookings
-
----
-
-## 🎨 3. Frontend Pages (React)
-
-### User Side
-- Home Page (Search buses)
-- Bus List Page
-- Seat Selection Page  
-  *(Can select multiple seats with passenger details)*
-- Booking Confirmation Page
-- Booking Cancellation Page
-- My Bookings Page
-- Login / Register / Forgot Password
-
-### Admin Side
-- Admin Dashboard
-- Add Bus
-- View Bookings
-- Manage Buses
-
----
-
-## 💺 4. Seat Selection Logic
-
-- Seats are represented as numbers (1–50)
-- Already booked seats are disabled in the UI
-- Seat availability is checked before final booking
-- Atomic operations in MongoDB are used to prevent double booking
-
----
-
-## 🔐 5. Security Best Practices
-
-- Password hashing using **bcrypt**
-- **JWT-based authentication**
-- Role-based access control (User / Admin)
-- Input validation on all APIs
-
----
-
-## 🧩 6. Database Models
-
-### 1️⃣ User
-```
-- _id
-- name
-- email (unique)
-- phone
-- password (hashed)
-- role (user | admin)
-- createdAt
+```text
+DD-Booking-Web/
+|- frontend/
+|  |- src/
+|  |- public/
+|  |- package.json
+|- backend/
+|  |- src/
+|  |- server.js
+|  |- package.json
+|- readme.md
 ```
 
-### 2️⃣ Route
-```
-- _id
-- stops [{distanceToPre,timeToPre, name},.......]
+## Prerequisites
+
+- Node.js 18+ (Node.js 20+ recommended)
+- npm 9+
+- MongoDB connection string (Atlas or local)
+
+## Installation
+
+### 1. Clone and enter project
+
+```bash
+git clone <your-repo-url>
+cd DD-Booking-Web
 ```
 
-### 3️⃣ Ticket
-```
-- _id
-- userId
-- busId
-- class (Sitting / Sleeper)
-- pnr
-- from
-- to
-- seats [1, 2, 3]
-- passengers [
-    { name, age, gender }
-  ]
-- totalAmount
-- status (booked/ hold/ cancelled)
-- paymentStatus
-- createdAt
+### 2. Install backend dependencies
+
+```bash
+cd backend
+npm install
 ```
 
-### 4️⃣ Bus
-```
-- _id
-- routeId
-- busNumber
-- totalSeats
-- type (Sitting / Sleeper)
-- departureTime
-- arrivalTime
-- basePrice per KM
+### 3. Install frontend dependencies
+
+```bash
+cd ../frontend
+npm install
 ```
 
-## 🔗 7. Backend Routes
-### 🔐 Authentication
-```
-POST   /api/auth/register             → User/Admin registration
-POST   /api/auth/login                → Login (JWT)
-POST   /api/auth/reset-password       → Reset password
+## Environment Variables
+
+Create `.env` files in both `backend` and `frontend` folders.
+
+### `backend/.env`
+
+```env
+PORT=2026
+DB_URL=mongodb+srv://<username>:<password>@<cluster-host>
+ACCESS_TOKEN=replace_with_a_long_random_secret
+ACCESS_TOKEN_EXPIRE=1d
+FRONTEND_URL=http://localhost:5173
+CHATBOT_URL=
+AGENT_URL=
 ```
 
-### 👤 User Profile
-```
-GET    /api/users/me                  → Get logged-in user details
+Notes:
+
+- The backend app connects using `${DB_URL}/quickbus`, so your `DB_URL` should be the server/cluster base URL (without `/quickbus`).
+- `FRONTEND_URL` must match your frontend dev origin.
+
+### `frontend/.env`
+
+```env
+VITE_BASE_URI=http://localhost:2026
+VITE_LOADER_DELAY=0
 ```
 
-### 🔍 Search & View Buses
-```
-GET    /api/buses/search              → Search buses
-Query Params: from, to, date
+## Run the Project
 
-GET    /api/buses/:busId              → Get bus details
-```
+Run backend and frontend in separate terminals.
 
-### 💺 Seat Availability
-```
-GET    /api/buses/:busId/seats        → Returns booked seats for the bus
+### Terminal 1 - backend
+
+```bash
+cd backend
+npm run server
 ```
 
-### 🎫 Ticket Booking
-```
-POST   /api/tickets/book
-Body:
-- busId
-- seats[]
-- passengers[]
-- paymentMethod
+Backend runs on `http://localhost:2026` (from `PORT`).
+
+### Terminal 2 - frontend
+
+```bash
+cd frontend
+npm run dev
 ```
 
-### 📑 Booking Management
-```
-GET    /api/tickets/my                → User booking history
-GET    /api/tickets/:ticketId         → Booking details
-PUT    /api/tickets/:ticketId/cancel  → Cancel ticket
+Frontend runs on `http://localhost:5173` by default.
+
+## Available Scripts
+
+### Backend (`backend/package.json`)
+
+- `npm start` - Run API with Node
+- `npm run server` - Run API with nodemon
+
+### Frontend (`frontend/package.json`)
+
+- `npm run dev` - Start Vite dev server
+- `npm run build` - Production build
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
+
+## Usage Examples
+
+Base API URL in examples: `http://localhost:2026/api`
+
+### 1. Register passenger
+
+```bash
+curl -X POST http://localhost:2026/api/user/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name":"Test User",
+    "email":"user@example.com",
+    "phone":"9876543210",
+    "password":"Pass@123"
+  }'
 ```
 
-### 🚌 Bus Routes (Admin)
-```
-POST   /api/buses                     → Add new bus
-PUT    /api/buses/:busId              → Update bus details
-DELETE /api/buses/:busId              → Delete bus
+### 2. Register admin
+
+```bash
+curl -X POST http://localhost:2026/api/admin/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name":"Admin User",
+    "email":"admin@example.com",
+    "phone":"9998887776",
+    "password":"Pass@123"
+  }'
 ```
 
-### 🗺 Route Management (Admin)
+### 3. Login (stores auth cookie)
+
+```bash
+curl -i -c cookie.txt -X POST http://localhost:2026/api/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email":"user@example.com",
+    "password":"Pass@123"
+  }'
 ```
-POST   /api/routes                    → Add travel route
-GET    /api/routes                    → Get all routes
-GET    /api/routes/:routeId           → Route details
-PUT    /api/routes/:routeId           → Update route
-DELETE /api/routes/:routeId           → Delete route
+
+### 4. Search buses
+
+```bash
+curl -X POST http://localhost:2026/api/user/search \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from":"Ahmedabad",
+    "to":"Surat",
+    "traveldate":"2026-03-10"
+  }'
 ```
+
+### 5. Get booked seats for a trip (authenticated user)
+
+```bash
+curl -b cookie.txt -X POST http://localhost:2026/api/ticket/seat/get \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tripId":"<trip_id>",
+    "from":"Ahmedabad",
+    "to":"Surat",
+    "traveldate":"2026-03-10"
+  }'
+```
+
+### 6. Create ticket (authenticated user)
+
+```bash
+curl -b cookie.txt -X POST http://localhost:2026/api/ticket/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from":"Ahmedabad",
+    "to":"Surat",
+    "tripId":"<trip_id>",
+    "price":900,
+    "ticketdate":"2026-03-10",
+    "seats":[1,2],
+    "passengers":[
+      {"name":"A User","age":26,"gender":"male"},
+      {"name":"B User","age":24,"gender":"female"}
+    ]
+  }'
+```
+
+### 7. Mark payment complete (authenticated user)
+
+```bash
+curl -b cookie.txt -X PUT http://localhost:2026/api/ticket/update/payment/<ticket_id> \
+  -H "Content-Type: application/json" \
+  -d '{"price":900}'
+```
+
+### 8. Fetch passenger bookings (authenticated user)
+
+```bash
+curl -b cookie.txt http://localhost:2026/api/ticket/user/get
+```
+
+### 9. Admin routes examples (authenticated admin)
+
+Create route:
+
+```bash
+curl -b cookie.txt -X POST http://localhost:2026/api/admin/route/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "stops":[
+      {"name":"Ahmedabad","predistance":0,"pretime":0},
+      {"name":"Vadodara","predistance":110,"pretime":2},
+      {"name":"Surat","predistance":150,"pretime":3}
+    ]
+  }'
+```
+
+Create bus:
+
+```bash
+curl -b cookie.txt -X POST http://localhost:2026/api/admin/bus/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name":"QuickBus Express",
+    "busnumber":"GJ01AB1234",
+    "totalseats":40,
+    "type":"seating",
+    "baseprice":1.2,
+    "amenties":["WiFi","Charging"]
+  }'
+```
+
+## Frontend Usage
+
+- Open `http://localhost:5173`
+- Passenger routes:
+  - `/` home search
+  - `/buses` bus results
+  - `/seat-selection` seat booking
+  - `/my-bookings` booking history
+  - `/profile` and `/update-profile`
+- Admin routes:
+  - `/admin` dashboard
+  - `/admin/manage-routes`
+  - `/admin/manage-buses`
+  - `/admin/manage-trips`
+  - `/admin/bookings`
+  - `/admin/reports`
+
+## API Route Summary
+
+### Public/Auth
+
+- `POST /api/login`
+- `PUT /api/forgetPassword`
+- `POST /api/user/register`
+- `POST /api/admin/register`
+- `POST /api/user/search`
+- `POST /api/user/contact-us`
+- `GET /api/admin/route/stops`
+
+### User-protected
+
+- `POST /api/logout`
+- `PUT /api/user/`
+- `POST /api/ticket/seat/get`
+- `POST /api/ticket/`
+- `GET /api/ticket/user/get`
+- `GET /api/ticket/user/:id`
+- `PUT /api/ticket/:id`
+- `PUT /api/ticket/update/payment/:id`
+
+### Admin-protected
+
+- `GET /api/admin/dashboard/home`
+- `POST /api/admin/dashboard/report`
+- `POST /api/admin/route/`
+- `GET /api/admin/route/get`
+- `PUT /api/admin/route/update`
+- `DELETE /api/admin/route/:id`
+- `POST /api/admin/bus/`
+- `GET /api/admin/bus/get`
+- `PUT /api/admin/bus/`
+- `DELETE /api/admin/bus/:id`
+- `POST /api/trip/`
+- `GET /api/trip/get`
+- `PUT /api/trip/update`
+- `DELETE /api/trip/delete/:id`
+- `POST /api/emp/create`
+- `GET /api/emp/getemps`
+- `PUT /api/emp/update`
+- `DELETE /api/emp/delete/:id`
+
+## Data Models (High Level)
+
+- User: profile, credentials, role (`user` or `admin`)
+- Route: ordered stops with distance/time between stops
+- Bus: identity, seat capacity, type, pricing, amenities
+- Trip: links bus + route + operational schedule/days
+- Ticket: journey segment, seats, passengers, payment/status, PNR
+- ContactUs: customer support requests
+
+## Common Issues
+
+- CORS errors: ensure `FRONTEND_URL` exactly matches the frontend origin.
+- MongoDB connection errors: verify `DB_URL` and network access/IP allowlist.
+- Auth failures after login: include credentials/cookies in frontend requests (`withCredentials: true`).
+- Empty bus search: confirm routes/trips exist and travel date/day matches trip schedule.
+
+## Suggested Next Improvements
+
+- Add Docker/Compose for one-command local setup
+- Add seed scripts for sample route/bus/trip data
+- Add integration tests for booking and cancellation edge cases
+- Add rate limiting and request validation middleware

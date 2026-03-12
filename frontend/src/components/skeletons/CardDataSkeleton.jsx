@@ -5,47 +5,36 @@
 
 import BaseSkeleton, { SkeletonBadge } from './BaseSkeleton';
 
-// Bus Card Skeleton
+// Bus Card Skeleton (simplified: no operating days, routes, departure times)
 const BusManageCardSkeleton = () => (
-  <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 animate-pulse">
-  {/* Header row */}
-  <div className="flex items-start justify-between mb-4">
-    <div className="space-y-2">
-      <BaseSkeleton height={20} width={160} />
-      <BaseSkeleton height={14} width={100} />
+  <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+    <div className="flex items-start justify-between mb-4">
+      <div className="space-y-2">
+        <BaseSkeleton height={22} width={140} />
+        <BaseSkeleton height={14} width={80} />
+      </div>
+      <SkeletonBadge width={70} />
     </div>
-    <SkeletonBadge width={60} />
-  </div>
-
-
-
-  {/* Two column info (OG / REV or time info) */}
-  <div className="grid grid-cols-2 gap-4 mb-4">
-    <div className="space-y-1">
-      <BaseSkeleton height={12} width={70} />
-      <BaseSkeleton height={14} width={130} />
+    <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="space-y-1">
+        <BaseSkeleton height={12} width={70} />
+        <BaseSkeleton height={14} width={40} />
+      </div>
+      <div className="space-y-1">
+        <BaseSkeleton height={12} width={80} />
+        <BaseSkeleton height={14} width={50} />
+      </div>
     </div>
-    <div className="space-y-1">
-      <BaseSkeleton height={12} width={70} />
-      <BaseSkeleton height={14} width={130} />
+    <div className="flex items-center gap-2 mb-4">
+      <BaseSkeleton height={24} width={60} rounded="rounded" />
+      <BaseSkeleton height={24} width={50} rounded="rounded" />
+      <BaseSkeleton height={24} width={70} rounded="rounded" />
     </div>
-  </div>
-
-  {/* Seats + Price row (if exists in real card) */}
-  <div className="grid grid-cols-2 gap-4 mb-4">
-    <div className="space-y-1">
-      <BaseSkeleton height={12} width={60} />
-      <BaseSkeleton height={14} width={50} />
+    <div className="flex gap-2">
+      <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
+      <BaseSkeleton height={40} className="flex-1" rounded="rounded-lg" />
     </div>
   </div>
-
-  {/* Action buttons (only if real card has them) */}
-  <div className="flex gap-2">
-    <BaseSkeleton height={36} className="flex-1" rounded="rounded-lg" />
-    <BaseSkeleton height={36} className="flex-1" rounded="rounded-lg" />
-  </div>
-</div>
-
 );
 
 // Route Card Skeleton

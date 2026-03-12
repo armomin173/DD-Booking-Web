@@ -3,7 +3,7 @@ import { Users, Plus, Search } from "lucide-react";
 import EmployeeCard from "../../components/admin/EmployeeCard";
 import EmployeeFormModal from "../../components/admin/EmployeeFormModal";
 import { EmployeeDataSkeleton } from "../../components/skeletons";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/toast/ToastContext";
 import axios from "axios";
 import AppDropdown from "../../components/AppDropdown";
 
@@ -15,6 +15,12 @@ const ManageEmployee = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const { showToast } = useToast();
+  
+  const showErrorMsg = (msg) => {
+    showToast({ type: "error", message: msg });
+  };
+
   // Simulate API loading
   useEffect(() => {
     const getEmployee = async () => {
@@ -34,15 +40,13 @@ const ManageEmployee = () => {
         );
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsLoading(false);
       }
     };
     getEmployee();
   }, []);
-  console.log(employees);
-
   // Filter employees based on search and role
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
@@ -51,8 +55,7 @@ const ManageEmployee = () => {
     const matchesRole = roleFilter === "all" || emp.role === roleFilter;
     return matchesSearch && matchesRole;
   });
-  console.log(filteredEmployees);
-
+ 
   // Handle Add
   const handleAddClick = () => {
     setEditingEmployee(null);
@@ -64,8 +67,6 @@ const ManageEmployee = () => {
     setEditingEmployee(employee);
     setIsModalOpen(true);
   };
-  console.log(editingEmployee);
-
   // Handle Save (Add or Edit)
   const handleSave = async (formData) => {
     if (editingEmployee) {
@@ -76,6 +77,7 @@ const ManageEmployee = () => {
         city: formData.city,
         phone: formData.phone,
       };
+      
       try {
         await axios.put(
           `${import.meta.env.VITE_BASE_URI}/api/emp/update`,
@@ -90,7 +92,7 @@ const ManageEmployee = () => {
         );
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsModalOpen(false);
         setEditingEmployee(null);
@@ -103,20 +105,20 @@ const ManageEmployee = () => {
         city: formData.city,
       };
       try {
-        await axios.post(
+        const res = await axios.post(
           `${import.meta.env.VITE_BASE_URI}/api/emp/create`,
           payload,
           { withCredentials: true },
         );
         // Add new employee
         const newEmployee = {
-          id: Date.now(),
+          id:res.data.emp._id,
           ...formData,
         };
         setEmployees((prev) => [newEmployee, ...prev]);
       } catch (error) {
         const errorMessage = error.response.data.message || error.message;
-        toast.error(`${errorMessage}`);
+        showErrorMsg(`${errorMessage}`);
       } finally {
         setIsModalOpen(false);
       }
@@ -134,10 +136,12 @@ const ManageEmployee = () => {
         `${import.meta.env.VITE_BASE_URI}/api/emp/delete/${showDeleteConfirm}`,
         { withCredentials: true },
       );
-      setEmployees((prev) => prev.filter((emp) => emp.id !== showDeleteConfirm));
+      setEmployees((prev) =>
+        prev.filter((emp) => emp.id !== showDeleteConfirm),
+      );
     } catch (error) {
       const errorMessage = error.response.data.message || error.message;
-      toast.error(`${errorMessage}`);
+      showErrorMsg(`${errorMessage}`);
     } finally {
       setShowDeleteConfirm(null);
     }
@@ -195,7 +199,6 @@ const ManageEmployee = () => {
               onChange={(val) => setRoleFilter(val)}
               placeholder="All Roles"
             />
-
           </div>
         </div>
       </div>

@@ -2,8 +2,9 @@ import { useContext, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
 import { UserContext } from "../context/UserContext";
+import { useToast } from "../components/toast/ToastContext";
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -23,6 +24,17 @@ const Login = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
+
+     const { showToast } = useToast();
+  
+      const showSuccessMsg = (msg) => {
+        showToast({ type: "success", message: msg });
+      };
+  
+      const showErrorMsg = (msg) => {
+        showToast({ type: "error", message: msg });
+      };
+  
 
   const validateForm = () => {
     const newErrors = {};
@@ -74,18 +86,17 @@ const Login = () => {
           sessionStorage.setItem("user", JSON.stringify(res.data.user));
           sessionStorage.setItem("role", "user");
           navigate("/");
-          toast.success(res.data.message || "Login successful 🎉");
+          showSuccessMsg("Login successful 🎉")
         }
       } else {
-        toast.error(res.data.message || "Invalid email or password");
+        showErrorMsg("Invalid email or password")
       }
     } catch (error) {
       const backendMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
         "Something went wrong. Please try again.";
-
-      toast.error(backendMessage);
+      showErrorMsg(`${backendMessage}`)
     } finally {
       setLoading(false);
     }
@@ -93,7 +104,6 @@ const Login = () => {
 
   return (
     <div className="w-full max-w-md">
-      <Toaster />
       <div className="bg-white rounded-2xl shadow-auth p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-800 mb-2">
