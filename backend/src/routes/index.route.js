@@ -3,6 +3,7 @@ import userrouter from "./user.route.js";
 import adminrouter from "./admin.route.js";
 import {
   forgotPassword,
+  generateMcpToken,
   login,
   logout,
 } from "../controllers/auth.controller.js";
@@ -21,6 +22,7 @@ indexrouter.use("/trip", triprouter);
 indexrouter.use("/ai", aiRouter);
 indexrouter.use("/emp", employeeRouter);
 indexrouter.route("/login").post(login);
+indexrouter.route("/mcp-token").post(generateMcpToken);
 indexrouter.route("/forgetPassword").put(forgotPassword);
 indexrouter.route("/logout").post(verifyAuth, logout);
 

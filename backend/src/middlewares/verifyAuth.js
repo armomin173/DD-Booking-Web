@@ -15,7 +15,7 @@ export const verifyAuth = async (req, res, next) => {
     const user = await User.findById(decoded.id).select("-password");
     req.user = user;
     next();
-  } catch (error) {
+  } catch (error) { 
     next(error);
   }
 };
