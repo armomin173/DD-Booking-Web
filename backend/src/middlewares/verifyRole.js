@@ -4,15 +4,15 @@ import { asynchandller } from "../util/asynchandller.js";
 export const verifyRole = (roles = []) =>
   asynchandller(async (req, res, next) => {
     try {
-      if (!req.user.id) {
+      if (!req.user._id) {
         return res.status(400).json({
           success: false,
-          message: "Unauthorized request",
+          message: "Unauthorized request blah blah",
         });
       }
 
       
-      const user = await User.findById(req.user.id);
+      const user = await User.findById(req.user._id);
       if (!user) {
         return res.status(400).json({
           success: false,
