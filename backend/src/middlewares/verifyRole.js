@@ -11,6 +11,7 @@ export const verifyRole = (roles = []) =>
         });
       }
 
+      
       const user = await User.findById(req.user.id);
       if (!user) {
         return res.status(400).json({
