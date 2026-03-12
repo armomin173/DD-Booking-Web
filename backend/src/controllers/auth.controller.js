@@ -11,7 +11,7 @@ const generateAccessToken = (user) => {
         role: user.role,
       },
       process.env.ACCESS_TOKEN,
-      { expiresIn: process.env.ACCESS_TOKEN_EXPIRE }
+      { expiresIn: process.env.ACCESS_TOKEN_EXPIRE },
     );
     return accessToken;
   } catch (error) {
@@ -66,7 +66,7 @@ export const login = asynchandller(async (req, res) => {
         phone: user.phone,
         role: user.role,
       },
-      token:accessToken
+      token: accessToken,
     });
 });
 
@@ -105,7 +105,7 @@ export const generateMcpToken = asynchandller(async (req, res) => {
       tokenType: "mcp",
     },
     process.env.ACCESS_TOKEN,
-    { expiresIn: "365d" }
+    { expiresIn: "365d" },
   );
 
   return res.status(200).json({
@@ -145,5 +145,14 @@ export const forgotPassword = asynchandller(async (req, res) => {
 export const logout = asynchandller(async (req, res) => {
   return res.status(200).cookie("accesstoken", "").json({
     message: "Logout successfully",
+  });
+});
+
+//get user
+export const authenticateUser = asynchandller(async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "User is Authenticated",
+    user: req.user,
   });
 });

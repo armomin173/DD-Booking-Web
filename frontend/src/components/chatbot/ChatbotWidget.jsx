@@ -1,34 +1,80 @@
-import { useState, useCallback, useRef } from 'react';
-import { MessageCircle } from 'lucide-react';
-import ChatWindow from './ChatWindow';
-
-const WELCOME_MESSAGE = {
-  id: 'welcome',
-  role: 'bot',
-  content: "Hi there! 👋 I'm the **QuickBus Assistant**. How can I help you today?\n\nYou can ask me about:\n- 🚌 Bus routes & schedules\n- 🎫 Booking & cancellations\n- 💰 Pricing & offers",
-};
+import { useState, useCallback, useRef } from "react";
+import { MessageCircle } from "lucide-react";
+import ChatWindow from "./ChatWindow";
+import axios from "axios";
 
 const ChatbotWidget = () => {
+  const userRaw = sessionStorage.getItem("user");
+const user = userRaw ? JSON.parse(userRaw) : null;
+const role = sessionStorage.getItem("role");
+const token = sessionStorage.getItem("token");
+  const WELCOME_MESSAGE = {
+    id: "welcome",
+    role: "bot",
+    content: (user && role === "user")?"Hi there! 👋 I'm the **TripMate**. How can I help you today?\n\nYou can ask me about:\n- 🚌 Bus routes & schedules\n- 🎫 Booking & cancellations\n- 💰 Pricing & offers":"Hi there! 👋 I'm the **QuickBus Assistant**. How can I help you today?\n\nYou can ask me about:\n- 🚌 Bus routes & schedules\n- 🎫 Booking & cancellations\n- 💰 Pricing & offers",
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [isTyping, setIsTyping] = useState(false);
   const idCounter = useRef(1);
 
-  const handleSendMessage = useCallback((text) => {
-    const userMsg = { id: `user-${idCounter.current++}`, role: 'user', content: text };
+  function getOrCreateSession() {
+  let sessionId = sessionStorage.getItem('sessionId');
+  if (!sessionId) {
+    sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    sessionStorage.setItem('sessionId', sessionId);
+  } 
+  return sessionId;
+}
+
+
+  const handleSendMessage = useCallback(async (text) => {
+    const userMsg = {
+      id: `user-${idCounter.current++}`,
+      role: "user",
+      content: text,
+    };
     setMessages((prev) => [...prev, userMsg]);
     setIsTyping(true);
+    try {
+      const sessionId = getOrCreateSession()
+      
 
-    // Simulate bot response (replace with actual API call)
-    setTimeout(() => {
+       const payload = {
+         message: text,
+         session_id: sessionId,
+         access_token: JSON.parse(token),
+       };
+    
+      let response;
+      let reply;
+      if (user && role === "user") {
+        response = await axios.post(`${import.meta.env.VITE_CHATBOT_AUTH}`,payload);
+        reply = response?.data?.reply;
+      } 
+      if(!user){
+        response = await axios.post(`${import.meta.env.VITE_CHATBOT_NORMAL}`,payload);
+        reply = response?.data?.message;
+      }
       const botMsg = {
         id: `bot-${idCounter.current++}`,
-        role: 'bot',
-        content: "Thanks for your message! I'm a UI demo right now. Connect me to the chatbot backend to get real responses. 🚀",
+        role: "bot",
+        content: reply,
       };
       setMessages((prev) => [...prev, botMsg]);
+    } catch (error) {
+      const errorMessage = {
+        id: `bot-${idCounter.current++}`,
+        role: "bot",
+        content:
+          error?.response?.data.message ||
+          error?.message ||
+          "Something went Wrong Please Try Again",
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   }, []);
 
   return (

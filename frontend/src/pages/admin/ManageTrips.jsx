@@ -141,7 +141,6 @@ const ManageTrips = () => {
           { withCredentials: true },
         );
         setallBusesforFilter(res.data.busInfo);
-        console.log(restrip.data.trip);
 
         setalltrips(restrip.data.trip);
       } catch (error) {

@@ -61,7 +61,6 @@ const ReportsAnalytics = () => {
         { withCredentials: true },
       );
 
-      console.log(response.data)
       setDashboard(response.data);
       setrevenueTrend(response.data?.revenuetrend);
       setbookingTrend(response.data?.bookingtrend);

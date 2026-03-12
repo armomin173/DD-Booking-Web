@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {Loader2} from "lucide-react"
 
-import { ToastProvider } from './components/toast/ToastContext';
-import ToastViewport from './components/toast/ToastViewport';
+import { ToastProvider } from "./components/toast/ToastContext";
+import ToastViewport from "./components/toast/ToastViewport";
 
 // Layouts
 import MainLayout from "./layouts/MainLayout";
@@ -27,16 +28,17 @@ import AdminRegister from "./pages/admin/Register";
 import AdminDashboard from "./pages/admin/Dashboard";
 
 import ManageTrips from "./pages/admin/ManageTrips";
-import ManageBuses from "./pages/admin/ManageBuses"
+import ManageBuses from "./pages/admin/ManageBuses";
 import ManageRoutes from "./pages/admin/ManageRoutes";
 import ViewBookings from "./pages/admin/ViewBookings";
 import ContactRequests from "./pages/admin/ContactRequests";
-import ReportsAnalytics from './pages/admin/ReportsAnalytics';
-import ManageEmployee from './pages/admin/ManageEmployee';
-
+import ReportsAnalytics from "./pages/admin/ReportsAnalytics";
+import ManageEmployee from "./pages/admin/ManageEmployee";
 
 // Public Pages
 import ContactUs from "./pages/ContactUs";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 const ProtectedRoute = ({ children }) => {
   const user = sessionStorage.getItem("user");
@@ -142,14 +144,65 @@ const AppRoutes = () => {
   );
 };
 
-// const App = () => <AppRoutes />;
+const App = () => {
+  const [authChecked, setAuthChecked] = useState(false);
+  const reloadFlag = sessionStorage.getItem("siteReloaded");
 
-const App = () => (
+  useEffect(() => {
+    const checkAuth = async () => {
+
+      // reload only first time
+      if (!reloadFlag) {
+        sessionStorage.setItem("siteReloaded", "true");
+        window.location.reload();
+        return;
+      }
+      const storedUser = sessionStorage.getItem("user");
+
+      if (storedUser) {
+        setAuthChecked(true);
+        
+      }
+
+      try {
+        const { data } = await axios.get(
+          `${import.meta.env.VITE_BASE_URI}/api/me`,
+          { withCredentials: true },
+        );
+
+        const user = data?.user;
+
+        if (user?.role !== "user") {
+          sessionStorage.setItem("admin", JSON.stringify(user));
+          sessionStorage.setItem("role", user.role);
+        }else{
+          sessionStorage.setItem("user", JSON.stringify(user));
+          sessionStorage.setItem("role", user.role);
+        }
+        sessionStorage.setItem("token",JSON.stringify(user.token))
+        
+      } catch (error) {
+        console.error("Auth error:", error);
+        sessionStorage.removeItem("user");
+        sessionStorage.removeItem("role");
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  if (!authChecked || !reloadFlag) {
+    return <div>Loading...</div>;
+  }
+
+  return (
     <ToastProvider>
       <AppRoutes />
       <ToastViewport />
     </ToastProvider>
-);
-
+  );
+};
 
 export default App;

@@ -30,8 +30,6 @@ const BookingCancellation = () => {
         `${import.meta.env.VITE_BASE_URI}/api/ticket/user/${location.state?.booking}`,
         { withCredentials: true },
       );
-      console.log(response.data);
-
       setBooking(response.data.ticket);
       setPassengers(response.data.ticket.passengersInfo);
     } catch (error) {

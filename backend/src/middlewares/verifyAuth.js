@@ -13,7 +13,7 @@ export const verifyAuth = async (req, res, next) => {
 
     const decoded = jwt.decode(token, process.env.ACCESS_TOKEN);
     const user = await User.findById(decoded.id).select("-password");
-    req.user = user;
+    req.user = { ...user.toObject(), token };
     next();
   } catch (error) { 
     next(error);

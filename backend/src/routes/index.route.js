@@ -12,6 +12,7 @@ import ticketrouter from "./ticket.route.js";
 import triprouter from "./trip.route.js";
 import aiRouter from "./ai.route.js";
 import employeeRouter from "./employee.route.js";
+import {authenticateUser} from "../controllers/auth.controller.js"
 
 const indexrouter = Router();
 
@@ -25,5 +26,6 @@ indexrouter.route("/login").post(login);
 indexrouter.route("/mcp-token").post(generateMcpToken);
 indexrouter.route("/forgetPassword").put(forgotPassword);
 indexrouter.route("/logout").post(verifyAuth, logout);
+indexrouter.route("/me").get(verifyAuth,authenticateUser)
 
 export default indexrouter;
