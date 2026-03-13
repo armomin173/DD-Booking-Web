@@ -13,7 +13,13 @@ const TypingIndicator = () => (
   </div>
 );
 
-const ChatWindow = ({ messages, onSendMessage, isTyping, onClose }) => {
+const ChatWindow = ({
+  messages,
+  onSendMessage,
+  isTyping,
+  onClose,
+  fullscreen = false,
+}) => {
   const [input, setInput] = useState("");
   const messagesEndRef = useRef(null);
   const isMobile = useIsMobile();
@@ -36,14 +42,20 @@ const ChatWindow = ({ messages, onSendMessage, isTyping, onClose }) => {
     }
   };
 
-  const containerClass = isMobile
+  const containerClass = fullscreen
     ? "fixed inset-0 z-50 flex flex-col bg-background"
-    : "fixed bottom-20 right-4 z-50 w-[360px] h-[480px] flex flex-col rounded-2xl border border-border bg-background shadow-auth animate-in fade-in slide-in-from-bottom-4 duration-300";
+    : isMobile
+      ? "fixed inset-0 z-50 flex flex-col bg-background"
+      : "fixed bottom-20 right-4 z-50 w-[360px] h-[480px] flex flex-col rounded-2xl border border-border bg-background shadow-auth animate-in fade-in slide-in-from-bottom-4 duration-300";
+
+  const headerClass = fullscreen
+    ? "flex items-center gap-3 px-4 py-3 border-b border-border bg-primary shrink-0"
+    : "flex items-center gap-3 px-4 py-3 border-b border-border bg-primary rounded-t-2xl shrink-0";
 
   return (
     <div className={containerClass}>
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-primary rounded-t-2xl shrink-0">
+      <div className={headerClass}>
         <div className="w-9 h-9 rounded-full bg-primary-foreground/20 flex items-center justify-center text-primary-foreground font-bold text-sm">
           QB
         </div>

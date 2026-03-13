@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import {Loader2} from "lucide-react"
+import { Loader2 } from "lucide-react";
 
 import { ToastProvider } from "./components/toast/ToastContext";
 import ToastViewport from "./components/toast/ToastViewport";
@@ -22,6 +22,7 @@ import BookingCancellation from "./pages/BookingCancellation";
 import SeatSelection from "./pages/SeatSelection";
 import Payment from "./pages/Payment";
 import UpdateProfile from "./pages/UpdateProfile";
+import Chatbot from "./pages/Chatbot";
 
 //admin pages
 import AdminRegister from "./pages/admin/Register";
@@ -93,6 +94,7 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
+          
         </Route>
 
         {/* Auth Layout Routes (no navbar/footer) */}
@@ -124,6 +126,14 @@ const AppRoutes = () => {
         </Route>
 
         {/* Standalone pages without navbar/footer */}
+        <Route
+            path="/chatbot"
+            element={
+              <ProtectedRoute>
+                <Chatbot />
+              </ProtectedRoute>
+            }
+          />
         <Route path="/booking-confirmation" element={<BookingConfirmation />} />
         <Route path="/booking-cancellation" element={<BookingCancellation />} />
         <Route path="/seat-selection" element={<SeatSelection />} />
@@ -150,18 +160,17 @@ const App = () => {
 
   useEffect(() => {
     const checkAuth = async () => {
-
       // reload only first time
-      if (!reloadFlag) {
-        sessionStorage.setItem("siteReloaded", "true");
-        window.location.reload();
-        return;
-      }
+      // if (!reloadFlag) {
+      //   sessionStorage.setItem("siteReloaded", "true");
+      //   window.location.reload();
+      //   return;
+      // }
       const storedUser = sessionStorage.getItem("user");
 
       if (storedUser) {
         setAuthChecked(true);
-        
+        return
       }
 
       try {
@@ -175,12 +184,11 @@ const App = () => {
         if (user?.role !== "user") {
           sessionStorage.setItem("admin", JSON.stringify(user));
           sessionStorage.setItem("role", user.role);
-        }else{
+        } else {
           sessionStorage.setItem("user", JSON.stringify(user));
           sessionStorage.setItem("role", user.role);
         }
-        sessionStorage.setItem("token",JSON.stringify(user.token))
-        
+        sessionStorage.setItem("token", JSON.stringify(user.token));
       } catch (error) {
         console.error("Auth error:", error);
         sessionStorage.removeItem("user");
@@ -193,8 +201,8 @@ const App = () => {
     checkAuth();
   }, []);
 
-  if (!authChecked || !reloadFlag) {
-    return <div>Loading...</div>;
+  if (!authChecked ) {
+    return <Loader2 className="h-screen animate-spin flex align-middle justify-center"/>
   }
 
   return (

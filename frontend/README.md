@@ -17,7 +17,6 @@ The UI communicates with the backend over HTTP using `axios` (cookie-based reque
 - Vite
 - React Router
 - Tailwind CSS
-- Redux Toolkit
 - Axios
 - Chart.js + react-chartjs-2
 - jsPDF
@@ -105,6 +104,6 @@ Create or update `frontend/.env` with the following:
 ```env
 VITE_BASE_URI=http://localhost:2026
 VITE_LOADER_DELAY=2
-VITE_CHATBOT_NORMAL=https://dd-booking-chatbot.vercel.app/chat
-VITE_CHATBOT_AUTH=https://dd-booking-agent.vercel.app/chat
+VITE_CHATBOT_NORMAL=https://<chatbot-origin>/chat
+VITE_CHATBOT_AUTH=https://<chat-bot->/chat
 ```

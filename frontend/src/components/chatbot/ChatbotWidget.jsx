@@ -3,7 +3,12 @@ import { MessageCircle } from "lucide-react";
 import ChatWindow from "./ChatWindow";
 import axios from "axios";
 
-const ChatbotWidget = () => {
+const ChatbotWidget = ({
+  defaultOpen = false,
+  launcher = true,
+  fullscreen = false,
+  onClose,
+}) => {
   const userRaw = sessionStorage.getItem("user");
 const user = userRaw ? JSON.parse(userRaw) : null;
 const role = sessionStorage.getItem("role");
@@ -13,7 +18,7 @@ const token = sessionStorage.getItem("token");
     role: "bot",
     content: (user && role === "user")?"Hi there! 👋 I'm the **TripMate**. How can I help you today?\n\nYou can ask me about:\n- 🚌 Bus routes & schedules\n- 🎫 Booking & cancellations\n- 💰 Pricing & offers":"Hi there! 👋 I'm the **QuickBus Assistant**. How can I help you today?\n\nYou can ask me about:\n- 🚌 Bus routes & schedules\n- 🎫 Booking & cancellations\n- 💰 Pricing & offers",
   };
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [isTyping, setIsTyping] = useState(false);
   const idCounter = useRef(1);
@@ -84,11 +89,15 @@ const token = sessionStorage.getItem("token");
           messages={messages}
           onSendMessage={handleSendMessage}
           isTyping={isTyping}
-          onClose={() => setIsOpen(false)}
+          fullscreen={fullscreen}
+          onClose={() => {
+            if (typeof onClose === "function") return onClose();
+            setIsOpen(false);
+          }}
         />
       )}
 
-      {!isOpen && (
+      {launcher && !isOpen && (
         <button
           onClick={() => setIsOpen(true)}
           className="fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-dropdown flex items-center justify-center hover:scale-105 hover:shadow-auth transition-all duration-200"

@@ -221,7 +221,6 @@ POST   /api/ai/getbus
 - Vite
 - React Router
 - Tailwind CSS
-- Redux Toolkit
 - Axios
 - Chart.js + react-chartjs-2
 - jsPDF
