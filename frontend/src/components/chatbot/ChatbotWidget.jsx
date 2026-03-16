@@ -9,10 +9,10 @@ const ChatbotWidget = ({
   fullscreen = false,
   onClose,
 }) => {
-  const userRaw = sessionStorage.getItem("user");
+  const userRaw = localStorage.getItem("user");
 const user = userRaw ? JSON.parse(userRaw) : null;
-const role = sessionStorage.getItem("role");
-const token = sessionStorage.getItem("token");
+const role = localStorage.getItem("role");
+const token = localStorage.getItem("token");
   const WELCOME_MESSAGE = {
     id: "welcome",
     role: "bot",
@@ -24,10 +24,10 @@ const token = sessionStorage.getItem("token");
   const idCounter = useRef(1);
 
   function getOrCreateSession() {
-  let sessionId = sessionStorage.getItem('sessionId');
+  let sessionId = localStorage.getItem('sessionId');
   if (!sessionId) {
     sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    sessionStorage.setItem('sessionId', sessionId);
+    localStorage.setItem('sessionId', sessionId);
   } 
   return sessionId;
 }

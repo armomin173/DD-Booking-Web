@@ -5,7 +5,7 @@ import ChatbotWidget from '../components/chatbot/ChatbotWidget';
 
 
 const MainLayout = () => {
-  const role = sessionStorage.getItem("role")
+  const role = localStorage.getItem("role")
   const location = useLocation();
   const isChatbotPage = location.pathname === "/chatbot";
   return (

@@ -75,19 +75,19 @@ const Login = () => {
         setUser(res.data.user);
         setRole(res.data.user.role || "user");
         if (res.data.user.role === "admin") {
-          sessionStorage.setItem("admin", JSON.stringify(res.data.user));
-          sessionStorage.setItem("token",JSON.stringify(res.data.token))
-          sessionStorage.setItem("role", "admin");
+          localStorage.setItem("admin", JSON.stringify(res.data.user));
+          localStorage.setItem("token",JSON.stringify(res.data.token))
+          localStorage.setItem("role", "admin");
           navigate("/admin");
         } else if (location.state?.date) {
-          sessionStorage.setItem("user", JSON.stringify(res.data.user));
-          sessionStorage.setItem("token",JSON.stringify(res.data.token))
-          sessionStorage.setItem("role", "user");
+          localStorage.setItem("user", JSON.stringify(res.data.user));
+          localStorage.setItem("token",JSON.stringify(res.data.token))
+          localStorage.setItem("role", "user");
           navigate("/seat-selection", { state: location.state });
         } else{
-          sessionStorage.setItem("user", JSON.stringify(res.data.user))
-          sessionStorage.setItem("token",JSON.stringify(res.data.token))
-          sessionStorage.setItem("role", "user");
+          localStorage.setItem("user", JSON.stringify(res.data.user))
+          localStorage.setItem("token",JSON.stringify(res.data.token))
+          localStorage.setItem("role", "user");
           navigate("/");
           showSuccessMsg("Login successful 🎉")
         }

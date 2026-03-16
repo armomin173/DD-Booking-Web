@@ -12,7 +12,7 @@ const ForgotPassword = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const role = sessionStorage.getItem("role");
+  const role = localStorage.getItem("role");
 
     const { showToast } = useToast();
   

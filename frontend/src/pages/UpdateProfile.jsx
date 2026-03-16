@@ -7,8 +7,8 @@ import { useToast } from "../components/toast/ToastContext";
 
 const UpdateProfile = () => {
   const navigate = useNavigate();
-  const storedAdmin = sessionStorage.getItem("admin");
-  const storedUser = sessionStorage.getItem("user");
+  const storedAdmin = localStorage.getItem("admin");
+  const storedUser = localStorage.getItem("user");
   const { showToast } = useToast();
 
   const showSuccessMsg = (msg) => {
@@ -96,7 +96,7 @@ const UpdateProfile = () => {
           ...profileData.data,
           ...formData,
         };
-        sessionStorage.setItem(
+        localStorage.setItem(
           profileData.role,
           JSON.stringify(updatedProfile),
         );

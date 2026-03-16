@@ -9,7 +9,7 @@ import { useToast } from "../components/toast/ToastContext";
 const SeatSelection = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const role = sessionStorage.getItem("role");
+  const role = localStorage.getItem("role");
   const { state } = useLocation();
   const date = location.state.date;
   const [seatData, setSeatData] = useState([]);

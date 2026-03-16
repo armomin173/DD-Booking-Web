@@ -21,7 +21,7 @@ const Navbar = ({ onAdminMenuClick }) => {
 
   const { user, setUser, setRole } = useContext(UserContext);
   const { admin, setAdmin } = useContext(AuthAdminContext);
-  const role = sessionStorage.getItem("role");
+  const role = localStorage.getItem("role");
   const navigate = useNavigate();
   const location = useLocation();
 const isAdminRoute = location.pathname.startsWith("/admin");
@@ -38,8 +38,8 @@ const isAdminRoute = location.pathname.startsWith("/admin");
         setUser(null);
         setRole(null);
         setAdmin(null);
-        sessionStorage.clear();
-        sessionStorage.clear();
+        localStorage.clear();
+        localStorage.clear();
         localStorage.clear()
         localStorage.clear()
         setProfileDropdownOpen(false);

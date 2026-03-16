@@ -10,8 +10,8 @@ const UserProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const storedUser = sessionStorage.getItem("user");
-    const storedRole = sessionStorage.getItem("role");
+    const storedUser = localStorage.getItem("user");
+    const storedRole = localStorage.getItem("role");
 
     if (storedUser && storedRole) {
       setUser(JSON.parse(storedUser));
@@ -22,10 +22,10 @@ const UserProvider = ({ children }) => {
 
   useEffect(() => {
     if (user) {
-      sessionStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("user", JSON.stringify(user));
       setIsAuthenticated(true);
     } else {
-      sessionStorage.removeItem("user");
+      localStorage.removeItem("user");
       setIsAuthenticated(false);
     }
   }, [user]);
@@ -33,9 +33,9 @@ const UserProvider = ({ children }) => {
 
   useEffect(() => {
     if (role) {
-      sessionStorage.setItem("role", role);
+      localStorage.setItem("role", role);
     } else {
-      sessionStorage.removeItem("role");
+      localStorage.removeItem("role");
     }
   }, [role]);
 

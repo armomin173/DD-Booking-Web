@@ -4,8 +4,8 @@ import { toast } from "react-hot-toast";
 import axios from "axios";
 
 const ContactUs = () => {
-  const userData = sessionStorage.getItem("user");
-  const adminData = sessionStorage.getItem("admin");
+  const userData = localStorage.getItem("user");
+  const adminData = localStorage.getItem("admin");
 
   const profile = userData
     ? JSON.parse(userData)

@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
   const navigate = useNavigate()
-  const userData = sessionStorage.getItem("user");
-  const adminData = sessionStorage.getItem("admin");
+  const userData = localStorage.getItem("user");
+  const adminData = localStorage.getItem("admin");
 
   // Decide who is logged in
   const profile = userData

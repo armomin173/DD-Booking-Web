@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 
 import { ToastProvider } from "./components/toast/ToastContext";
 import ToastViewport from "./components/toast/ToastViewport";
@@ -38,12 +37,10 @@ import ManageEmployee from "./pages/admin/ManageEmployee";
 
 // Public Pages
 import ContactUs from "./pages/ContactUs";
-import { useEffect, useState } from "react";
-import axios from "axios";
 
 const ProtectedRoute = ({ children }) => {
-  const user = sessionStorage.getItem("user");
-  const admin = sessionStorage.getItem("admin");
+  const user = localStorage.getItem("user");
+  const admin = localStorage.getItem("admin");
 
   if (!user && !admin) {
     return <Navigate to="/login" replace />;
@@ -54,8 +51,8 @@ const ProtectedRoute = ({ children }) => {
 
 // Admin Route Component
 const AdminRoute = ({ children }) => {
-  const admin = sessionStorage.getItem("admin");
-  const role = sessionStorage.getItem("role");
+  const admin = localStorage.getItem("admin");
+  const role = localStorage.getItem("role");
 
   if (!admin) {
     return <Navigate to="/login" replace />;
@@ -155,56 +152,6 @@ const AppRoutes = () => {
 };
 
 const App = () => {
-  const [authChecked, setAuthChecked] = useState(false);
-  const reloadFlag = sessionStorage.getItem("siteReloaded");
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      // reload only first time
-      // if (!reloadFlag) {
-      //   sessionStorage.setItem("siteReloaded", "true");
-      //   window.location.reload();
-      //   return;
-      // }
-      const storedUser = sessionStorage.getItem("user");
-
-      if (storedUser) {
-        setAuthChecked(true);
-        return
-      }
-
-      try {
-        const { data } = await axios.get(
-          `${import.meta.env.VITE_BASE_URI}/api/me`,
-          { withCredentials: true },
-        );
-
-        const user = data?.user;
-
-        if (user?.role !== "user") {
-          sessionStorage.setItem("admin", JSON.stringify(user));
-          sessionStorage.setItem("role", user.role);
-        } else {
-          sessionStorage.setItem("user", JSON.stringify(user));
-          sessionStorage.setItem("role", user.role);
-        }
-        sessionStorage.setItem("token", JSON.stringify(user.token));
-      } catch (error) {
-        console.error("Auth error:", error);
-        sessionStorage.removeItem("user");
-        sessionStorage.removeItem("role");
-      } finally {
-        setAuthChecked(true);
-      }
-    };
-
-    checkAuth();
-  }, []);
-
-  if (!authChecked ) {
-    return <Loader2 className="h-screen animate-spin flex align-middle justify-center"/>
-  }
-
   return (
     <ToastProvider>
       <AppRoutes />
